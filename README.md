@@ -1,14 +1,26 @@
 # AgriMicro — Agricultural Microbiology Laboratory
 
-A dependency-free, mobile-responsive educational web app. The app includes a local encyclopedia of 18 microbial profiles, filtering and favourites, an illustrative microscope, root interaction models, nutrient-cycle walkthroughs, conceptual biocontrol animation, CFU and diversity calculators, a theoretical growth curve, biological-input categories, a knowledge check and reading links.
+A dependency-free, mobile-responsive educational web app focused on tropical agricultural microbiology, including Malaysian crop examples.
 
-## Run locally
-Open `index.html` in a browser for a file-based preview. For PWA features, serve the repository root over HTTPS (or localhost). From this folder, run `python3 -m http.server 8080`, then open http://localhost:8080.
+**Live:** https://stanleywoosweeleong.github.io/AgriMicro/
 
-## Deploy later
-Upload the repository root to a static host such as GitHub Pages. Relative paths and an app-specific manifest ID are configured, with a service worker to cache the app shell and data after a successful online visit. No external dependencies, accounts or analytics are required. Offline installation and iOS behavior should be verified on target devices before release.
+## Version 2.0
 
-## Content and limitations
-English is the main narrative language; Malay and Simplified Chinese are available for navigation, the main hero, selected labels, and microorganism aliases. Full scientific translation is not complete. All microbial drawings and simulations are simplified educational illustrations rather than diagnostic specimens or validated models. The laboratory tools operate on fictional or supplied numeric data only. Some reference links are broad further-reading resources, not species-specific primary evidence. No third-party datasets or repository source code have been imported. Microeco and QIIME 2 are linked as external tools. Product applications and local regulation require independent verification. This is a first prototype, not a final scientific publication.
+- Encyclopedia: 43 microbial profiles, linked scientific reading, name/crop/function filters, favourites and virtual schematic microscopy.
+- Crop atlas: 10 tropical crop guides, observation clues, alternative causes and associated microorganisms.
+- Side-by-side comparison of three microbial profiles.
+- Rhizosphere, nutrient cycles, biocontrol and biological-input learning modules.
+- Laboratory calculators: CFU/mL, Shannon diversity, richness, Simpson 1−D, Pielou evenness and theoretical population growth.
+- Searchable 32-term glossary and 15-question knowledge check.
+- Local field notebook: create, edit, delete, export JSON or CSV, import JSON backups. Notes and preferences stay on the device. No accounts, analytics, backend or cloud synchronization.
+- English, Bahasa Melayu and Simplified Chinese navigation, profile summaries and mechanisms, glossary and major crop-guide narratives. Some detailed profile fields and learning content remain English.
 
-Hero image: AI-generated illustrative editorial photograph; not diagnostic evidence. 
+## Run and deploy
+
+Open index.html for a local preview. Use a static HTTP server (e.g. python3 -m http.server 8080) for local service-worker tests. GitHub Pages serves the repository root via HTTPS. The stable app-specific manifest ID is retained across releases. The service worker caches the app shell and data for offline use following a successful online visit. Device-specific installation and offline behavior should be verified on the intended mobile device.
+
+## Scientific scope and privacy
+
+Original educational summaries link to external scientific and institutional references. References include broad reviews and further reading; not every association represents a locally validated field intervention. Species names do not establish safety, efficacy, or approved products. All microscopic imagery and animations are schematic rather than diagnostic specimens; the hero image is illustrative AI-generated imagery. Calculators are educational tools and do not constitute a validated laboratory or field protocol. No third-party code or datasets were incorporated.
+
+Field notes are locally stored in the browser. Export backups before clearing site data or switching devices. Crop-health guides describe observations and alternative causes, not diagnoses or treatments. Consult crop specialists and local regulations for field decisions.
