@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AgriMicro microscopy responsive regression</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;padding:16px;background:#f1f4ee;color:#173127}h1{font-size:22px}button,select{font:inherit;padding:8px}#results{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;background:#fff;border:1px solid #ccd8c9;border-radius:8px}#preview-wrap{overflow:auto;margin-top:16px}iframe{display:block;border:1px solid #a5b8ac;background:white;height:844px;max-width:none}label{display:inline-flex;gap:6px;align-items:center}button{cursor:pointer}</style></head>
+<body><h1>Microscopy comparison · responsive regression</h1><p>Same-origin viewport checks against the real application. The preview below can be resized without altering the app source.</p><button id="run">Run responsive checks</button> <label>Preview width <select id="width"><option>320</option><option>375</option><option selected>393</option><option>430</option><option>768</option><option>1024</option><option>1440</option></select> px</label>
+<pre id="results" role="status">Ready.</pre><div id="preview-wrap"><iframe id="preview" title="AgriMicro microscopy comparison preview" width="393"></iframe></div>
+<script>
+const frame=document.querySelector('#preview'),results=document.querySelector('#results'),widthSelect=document.querySelector('#width'),run=document.querySelector('#run'),url='../?microbe=bacillus#microscope/compare';
+let running=false;
+function load(width){return new Promise((resolve,reject)=>{frame.width=width;frame.addEventListener('load',()=>resolve(),{once:true});frame.addEventListener('error',reject,{once:true});frame.src=url;})}
+function inspect(width,lang){
+ const d=frame.contentDocument,w=frame.contentWindow,a=d.querySelector('#scope').getBoundingClientRect(),b=d.querySelector('#model-canvas').getBoundingClientRect(),mobile=width<=650;
+ const controls=[...d.querySelectorAll('.micro-compare-control')],buttons=[...d.querySelectorAll('.micro-mode-btn')];
+ const checks={viewport:w.innerWidth===width,overflow:d.documentElement.scrollWidth<=width+1,alignment:Math.abs(a.y-b.y)<=1&&Math.abs(a.width-b.width)<=1&&Math.abs(a.height-b.height)<=1,overlap:a.right<=b.left+1,controls:controls.length===2&&controls.every(c=>c.getBoundingClientRect().y>=Math.max(a.bottom,b.bottom)&&c.open===!mobile),labels:buttons.every(b=>b.getBoundingClientRect().height>=44&&b.scrollWidth<=b.clientWidth+1),selected:buttons.filter(b=>b.getAttribute('aria-pressed')==='true').length===1&&d.querySelector('#organism').value==='bacillus',version:d.querySelector('#edition-label').textContent.includes('3.5.10')};
+ const failed=Object.entries(checks).filter(([,pass])=>!pass).map(([test])=>test);
+ if(failed.length)throw Error(width+'px '+lang+': '+failed.join(', ')+'; viewport '+w.innerWidth+', scroll '+d.documentElement.scrollWidth+', views '+a.width+'x'+a.height+' / '+b.width+'x'+b.height+', y '+a.y+' / '+b.y);
+}
+async function preview(){await load(Number(widthSelect.value))}
+widthSelect.onchange=()=>{if(!running)preview()};
+run.onclick=async()=>{
+ if(running)return;running=true;run.disabled=true;widthSelect.disabled=true;results.textContent='Running…\n';const previous=localStorage.getItem('agrimicro-lang');
+ try{
+  for(const width of [320,375,393,430,768,1024,1440]){
+   await load(width);
+   for(const lang of ['en','ms','zh']){
+    const d=frame.contentDocument,w=frame.contentWindow;
+    d.querySelector('#language').value=lang;d.querySelector('#language').dispatchEvent(new w.Event('change',{bubbles:true}));
+    inspect(width,lang);
+   }
+   results.textContent+='PASS '+width+'px · EN / BM / 中文\n';
+  }
+  await load(393);const d=frame.contentDocument,w=frame.contentWindow;
+  d.querySelector('#language').value='en';d.querySelector('#language').dispatchEvent(new w.Event('change',{bubbles:true}));d.querySelector('[data-compare-controls="optical"] summary').click();d.querySelector('[data-compare-controls="model"] summary').click();
+  d.querySelector('#zoom').value='2';d.querySelector('#zoom').dispatchEvent(new w.Event('input',{bubbles:true}));
+  d.querySelector('#model-yaw').value='47';d.querySelector('#model-yaw').dispatchEvent(new w.Event('input',{bubbles:true}));
+  if(d.querySelector('#zoomval').textContent!=='200'||d.querySelector('#model-yaw-value').textContent!=='47°')throw Error('Slider interaction failed');
+  d.querySelector('[data-microscopy-mode="3d"]').click();d.querySelector('[data-microscopy-mode="compare"]').click();
+  if(d.querySelector('#zoomval').textContent!=='200'||d.querySelector('#model-yaw-value').textContent!=='47°')throw Error('View state continuity failed');
+  d.querySelector('#organism').value='prsv';d.querySelector('#organism').dispatchEvent(new w.Event('change',{bubbles:true}));
+  if(d.querySelector('#zoom')||!d.querySelector('.micro-viral-alert'))throw Error('Virus guardrail failed');
+  results.textContent+='PASS sliders, view continuity, virus safeguard.\nALL CHECKS PASSED';
+ }catch(e){results.textContent+='FAIL '+e.message}
+ finally{if(previous===null)localStorage.removeItem('agrimicro-lang');else localStorage.setItem('agrimicro-lang',previous);running=false;run.disabled=false;widthSelect.disabled=false;await preview()}
+};
+preview();
+</script></body></html>

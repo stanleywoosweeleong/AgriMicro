@@ -1,0 +1,51 @@
+/* Local browser regression: run with Node and Playwright installed.
+   Start a static server in the app directory, then supply its URL. */
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const base=process.env.APP_TEST_URL||'http://127.0.0.1:4179/';
+(async()=>{
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
+ try {
+  const widths=[320,375,393,430,768,1024,1440];
+  for(const width of widths){
+   const mobile=width<=650,ctx=await browser.newContext({viewport:{width,height:width<=430?844:900},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1,reducedMotion:'reduce'}),tab=await ctx.newPage();
+   const errors=[];tab.on('pageerror',e=>errors.push(e.message));
+   for(const lang of ['en','ms','zh']){
+    await tab.goto(base+'?microbe=bacillus#microscope/compare');
+    await tab.locator('#language').selectOption(lang);
+    await tab.locator('#model-canvas').waitFor();
+    const state=await tab.evaluate(()=>{
+     const a=document.querySelector('#scope').getBoundingClientRect(),b=document.querySelector('#model-canvas').getBoundingClientRect(),controls=[...document.querySelectorAll('.micro-compare-control')],modes=[...document.querySelectorAll('.micro-mode-btn')];
+     return {width:innerWidth,scroll:document.documentElement.scrollWidth,a:{x:a.x,y:a.y,w:a.width,h:a.height,bottom:a.bottom},b:{x:b.x,y:b.y,w:b.width,h:b.height,bottom:b.bottom},controls:controls.map(d=>({open:d.open,y:d.getBoundingClientRect().y})),buttons:modes.map(el=>({scroll:el.scrollWidth,width:el.clientWidth,height:el.getBoundingClientRect().height,pressed:el.getAttribute('aria-pressed')})),selected:document.querySelector('#organism').value};
+    });
+    assert.ok(state.scroll<=width+1,`Horizontal overflow: ${width} ${lang}: ${JSON.stringify(state)}`);
+    assert.ok(Math.abs(state.a.y-state.b.y)<=1,`Canvas vertical alignment: ${width} ${lang} ${JSON.stringify(state)}`);
+    assert.ok(Math.abs(state.a.w-state.b.w)<=1&&Math.abs(state.a.h-state.b.h)<=1,`Matched canvas sizes ${width} ${lang}`);
+    assert.ok(state.a.x+state.a.w<=state.b.x+1,`Canvas overlap ${width} ${lang}`);
+    assert.ok(state.controls.every(c=>c.y>=Math.max(state.a.bottom,state.b.bottom)&&c.open===!mobile),`Controls below both canvases, responsive disclosure ${width} ${lang}`);
+    assert.ok(state.buttons.every(b=>b.height>=44&&b.scroll<=b.width+1),`Tap target / label overflow ${width} ${lang} ${JSON.stringify(state.buttons)}`);
+    assert.equal(state.buttons.filter(b=>b.pressed==='true').length,1);assert.equal(state.selected,'bacillus');
+    if(lang==='en'&&width===393&&process.env.APP_TEST_SCREENSHOTS)await tab.screenshot({path:process.env.APP_TEST_SCREENSHOTS+'/microscopy-mobile.png',fullPage:true});
+    if(lang==='en'&&width===1440&&process.env.APP_TEST_SCREENSHOTS)await tab.screenshot({path:process.env.APP_TEST_SCREENSHOTS+'/microscopy-desktop.png',fullPage:true});
+   }
+   await tab.locator('#language').selectOption('en');
+   if(mobile){await tab.locator('[data-compare-controls="optical"] summary').click();await tab.locator('[data-compare-controls="model"] summary').click();}
+   await tab.locator('#zoom').fill('2');
+   assert.equal(await tab.locator('#zoomval').textContent(),'200');
+   await tab.locator('#model-yaw').fill('50');
+   assert.equal(await tab.locator('#model-yaw-value').textContent(),'50°');
+   await tab.locator('#model-canvas').focus();await tab.keyboard.press('ArrowRight');
+   assert.equal(await tab.locator('#model-yaw-value').textContent(),'58°');
+   await tab.locator('[data-microscopy-mode="3d"]').click();assert.equal(await tab.locator('#scope').count(),0);
+   assert.equal(await tab.locator('#model-yaw-value').textContent(),'58°');
+   await tab.locator('[data-microscopy-mode="compare"]').click();assert.equal(await tab.locator('#zoomval').textContent(),'200');
+   await tab.locator('#organism').selectOption('prsv');
+   assert.equal(await tab.locator('#zoom').count(),0);
+   assert.equal(await tab.locator('#scope').count(),1);assert.equal(await tab.locator('#model-canvas').count(),1);
+   assert.equal(await tab.locator('.micro-viral-alert').count(),1);
+   assert.equal(errors.length,0,errors.join('; '));
+   console.log('PASS: '+width+'px, all 3 languages, aligned canvases, no overflow, controls and state continuity, virus guardrail');
+   await ctx.close();
+  }
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

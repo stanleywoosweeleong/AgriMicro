@@ -4,6 +4,12 @@ A dependency-free, mobile-responsive educational web app for tropical agricultur
 
 **Live:** https://stanleywoosweeleong.github.io/AgriMicro/
 
+## Version 3.5.10 — mobile microscopy comparison
+
+- Side-by-side optical/virion and 3D canvases now remain adjacent at phone, tablet and desktop widths. Both views appear before the controls, using matched canvas aspect ratios.
+- Compact 2D, 3D and Compare selectors on smaller screens prevent mid-word wrapping. Mobile controls are native expandable sections with comfortable touch targets; on larger screens they start expanded.
+- Mobile comparison supports horizontal 3D rotation and normal vertical scrolling over the model. Use 3D mode for larger free-orbit interaction. Existing specimen selection, keyboard controls, educational disclaimers and data remain intact.
+
 ## Version 3.5.9 — consistent morphology thumbnails
 
 - Eight new sage-green, electron-microscopy-inspired virion illustrations use the same 5:2 thumbnail proportions and palette as the other organism cards. These are AI-generated teaching illustrations, not electron micrographs, scale references or species-identifying diagnostic images.

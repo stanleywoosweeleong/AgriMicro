@@ -341,3 +341,50 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px
 #detailbody .virus-profile-visual .micro-thumbnail{border-radius:12px;margin:0 0 10px}
 #detailbody .virus-symptom-art .thumbnail-art{aspect-ratio:2 / 1;object-fit:contain}
 #detailbody .virus-profile-visual .thumbnail-art{max-height:360px}
+
+/* True side-by-side microscopy on phones and tablets. The two canvases precede
+   both controls in DOM order; no horizontal scrolling or duplicate canvases. */
+.micro-title-compact{display:none}
+.micro-compare-view{display:grid;min-width:0;gap:12px;grid-template-rows:auto 1fr;align-items:start}
+.micro-compare-view>h2{font-size:clamp(1.25rem,2vw,1.55rem);line-height:1.3;margin:0}
+.microscopy-workspace.micro-compare{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.micro-compare-caption{display:none}
+.micro-compare-control{align-self:start;min-width:0}
+.micro-compare-control>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:9px;font-size:1.1rem;font-weight:700;list-style:none;line-height:1.4;color:var(--ink)}
+.micro-compare-control>summary::-webkit-details-marker{display:none}
+.micro-compare-control>summary::after{content:"+";flex:none;font-size:1.35rem;color:var(--green)}
+.micro-compare-control[open]>summary::after{content:"−"}
+.micro-compare-control>summary:focus-visible{outline:3px solid #518c66;outline-offset:4px;border-radius:5px}
+.micro-compare-control .micro-control-content{min-width:0}
+@media(max-width:900px){
+ .microscopy-workspace.micro-compare{gap:12px}
+ .micro-mode-btn{padding:9px 7px;gap:6px}
+}
+@media(max-width:650px){
+ .microscopy-toolbar{padding:12px;margin-bottom:16px}
+ .micro-selection{gap:8px}
+ .micro-selector{flex-basis:100%}
+ .micro-profile-actions{width:100%;justify-content:space-between;gap:6px}
+ .micro-profile-actions .badge{font-size:.8125rem}
+ .micro-profile-actions .btn{padding:7px 10px;min-height:44px;font-size:.875rem}
+ .micro-mode-switch{margin-top:12px;gap:6px}
+ .micro-mode-btn{flex-direction:row;min-height:44px;gap:4px;padding:6px 3px;font-size:clamp(.75rem,3.3vw,.9375rem);line-height:1.25;white-space:nowrap;overflow-wrap:normal}
+ .micro-mode-btn .micro-title-wide,.micro-compare-view .micro-title-wide{display:none}
+ .micro-mode-btn .micro-title-compact,.micro-compare-view .micro-title-compact{display:inline}
+ .micro-mode-mark{display:none}
+ .micro-mode-btn[aria-pressed="true"] .micro-mode-mark{display:inline-grid;flex-basis:15px;width:15px;height:15px;font-size:10px}
+ .microscopy-workspace.micro-compare{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .micro-compare-view{gap:6px;grid-template-rows:auto auto}
+ .micro-compare-view>h2{font-size:1rem;line-height:1.25;text-align:center;letter-spacing:0}
+ .micro-compare-view .micro-view{border-radius:9px;padding:0}
+ .micro-compare-view .micro-view canvas{width:100%;height:auto;aspect-ratio:800/560;border-radius:9px}
+ .micro-compare-view .micro-view .caption{display:none}
+ .micro-compare-view #model-canvas{touch-action:pan-y}
+ .micro-compare-caption{grid-column:1/-1;display:block;padding:8px 2px 4px}
+ .micro-compare-caption p{font-size:.875rem;line-height:1.45;margin:0 0 5px;color:var(--muted)}
+ .micro-compare-caption p:last-child{margin:0}
+ .micro-compare-control{grid-column:1/-1;padding:6px 12px}
+ .micro-compare-control>summary{font-size:1rem;min-height:44px}
+ .micro-compare-control[open]{padding-bottom:14px}
+ .micro-compare-control input[type="range"]{min-height:36px}
+}
