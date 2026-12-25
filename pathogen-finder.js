@@ -37,7 +37,9 @@ function finderSearchText(m){
 }
 function finderMatches(query=pathogenFinder.query,crop=pathogenFinder.crop,scope=pathogenFinder.scope){
  const normalized=finderNormalize(query),terms=normalized.split(" ").filter(Boolean), abbreviation=normalized.match(/^([a-z]) ([a-z]{3,})(?: |$)/);
+ const exact=normalized&&microbes.filter(m=>finderNormalize(m.name)===normalized);
  return finderBase(scope).filter(m=>{
+  if(exact?.length&&!exact.some(x=>x.id===m.id))return false;
   if(crop&&!finderProfileCrops(m).includes(crop))return false;
   if(abbreviation){const [genus,species]=m.name.toLowerCase().split(/\s+/);if(genus?.[0]!==abbreviation[1]||!species?.startsWith(abbreviation[2]))return false;}
   if(!terms.length)return true;
@@ -72,7 +74,7 @@ function finderResultsHTML(m,matches){
 }
 function finderControlsHTML(m){
  const matches=finderMatches();
- return '<div class="pathogen-finder"><div class="finder-filters"><div class="finder-search"><label for="pathogen-search">'+t("Search pathogen or disease","Cari patogen atau penyakit","搜索病原或病害")+'</label><input type="search" id="pathogen-search" value="'+esc(pathogenFinder.query)+'" placeholder="'+esc(t("e.g. Rhizoctonia, sheath blight, rice","cth. Rhizoctonia, hawar seludang, padi","例如 Rhizoctonia、纹枯病、水稻"))+'" autocomplete="off" spellcheck="false"></div><div><label for="pathogen-crop">'+t("Crop / context","Tanaman / konteks","作物 / 情境")+'</label><select id="pathogen-crop">'+finderCropOptions()+'</select></div><div><label for="pathogen-scope">'+t("Organism scope","Skop organisma","生物范围")+'</label><select id="pathogen-scope"><option value="pathogens"'+(pathogenFinder.scope==="pathogens"?' selected':'')+'>'+t("Plant pathogens only","Patogen tumbuhan sahaja","仅植物病原")+'</option><option value="all"'+(pathogenFinder.scope==="all"?' selected':'')+'>'+t("All encyclopedia organisms","Semua organisma ensiklopedia","百科全部生物")+'</option></select></div><button class="btn secondary finder-clear" type="button" id="pathogen-clear">'+t("Clear filters","Kosongkan penapis","清除筛选")+'</button></div><div class="finder-status" id="pathogen-status" aria-live="polite">'+finderStatusHTML(m,matches)+'</div><div id="pathogen-results">'+finderResultsHTML(m,matches)+'</div></div>';
+ return '<div class="pathogen-finder"><div class="finder-filters"><div class="finder-search"><label for="pathogen-search">'+t("Search pathogen or disease","Cari patogen atau penyakit","搜索病原或病害")+'</label><input type="search" id="pathogen-search" value="'+esc(pathogenFinder.query)+'" placeholder="'+esc(t("e.g. Rhizoctonia, sheath blight, rice","cth. Rhizoctonia, hawar seludang, padi","例如 Rhizoctonia、纹枯病、水稻"))+'" autocomplete="off" spellcheck="false"></div><div><label for="pathogen-crop">'+t("Crop / context","Tanaman / konteks","作物 / 情境")+'</label><select id="pathogen-crop">'+finderCropOptions()+'</select></div><div><label for="pathogen-scope">'+t("Organism scope","Skop organisma","生物范围")+'</label><select id="pathogen-scope"><option value="pathogens"'+(pathogenFinder.scope==="pathogens"?' selected':'')+'>'+t("Pathogens only","Patogen sahaja","仅植物病原")+'</option><option value="all"'+(pathogenFinder.scope==="all"?' selected':'')+'>'+t("All organisms","Semua organisma","全部生物")+'</option></select></div><button class="btn secondary finder-clear" type="button" id="pathogen-clear">'+t("Clear filters","Kosongkan penapis","清除筛选")+'</button></div><div class="finder-status" id="pathogen-status" aria-live="polite">'+finderStatusHTML(m,matches)+'</div><div id="pathogen-results">'+finderResultsHTML(m,matches)+'</div></div>';
 }
 function resetPathogenFinder(id){
  const m=profileById(id);

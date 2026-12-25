@@ -81,7 +81,7 @@ for(const q of ['Rhizoctonia solani','rhiozoctonia','R. solani','RHIZOCTONIA','s
 }
 assert.equal(run('finderMatches("R. solani","","pathogens").length'),1);
 assert.equal(run('finderMatches("Bacillus subtilis","","pathogens").some(m=>m.id==="bacillus")'),false);
-assert.equal(run('finderMatches("Bacillus subtilis","","all").some(m=>m.id==="bacillus")'),true);
+assert.equal(run('finderMatches("Bacillus subtilis","","all").map(m=>m.id).join(",")'),"bacillus");
 assert.equal(run('finderMatches("Rhizoctonia","rice","pathogens").map(m=>m.id).join(",")'),'rhizoctonia');
 assert.equal(run('finderMatches("Rhizoctonia","oil palm","pathogens").length'),0);
 assert.equal(run('finderMatches("","rice","pathogens").every(m=>finderProfileCrops(m).includes("rice"))'),true);

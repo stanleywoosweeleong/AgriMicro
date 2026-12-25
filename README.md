@@ -4,10 +4,10 @@ A dependency-free, mobile-responsive educational web app for tropical agricultur
 
 **Live:** https://stanleywoosweeleong.github.io/AgriMicro/
 
-## Version 3.4 — searchable pathogen finder
+## Version 3.4.1 — searchable pathogen finder
 
 - The fungicide finder defaults to the 41 pathogen profiles, in strict scientific-name A–Z order. The all-organisms scope retains access to the entire 114-profile encyclopedia.
-- Live search supports scientific names, abbreviated genus names, common misspellings, disease names, crops, and existing Malay/Chinese names and disease descriptions. Crop/context filtering uses explicit profile, condition and curated study records; search associations are not efficacy or diagnostic claims.
+- An exact scientific name selects only that matching profile; live search also supports scientific names, abbreviated genus names, common misspellings, disease names, crops, and existing Malay/Chinese names and disease descriptions. Crop/context filtering uses explicit profile, condition and curated study records; search associations are not efficacy or diagnostic claims.
 - Search results display the number of recorded active ingredients (including limitations/resistance), without ranking or implying efficacy. No-match states retain the current assessment until the user chooses a result. The filtered A–Z dropdown includes every match; the compact result list displays up to eight.
 - Direct fungicide links: `?pathogen=rhizoctonia#fungicides`. The existing profile link and all rotation, evidence, registration and offline mechanisms are retained.
 - Run regression tests with `node tests/smoke.cjs` from the repository root.
