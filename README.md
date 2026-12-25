@@ -4,6 +4,15 @@ A dependency-free, mobile-responsive educational web app for tropical agricultur
 
 **Live:** https://stanleywoosweeleong.github.io/AgriMicro/
 
+## Version 3.3 — documented alternatives and resistance-management comparison
+
+- 46 named ingredients, 22 FRAC groups, 91 observations across 70 exact ingredient–pathogen pairs and 16 pathogens.
+- The selected ingredient's mismatch/assessment is followed immediately by crop/disease-specific alternatives; exact activity evidence is grouped by FRAC code, with field evidence distinguished from laboratory or guidance records.
+- Resistance and reduced-activity observations remain separate. Two ingredients can be compared; same FRAC codes are flagged, and different codes alone are not treated as an approved rotation.
+- New rice sheath blight field observations, durian canker phosphonate evidence, and bacterial disease guidance. Where no supported match exists (e.g. Dickeya solani), the panel directs users to disease-specific prevention and experimental alternatives rather than implying fungicide control.
+- Direct organism links use `?microbe=rhizoctonia#encyclopedia`; the encyclopedia also accepts common misspellings of Rhizoctonia. 
+- Current Malaysian registrations and labels are not verified; FRAC and DOA SISMARP links support independent review. No application schedule, doses or product combinations are prescribed.
+
 ## Version 3.2 — pathogen-specific fungicide evidence
 
 - 43 named active ingredients in 21 FRAC groups; 78 sourced observations covering 62 exact ingredient–pathogen pairs across 14 pathogens. Additional disease-level cautions (including TR4) are provided; unrecorded combinations are explicitly unassessed rather than assumed effective.

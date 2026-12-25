@@ -215,6 +215,13 @@ function visualBind(){
   let last=performance.now();function frame(now){if(page!=="infection")return;if(infectionPlay&&!motionReduced()){infectionPhase=(infectionPhase+Math.min(65,now-last)*.00037)%3.02;drawInfection()}last=now;raf=requestAnimationFrame(frame)}drawInfection();raf=requestAnimationFrame(frame);
  }
  if(page==="fungicides"){
+  for(const [id,key] of [["rot-context","scope"],["rot-first","first"],["rot-second","second"]]){
+   $("#"+id)?.addEventListener("change",e=>{
+    rotationState[key]=e.target.value;
+    if(key==="scope"){rotationState.first="";rotationState.second="";}
+    render();$("#"+id)?.focus?.({preventScroll:true});
+   });
+  }
   moaResults();$("#eff-ingredient").addEventListener("change",e=>{setEvidenceIngredient(e.target.value);render()});$("#moa-profile").addEventListener("change",e=>{selectEfficacyPathogen(e.target.value);render()});$("#moa-query").addEventListener("input",e=>{moaQuery=e.target.value;moaResults()});
   function frame(now){if(page!=="fungicides")return;if(moaPlay&&!motionReduced())drawMoa(now);raf=requestAnimationFrame(frame)}drawMoa(0);raf=requestAnimationFrame(frame);
  }
