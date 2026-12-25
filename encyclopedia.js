@@ -166,3 +166,47 @@ const extraGlossary=[
  ["Virion","A virus particle outside a host cell, not a living microbial cell.","Virion","病毒颗粒","Zarah virus di luar sel perumah, bukan sel mikrob hidup.","宿主细胞外的病毒颗粒，并非活微生物细胞。"]
 ];
 for(const [en,desc,ms,zh,md,zd] of extraGlossary){glossary.push([en,desc,ms,zh]);glossaryTranslations[en]=[md,zd]}
+
+/* Plant virus educational visual references and translations.
+ * The card art represents crop symptoms and family-level capsid shapes.
+ * It is NOT an electron micrograph, diagnostic specimen or atomic model. */
+Object.assign(refs,{
+ virusPotyMorph:["ICTV · Potyvirus morphology (flexuous filaments)","https://elliot1.ictv.global/report/chapter/potyviridae/potyviridae/potyvirus","Virus taxonomy and morphology"],
+ virusNanoMorph:["ICTV · Nanoviridae morphology (small isometric particles)","https://ictv.global/report/chapter/nanoviridae/nanoviridae","Virus taxonomy and morphology"],
+ virusGeminiMorph:["ICTV · Geminiviridae (geminate capsids)","https://ictv.global/report/chapter/geminiviridae/geminiviridae","Virus taxonomy and morphology"],
+ virusTobamoMorph:["ICTV · Virgaviridae / Tobamovirus (rigid rods)","https://ictv.global/report_9th/RNApos/Virgaviridae","Virus taxonomy and morphology"],
+ virusCucumoMorph:["ICTV · Cucumovirus (icosahedral virions)","https://ictv.global/report/chapter/bromoviridae/bromoviridae/cucumovirus","Virus taxonomy and morphology"],
+ virusCassavaPhotos:["ACIAR / CIAT · SLCMV symptom variation in Cambodia","https://research.aciar.gov.au/cassavavaluechains/wp-content/uploads/2018/01/2.-180115-SRA-ACIAR-Mid-Year-Review-meeting-Nami-CIAT-JPEG.pdf#page=7","Research presentation · field photographs"],
+ virusCucurbitPhotos:["UC IPM · Cucurbit virus symptom photographs","https://ipm.ucanr.edu/PMG/C116/m116fpppestdamage.html","Extension · symptom photographs"],
+ virusMYPhotos:["Malaysia Department of Agriculture · mosaic virus symptoms in vegetables","https://www.doa.gov.my/doa/resources/aktiviti_sumber/sumber_awam/penerbitan/kertas_pembentangan/seminar_teknologi_fertigasi_2021/kertas_pembentangan3.pdf#page=24","Malaysian extension · symptom photographs"]
+});
+const virusVisualInfo={
+ prsv:{morph:"virusPotyMorph",photos:["papayaprsv"],ms:"Virus bintik cincin betik"},
+ bbtv:{morph:"virusNanoMorph",photos:["bbtv"],ms:"Virus pucuk berumpun pisang"},
+ slcmv:{morph:"virusGeminiMorph",photos:["virusCassavaPhotos"],ms:"Virus mozek ubi kayu Sri Lanka"},
+ tmv:{morph:"virusTobamoMorph",photos:["tobamo"],ms:"Virus mozek tembakau"},
+ tomv:{morph:"virusTobamoMorph",photos:["tobamo"],ms:"Virus mozek tomato"},
+ cmv:{morph:"virusCucumoMorph",photos:["cucumovirus","virusCucurbitPhotos","virusMYPhotos"],ms:"Virus mozek timun"},
+ zymv:{morph:"virusPotyMorph",photos:["virusCucurbitPhotos","virusMYPhotos"],ms:"Virus mozek kuning zucchini"},
+ wmv:{morph:"virusPotyMorph",photos:["virusCucurbitPhotos","virusMYPhotos"],ms:"Virus mozek tembikai"}
+};
+Object.assign(profileTranslations,{
+ tmv:{ms:{desc:"Tobamovirus dengan julat tanaman perumah yang luas, termasuk tembakau dan tomato.",mechanism:"Jangkitan sel perumah boleh menyebabkan mozek daun dan pertumbuhan tidak normal."},zh:{desc:"一种宿主范围较广的烟草花叶病毒属病毒，可侵染烟草、番茄等作物。",mechanism:"侵染宿主细胞后可引起叶片花叶和生长异常。"}},
+ tomv:{ms:{desc:"Tobamovirus berbeza yang boleh menyebabkan mozek pada tomato.",mechanism:"Jangkitan sel perumah mengubah perkembangan dan pigmentasi daun."},zh:{desc:"与烟草花叶病毒不同的一种烟草花叶病毒属病毒，可导致番茄花叶病。",mechanism:"感染宿主细胞后可影响叶片发育和色素分布。"}},
+ cmv:{ms:{desc:"Cucumovirus yang menjangkiti banyak tanaman; gejala boleh menyerupai virus lain.",mechanism:"Sel perumah yang dijangkiti boleh menyebabkan daun berbintik mozek dan pertumbuhan terbantut."},zh:{desc:"一种可侵染多种作物的黄瓜花叶病毒属病毒，症状可能与其他病毒病重叠。",mechanism:"宿主细胞受感染后可出现叶片斑驳、花叶和生长受阻。"}},
+ zymv:{ms:{desc:"Potyvirus yang menyebabkan mozek kuning serta perubahan bentuk daun pada tanaman labu-labuan.",mechanism:"Jangkitan sel tumbuhan boleh mengganggu pertumbuhan dan perkembangan buah."},zh:{desc:"一种与葫芦科作物黄花叶、叶片畸形及果实发育异常相关的马铃薯Y病毒属病毒。",mechanism:"感染宿主细胞可影响植株生长与果实发育。"}},
+ wmv:{ms:{desc:"Potyvirus yang dikaitkan dengan gejala mozek pada tembikai dan tanaman labu-labuan lain.",mechanism:"Jangkitan virus boleh mengubah pigmentasi dan perkembangan daun."},zh:{desc:"一种与西瓜及其他葫芦科作物花叶病相关的马铃薯Y病毒属病毒。",mechanism:"病毒侵染可影响叶片色素分布和发育。"}}
+});
+const virusMorphologyText={
+ virusPotyMorph:["Long, flexible helical filaments; non-enveloped particles.","Filamen heliks panjang dan lentur; zarah tanpa selaput.","细长、柔性的螺旋丝状颗粒；无包膜。"],
+ virusNanoMorph:["Small, individual, approximately isometric particles.","Zarah individu kecil, hampir isometrik.","小型、独立、近等轴病毒颗粒。"],
+ virusGeminiMorph:["Characteristic paired (geminate) capsid with two incomplete icosahedral halves.","Kapsid kembar dengan dua bahagian ikosahedron yang tidak lengkap.","典型双生衣壳，由两个不完整的二十面体半部构成。"],
+ virusTobamoMorph:["Rigid, straight helical rods with a central channel.","Rod heliks lurus dan tegar dengan saluran tengah.","刚性直杆状螺旋衣壳，具有中央通道。"],
+ virusCucumoMorph:["Approximately spherical, icosahedral, non-enveloped particles.","Zarah ikosahedron hampir bulat, tanpa selaput.","近球形二十面体颗粒，无包膜。"]
+};
+for(const [id,info] of Object.entries(virusVisualInfo)){
+ const m=microbes.find(x=>x.id===id),morph=virusMorphologyText[info.morph];
+ m.ms=info.ms;m.trait=morph[0];
+ m.refs=[...new Set([...(m.refs||[]),info.morph,...info.photos])].filter(key=>key!==m.ref);
+ profileTranslations[id].ms.trait=morph[1];profileTranslations[id].zh.trait=morph[2];
+}

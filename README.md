@@ -4,6 +4,10 @@ A dependency-free, mobile-responsive educational web app for tropical agricultur
 
 **Live:** https://stanleywoosweeleong.github.io/AgriMicro/
 
+## Version 3.5.8 — plant virus visual encyclopedia
+
+All eight existing virus cards now show distinct educational artwork of representative host symptoms and virion morphology, rather than minimal symbols. The artwork is AI-generated, not real photographs, microscopy, diagnostic evidence or atomic structures; it is not to scale. Profiles include links to ICTV morphology references and relevant disease guides / reference photographs. The updated JPEGs and fallback bundle are stored locally; the other 114 thumbnails are unchanged. All eight virus descriptions and mechanisms have English, Bahasa Melayu and Chinese text. Single-page pagination controls are hidden, and multi-page controls are horizontal.
+
 ## Version 3.5.7 — paginated, individually served card illustrations
 
 Encyclopedia results now show 12 profiles per page, keeping scrolling and image memory use bounded on mobile. Each of the 122 schematics is served as a separate, ordinary JPEG file. Failed network images fall back to the embedded offline JPEG, then a direct drawing. The image counter reports successful browser decode for the current page (not visual proof of rendering), and Retry images alternates between embedded and standalone sources. Filters and search apply to the entire directory, not only the current page. The Durian atlas and crop-condition explorer also include the documented Rhizoctonia foliar blight association (Malaysia, Vietnam and Thailand).

@@ -8,7 +8,7 @@ const heading=(title,desc)=>'<div class="intro"><h1>'+title+'</h1><p>'+desc+'</p
 const btn=(label,action,cls='secondary')=>'<button class="btn '+cls+'" data-action="'+action+'">'+label+'</button>';
 const field=(label,value)=>'<div class="field"><b>'+label+'</b><p>'+value+'</p></div>';
 const note=s=>'<div class="note">'+s+'</div>';
-const nav=()=>{ $('#nav').innerHTML='<div class="navhead">'+t('Laboratory','Makmal','实验室')+'</div>'+sections.map(s=>'<button class="'+(page===s[0]?'active':'')+'" data-page="'+s[0]+'" '+(page===s[0]?'aria-current="page"':'')+'><span class="navicon">'+s[1]+'</span>'+s[names[lang]]+'</button>').join('');$('#breadcrumb').textContent=sectionName(page);$('#language').value=lang;$('#region-label').textContent=t('🌿 Tropical agriculture','🌿 Pertanian tropika','🌿 热带农业');$('#brand-subtitle').textContent=t('AGRICULTURAL MICROBIOLOGY','MIKROBIOLOGI PERTANIAN','农业微生物学');$('#edition-label').textContent=t('Educational reference','Rujukan pendidikan','教学参考')+' · v3.5.7';$('#app-footer').textContent=t('AgriMicro · Education and exploration, not a diagnostic or treatment service.','AgriMicro · Pendidikan dan penerokaan, bukan perkhidmatan diagnosis atau rawatan.','AgriMicro · 用于教学与探索，不提供诊断或治疗服务。');$('#sidebar').setAttribute('aria-label',t('Navigation','Navigasi','导航'));$('#menu').setAttribute('aria-label',t('Open navigation','Buka navigasi','打开导航'));$('#language').setAttribute('aria-label',t('Language','Bahasa','语言'));$('#closedetail').setAttribute('aria-label',t('Close details','Tutup butiran','关闭详情'))};
+const nav=()=>{ $('#nav').innerHTML='<div class="navhead">'+t('Laboratory','Makmal','实验室')+'</div>'+sections.map(s=>'<button class="'+(page===s[0]?'active':'')+'" data-page="'+s[0]+'" '+(page===s[0]?'aria-current="page"':'')+'><span class="navicon">'+s[1]+'</span>'+s[names[lang]]+'</button>').join('');$('#breadcrumb').textContent=sectionName(page);$('#language').value=lang;$('#region-label').textContent=t('🌿 Tropical agriculture','🌿 Pertanian tropika','🌿 热带农业');$('#brand-subtitle').textContent=t('AGRICULTURAL MICROBIOLOGY','MIKROBIOLOGI PERTANIAN','农业微生物学');$('#edition-label').textContent=t('Educational reference','Rujukan pendidikan','教学参考')+' · v3.5.8';$('#app-footer').textContent=t('AgriMicro · Education and exploration, not a diagnostic or treatment service.','AgriMicro · Pendidikan dan penerokaan, bukan perkhidmatan diagnosis atau rawatan.','AgriMicro · 用于教学与探索，不提供诊断或治疗服务。');$('#sidebar').setAttribute('aria-label',t('Navigation','Navigasi','导航'));$('#menu').setAttribute('aria-label',t('Open navigation','Buka navigasi','打开导航'));$('#language').setAttribute('aria-label',t('Language','Bahasa','语言'));$('#closedetail').setAttribute('aria-label',t('Close details','Tutup butiran','关闭详情'))};
 function resolveAppRoute(id){
  const modes={"microscope":"optical","microscope/3d":"3d","microscope/compare":"compare","model3d":"3d"};
  if(Object.hasOwn(modes,id))return {page:"microscope",mode:modes[id],hash:id==="model3d"?"microscope/3d":id};
@@ -29,15 +29,16 @@ function home(){return '<section class="hero"><div class="inner"><div class="eye
 const THUMB_PAGE_SIZE=12;
 let thumbPage=1,thumbPages=1,thumbFilterKey="",thumbRetry=0;
 function thumbnailData(m){
+ if(m.type==="Virus")return typeof VIRUS_IMAGES!=="undefined"&&Object.prototype.hasOwnProperty.call(VIRUS_IMAGES,m.id)?VIRUS_IMAGES[m.id]:"";
  return typeof THUMBNAIL_IMAGES!=="undefined"&&Object.prototype.hasOwnProperty.call(THUMBNAIL_IMAGES,m.id)?THUMBNAIL_IMAGES[m.id]:"";
 }
-function thumbnailFile(id){return "thumbnails-v357/"+encodeURIComponent(id)+".jpg"}
+function thumbnailFile(id){return (Object.prototype.hasOwnProperty.call(virusVisualInfo,id)?"virus-images-v358/":"thumbnails-v357/")+encodeURIComponent(id)+".jpg"}
 function microThumbnail(m){
- const caption=m.type==="Virus"?t("Viral particle schematic · not to scale","Skema zarah virus · bukan skala sebenar","病毒颗粒示意图 · 非比例图"):t("Morphology schematic · not to scale","Skema morfologi · bukan skala sebenar","形态示意图 · 非比例图");
- const description=t("Illustration of "+m.name,"Ilustrasi "+m.name,"形态示意图："+(m.zh||m.name));
+ const caption=m.type==="Virus"?t("AI illustration · symptoms & viral particles","Ilustrasi AI · gejala & zarah virus","AI 科普插图 · 病症与病毒颗粒"):t("Morphology schematic · not to scale","Skema morfologi · bukan skala sebenar","形态示意图 · 非比例图");
+ const description=m.type==="Virus"?t("Educational illustration of crop symptoms and virus particle morphology: "+m.name,"Ilustrasi pendidikan gejala tanaman dan morfologi zarah virus: "+m.name,"作物病症与病毒颗粒结构科普图："+(m.zh||m.name)):t("Illustration of "+m.name,"Ilustrasi "+m.name,"形态示意图："+(m.zh||m.name));
  const data=thumbnailData(m),useEmbedded=thumbRetry%2===1&&!!data;
  const src=useEmbedded?"data:image/jpeg;base64,"+data:thumbnailFile(m.id)+(thumbRetry?"?retry="+thumbRetry:"");
- return '<figure class="micro-thumbnail"><img class="thumbnail-art" data-thumbnail="'+esc(m.id)+'" data-source="'+(useEmbedded?"embedded":"file")+'" src="'+esc(src)+'" width="400" height="160" alt="'+esc(description)+'" loading="eager" decoding="async"><figcaption>'+esc(caption)+'</figcaption></figure>';
+ return '<figure class="micro-thumbnail'+(m.type==="Virus"?" virus-thumbnail":"")+'"><img class="thumbnail-art" data-thumbnail="'+esc(m.id)+'" data-source="'+(useEmbedded?"embedded":"file")+'" src="'+esc(src)+'" width="'+(m.type==="Virus"?600:400)+'" height="'+(m.type==="Virus"?300:160)+'" alt="'+esc(description)+'" loading="eager" decoding="async"><figcaption>'+esc(caption)+'</figcaption></figure>';
 }
 function updateThumbnailStatus(){
  const status=document.querySelector("#thumbnail-status");if(!status)return;
@@ -57,7 +58,7 @@ function recoverThumbnail(image){
  }
  const canvas=document.createElement("canvas");canvas.className="thumbnail-fallback";canvas.width=400;canvas.height=160;
  canvas.dataset.micro=m.id;canvas.setAttribute("aria-label",image.alt||m.name);
- try{paintMicro(canvas,m,1,100,"natural",false);canvas.dataset.painted="true";image.replaceWith(canvas)}
+ try{paintMicro(canvas,m,1,100,"natural",false);canvas.dataset.painted="true";if(m.type==="Virus"){const caption=image.parentNode.querySelector?.("figcaption");if(caption)caption.textContent=t("Fallback virus schematic · not to scale","Skema virus sandaran · bukan skala sebenar","备用病毒示意图 · 非比例图");}image.replaceWith(canvas)}
  catch(error){
   const message=document.createElement("div");message.className="thumbnail-unavailable";message.setAttribute("role","status");
   message.textContent=t("Illustration unavailable — open the profile","Ilustrasi tidak tersedia — buka profil","示意图暂不可用 — 请打开档案");image.replaceWith(message);
@@ -67,7 +68,7 @@ function recoverThumbnail(image){
 document.addEventListener("error",event=>{if(event.target?.matches?.("img[data-thumbnail]"))recoverThumbnail(event.target)},true);
 document.addEventListener("load",event=>{if(event.target?.matches?.("img[data-thumbnail]"))updateThumbnailStatus()},true);
 function thumbnailPagination(total){
- if(!total)return "";
+ if(total<=THUMB_PAGE_SIZE)return "";
  const current=t("Page ","Halaman ","第 ")+thumbPage+(lang==="zh"?" 页 / ":" / ")+thumbPages;
  return '<nav class="thumbnail-pagination" aria-label="'+esc(t("Encyclopedia pages","Halaman ensiklopedia","百科分页"))+'"><button class="btn ghost" data-thumb-page="'+(thumbPage-1)+'" '+(thumbPage===1?"disabled":"")+'>'+t("← Previous","← Sebelumnya","← 上一页")+'</button><span>'+current+'</span><button class="btn ghost" data-thumb-page="'+(thumbPage+1)+'" '+(thumbPage===thumbPages?"disabled":"")+'>'+t("Next →","Seterusnya →","下一页 →")+'</button></nav>';
 }
@@ -97,8 +98,8 @@ function updateResults(){
  localize($('#microresults'));drawCards();updateThumbnailStatus()}
 function detail(id){
  const m=profileById(id);if(!m)return;
- $('#detailbody').innerHTML='<span class="badge '+m.role+'">'+L(m.role)+'</span><div class="detail-name">'+microNameHTML(m,'h2')+'</div><p>'+L(m.type)+'</p><canvas class="detailvisual" width="600" height="200" id="detailcanvas"></canvas>'+field('Main function',esc(m.function||m.desc))+field('Habitat',esc(m.habitat))+field('Agricultural significance',esc(P(m,'desc')))+field('Mechanism',esc(P(m,'mechanism')))+field('Morphology and identification',esc(m.trait||m.type))+field('Crop context',esc(m.crops))+'<div class="field"><b>'+L('Evidence and reading')+'</b>'+refList(refsFor(m))+'</div>'+bioProfileMatchesHTML(m)+note(m.type==='Virus'?L('Virus particle illustration — not visible in a conventional light microscope.'):'Role and performance depend on strain, host and conditions. The image is a schematic, not a diagnostic micrograph.')+'<div class="row" style="margin-top:16px">'+btn('Open virtual microscope','scope:'+m.id)+btn('Compare profile','compare:'+m.id)+'<button class="btn secondary" data-model="'+m.id+'">'+L('Open 3D model')+'</button><button class="btn ghost" data-fungicideprofile="'+m.id+'">'+t('Explore fungicide targets','Terokai sasaran fungisid','探索杀菌剂靶点')+'</button>'+(m.role==='Pathogen'?'<button class="btn ghost" data-bio-pathogen="'+esc(m.id)+'">'+t('Biological control evidence','Bukti kawalan biologi','生物防治证据')+'</button>':'')+btn(saved.includes(id)?'Remove favourite':'Save favourite','save:'+id)+'</div>';
- localize($('#detailbody'));paintMicro($('#detailcanvas'),m,1,100,'natural',false);if(!$('#detail').open)$('#detail').showModal()
+ $('#detailbody').innerHTML='<span class="badge '+m.role+'">'+L(m.role)+'</span><div class="detail-name">'+microNameHTML(m,'h2')+'</div><p>'+L(m.type)+'</p>'+(m.type==="Virus"?microThumbnail(m)+note(t("AI-generated educational illustration of representative symptoms and virion structure; neither a clinical photograph nor an electron micrograph. Images are not to scale. Symptoms alone cannot identify a virus. See the evidence links for genuine references.","Ilustrasi pendidikan AI mengenai gejala dan struktur zarah virus; bukan foto klinikal atau mikrograf elektron. Imej bukan skala sebenar dan gejala sahaja tidak mengesahkan virus. Rujuk pautan bukti.","AI 生成的代表性病症与病毒颗粒结构科普插图；不是真实病害照片或电子显微图。非比例图，仅凭症状无法鉴定病毒；请参阅下方文献。")):'<canvas class="detailvisual" width="600" height="200" id="detailcanvas"></canvas>')+field('Main function',esc(m.function||m.desc))+field('Habitat',esc(m.habitat))+field('Agricultural significance',esc(P(m,'desc')))+field('Mechanism',esc(P(m,'mechanism')))+field('Morphology and identification',esc(P(m,'trait')||m.type))+field('Crop context',esc(m.crops))+'<div class="field"><b>'+L('Evidence and reading')+'</b>'+refList(refsFor(m))+'</div>'+bioProfileMatchesHTML(m)+note(m.type==='Virus'?L('Virus particle illustration — not visible in a conventional light microscope.'):'Role and performance depend on strain, host and conditions. The image is a schematic, not a diagnostic micrograph.')+'<div class="row" style="margin-top:16px">'+btn('Open virtual microscope','scope:'+m.id)+btn('Compare profile','compare:'+m.id)+'<button class="btn secondary" data-model="'+m.id+'">'+L('Open 3D model')+'</button><button class="btn ghost" data-fungicideprofile="'+m.id+'">'+t('Explore fungicide targets','Terokai sasaran fungisid','探索杀菌剂靶点')+'</button>'+(m.role==='Pathogen'?'<button class="btn ghost" data-bio-pathogen="'+esc(m.id)+'">'+t('Biological control evidence','Bukti kawalan biologi','生物防治证据')+'</button>':'')+btn(saved.includes(id)?'Remove favourite':'Save favourite','save:'+id)+'</div>';
+ localize($('#detailbody'));if(m.type!=='Virus')paintMicro($('#detailcanvas'),m,1,100,'natural',false);if(!$('#detail').open)$('#detail').showModal()
 }
 function drawCards(){
  cardObserver?.disconnect();

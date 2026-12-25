@@ -3,7 +3,7 @@ let elements=new Map(),storage=new Map(); const noop=()=>{},ctx=new Proxy({creat
 const el=(selector)=>{if(!elements.has(selector))elements.set(selector,{innerHTML:'',textContent:'',value:({"#colonies":"85","#dilution":"0.00001","#volume":"1","#abundance":"40,30,20,10","#pop":"5","#rate":"3"})[selector]||'',dataset:{},attrs:{},getAttribute(k){return this.attrs[k]??null},setAttribute(k,v){this.attrs[k]=String(v)},width:700,height:490,getContext:()=>ctx,classList:{add:noop,remove:noop,toggle:noop},querySelectorAll:()=>[],addEventListener:noop,showModal:noop,close:noop,hasAttribute:()=>false});return elements.get(selector)};
 const document={querySelector:el,querySelectorAll:()=>[],addEventListener:noop,documentElement:{lang:'en'},createTreeWalker:()=>({nextNode:()=>null})};
 let c=vm.createContext({console,document,window:{addEventListener:noop,scrollTo:noop},navigator:{onLine:true},URLSearchParams,location:{hash:'#fungicides',search:'?pathogen=rhizoctonia',protocol:'file:'},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},performance,requestAnimationFrame:()=>1,cancelAnimationFrame:noop,matchMedia:()=>({matches:true}),NodeFilter:{SHOW_TEXT:4},setTimeout:noop});
-for(let file of ['data.js','expansion.js','i18n.js','v3-data.js','encyclopedia.js','v2.js','v3.js','fungicide-evidence.js','visual-lab.js','rotation.js','pathogen-finder.js','biocontrol-data.js','biocontrol-match.js','beneficial-protection.js','thumbnail-images.js','app.js'])vm.runInContext(fs.readFileSync(require('path').join(__dirname,'..',file),'utf8'),c,{filename:file});
+for(let file of ['data.js','expansion.js','i18n.js','v3-data.js','encyclopedia.js','v2.js','v3.js','fungicide-evidence.js','visual-lab.js','rotation.js','pathogen-finder.js','biocontrol-data.js','biocontrol-match.js','beneficial-protection.js','thumbnail-images.js','virus-images.js','app.js'])vm.runInContext(fs.readFileSync(require('path').join(__dirname,'..',file),'utf8'),c,{filename:file});
 function run(s){return vm.runInContext(s,c)}
 assert.equal(run('moaPathogen'),'rhizoctonia');
 assert.equal(run('page'),'fungicides');
@@ -265,14 +265,14 @@ assert.equal(run('thumbPage'),11);
 run('filter="Virus";updateResults()');assert.equal(run('thumbPage'),1);
 const viralIds=JSON.parse(run('JSON.stringify(microbes.filter(m=>m.type==="Virus").map(m=>m.id))'));
 assert.equal((el('#microresults').innerHTML.match(/data-thumbnail="/g)||[]).length,viralIds.length);
-for(const id of viralIds){assert.match(el('#microresults').innerHTML,new RegExp('data-thumbnail="'+id+'"'));assert.ok(fs.existsSync(require('path').join(__dirname,'..','thumbnails-v357',id+'.jpg')))}
+for(const id of viralIds){assert.match(el('#microresults').innerHTML,new RegExp('data-thumbnail="'+id+'"'));assert.ok(fs.existsSync(require('path').join(__dirname,'..','virus-images-v358',id+'.jpg')))}
 for(const id of ['liberibacter','erwinia','dickeya','prsv','bbtv','slcmv']){
  c.id=id;assert.match(run('microThumbnail(profileById(id))'),new RegExp('data-thumbnail="'+id+'"'));
 }
-assert.match(run('microThumbnail(profileById("prsv"))'),/病毒颗粒示意图/);
+assert.match(run('microThumbnail(profileById("prsv"))'),/AI 科普插图/);
 assert.match(run('microNameHTML(profileById("liberibacter"))'),/亚洲韧皮部杆菌.*Candidatus Liberibacter asiaticus/);
-run('lang="ms";render()');assert.match(run('microThumbnail(profileById("prsv"))'),/Skema zarah virus/);
-run('lang="en";render()');assert.match(run('microThumbnail(profileById("prsv"))'),/Viral particle schematic/);
+run('lang="ms";render()');assert.match(run('microThumbnail(profileById("prsv"))'),/Ilustrasi AI/);
+run('lang="en";render()');assert.match(run('microThumbnail(profileById("prsv"))'),/AI illustration/);
 assert.match(el('#region-label').textContent,/Tropical agriculture/);
 for(const [id,b64] of Object.entries(thumbnailData)){assert.deepEqual(fs.readFileSync(require('path').join(__dirname,'..','thumbnails-v357',id+'.jpg')),Buffer.from(b64,'base64'))}
 console.log("PASS: all 122 standalone JPEGs; 11 bounded pages; complete Virus filter ("+viralIds.length+" entries), multilingual captions and names.");
@@ -295,3 +295,26 @@ assert.match(el('#condition-results').innerHTML,/durianrhizo/);
 assert.match(run('profileById("rhizoctonia").crops'),/durian/i);
 assert.ok(run('finderMatches("Rhizoctonia","durian","pathogens").some(m=>m.id==="rhizoctonia")'));
 console.log('PASS: Durian atlas, leaf condition, linked profile, host filters and source references for Rhizoctonia solani.');
+
+run("thumbRetry=0");
+const virusImages=JSON.parse(run('JSON.stringify(VIRUS_IMAGES)'));
+assert.equal(Object.keys(virusImages).length,8);
+assert.equal(new Set(Object.values(virusImages)).size,8);
+for(const id of viralIds){
+ c.virusId=id;
+ const img=Buffer.from(virusImages[id],'base64');
+ assert.ok(img.length>10000,id);
+ assert.deepEqual(img,fs.readFileSync(require('path').join(__dirname,'..','virus-images-v358',id+'.jpg')));
+ assert.equal(run('thumbnailFile(virusId)'),'virus-images-v358/'+id+'.jpg');
+ for(const language of ['zh','ms']){
+  c.virusLang=language;
+  assert.ok(run('lang=virusLang;P(profileById(virusId),"desc")!==profileById(virusId).desc'));
+  assert.ok(run('P(profileById(virusId),"trait")!==profileById(virusId).trait'));
+  run('detail(virusId)');
+  assert.match(el('#detailbody').innerHTML,/virus-images-v358/);
+  assert.match(el('#detailbody').innerHTML,/AI/);
+ }
+}
+assert.equal(run('thumbnailPagination(8)'),"");
+assert.match(run('thumbPages=11;thumbPage=1;thumbnailPagination(122)'),/thumbnail-pagination/);
+console.log("PASS: 8 distinct virus art JPEGs, independent offline copies, localized captions and translations, profile artwork, no pagination on a single page.");

@@ -331,3 +331,11 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px
  .thumbnail-pagination{justify-content:space-between}
  .thumbnail-pagination .btn{min-height:42px}
 }
+
+/* Virus cards now have detailed, crop-specific educational artwork. */
+.thumbnail-pagination{flex-direction:row;align-items:center}
+.thumbnail-toolbar #thumbnail-pages-top:empty,#thumbnail-pages-bottom:empty{display:none}
+.thumbnail-toolbar #thumbnail-pages-top:empty+.thumbnail-image-controls{margin-left:auto}
+.micro-thumbnail.virus-thumbnail .thumbnail-art{aspect-ratio:2 / 1;object-fit:contain}
+#detailbody .virus-thumbnail{border-radius:12px;margin:12px 0}
+#detailbody .virus-thumbnail .thumbnail-art{max-height:360px}
