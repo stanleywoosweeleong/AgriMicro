@@ -79,6 +79,26 @@ function drawPlant(c,plant,w,h){
  else if(plant==="fruit"){c.fillStyle="#96ae68";c.beginPath();c.ellipse(w*.56,h*.53,w*.31,h*.32,-.2,0,7);c.fill();c.strokeStyle="#c3cf93";c.lineWidth=5;c.stroke();c.fillStyle="#cbbc72";c.beginPath();c.ellipse(w*.56,h*.53,w*.20,h*.21,-.2,0,7);c.fill()}
  else{const x=w*.58;c.strokeStyle=plant==="stem"?"#89a96f":"#b58a60";c.lineWidth=58;c.lineCap="round";c.beginPath();c.moveTo(x,h*.12);c.bezierCurveTo(x-5,h*.37,x+30,h*.69,x-12,h*.9);c.stroke();c.strokeStyle=plant==="stem"?"#d5d990":"#dbc09a";c.lineWidth=30;c.stroke();if(plant==="stem"){for(let i=-2;i<=2;i++){c.strokeStyle="#698c62";c.lineWidth=2;c.beginPath();c.moveTo(x+i*7,h*.12);c.bezierCurveTo(x+i*7-5,h*.37,x+i*7+30,h*.69,x+i*7-12,h*.9);c.stroke()}}else{for(let i=0;i<5;i++){c.strokeStyle="#b58a60";c.lineWidth=12-i;c.beginPath();c.moveTo(x+5,h*(.28+i*.12));c.lineTo(x+(i%2?1:-1)*(w*.15),h*(.36+i*.13));c.stroke()}}}
 }
+// One stage index drives the heading, slider description and all stage pills.
+const infectionStageIndex=()=>Math.min(3,Math.max(0,Math.floor(infectionPhase+.18)));
+function syncInfectionTimeline(){
+ const step=infectionStageIndex(),stage=infectionRoutes[infectionIndex].stages[step];
+ const heading=$("#infection-stage"),range=$("#infection-range"),count=$("#infection-stage-count"),play=$("#infection-play-button");
+ if(heading.textContent!==stage)heading.textContent=stage;
+ const progress=(step+1)+" / 4";
+ if(count.textContent!==progress)count.textContent=progress;
+ range.value=Math.min(3,infectionPhase);
+ if(range.getAttribute("aria-valuetext")!==stage)range.setAttribute("aria-valuetext",stage);
+ const playLabel=infectionPlay?t("Pause","Jeda","暂停"):t("Play","Main","播放");
+ if(play.textContent!==playLabel)play.textContent=playLabel;
+ for(const button of document.querySelectorAll(".phase-labels [data-phase]")){
+  const active=Number(button.dataset.phase)===step,pressed=String(active);
+  if(button.getAttribute("aria-pressed")!==pressed){
+   button.setAttribute("aria-pressed",pressed);
+   button.classList.toggle("active",active);
+  }
+ }
+}
 function drawInfection(){
  const route=infectionRoutes[infectionIndex],d=defences[defenceIndex],phase=infectionPhase;
  for(const [sel,withDef] of [["#infect-a",false],["#infect-b",true]]){
@@ -104,14 +124,14 @@ function drawInfection(){
   }
   c.fillStyle="#304538";c.font="600 20px sans-serif";c.textAlign="left";c.fillText(withDef?tr3(d.action):"Conceptual pathogen interaction",12,h-12,w-24);
  }
- const step=Math.min(3,Math.floor(phase+.18));$("#infection-stage").textContent=route.stages[step];$("#infection-range").value=phase;
+ syncInfectionTimeline();
 }
 function infectionPage(){
- const r=infectionRoutes[infectionIndex],d=defences[defenceIndex];const m=profileById(r.p);
+ const r=infectionRoutes[infectionIndex],d=defences[defenceIndex],step=infectionStageIndex();const m=profileById(r.p);
  return heading(sectionName("infection"),t("Follow the conceptual interaction between a plant and a pathogen, then explore an intervention mechanism side by side.","Ikuti interaksi konsep antara tumbuhan dan patogen, kemudian bandingkan mekanisme intervensi.","观察植物与病原的概念性互作，并并排探索干预机制。"))+
  '<div class="card simulation-select"><div class="control"><label for="infection-route">'+t("Infection pathway","Laluan jangkitan","侵染途径")+'</label><select id="infection-route">'+infectionRoutes.map((x,i)=>'<option value="'+i+'" '+(infectionIndex===i?'selected':'')+'>'+tr3(x.title)+'</option>').join('')+'</select></div><div class="control"><label for="defence-mode">'+t("Biological defence mechanism","Mekanisme pertahanan biologi","生防机制")+'</label><select id="defence-mode">'+r.allowed.map(i=>'<option value="'+i+'" '+(defenceIndex===i?'selected':'')+'>'+tr3(defences[i].title)+'</option>').join('')+'</select></div></div>'+
  '<div class="infection-grid"><article class="scene-box"><h2>'+t("Pathogen–plant interaction","Interaksi patogen–tumbuhan","病原与植物互作")+'</h2><canvas width="520" height="310" id="infect-a"></canvas></article><article class="scene-box"><h2>'+t("With a biological mechanism","Dengan mekanisme biologi","有生防机制介入")+'</h2><canvas width="520" height="310" id="infect-b"></canvas></article></div>'+
- '<div class="card timeline-panel"><div class="row"><div><small class="subtle">'+t("Conceptual stage","Peringkat konsep","概念阶段")+'</small><h3 id="infection-stage">'+r.stages[Math.floor(infectionPhase)]+'</h3></div><button class="btn secondary" id="infection-play-button" data-action="infection-play">'+(infectionPlay?t("Pause","Jeda","暂停"):t("Play","Main","播放"))+'</button></div><input id="infection-range" type="range" min="0" max="3" step=".02" value="'+infectionPhase+'" aria-label="Conceptual stage"><div class="phase-labels">'+r.stages.map((s,i)=>'<button class="chip" data-phase="'+i+'">'+esc(s)+'</button>').join('')+'</div><div class="sim-legend"><span><i style="background:#b54d42"></i>'+t("Pathogen","Patogen","病原体")+'</span><span><i style="background:#398d75"></i>'+t("Beneficial microbe / defence signal","Mikrob bermanfaat / isyarat","有益微生物／防御信号")+'</span></div></div>'+
+ '<div class="card timeline-panel"><div class="row"><div><small class="subtle">'+t("Conceptual stage","Peringkat konsep","概念阶段")+' · <span id="infection-stage-count">'+(step+1)+' / 4</span></small><h3 id="infection-stage">'+esc(r.stages[step])+'</h3></div><button class="btn secondary" id="infection-play-button" data-action="infection-play">'+(infectionPlay?t("Pause","Jeda","暂停"):t("Play","Main","播放"))+'</button></div><input id="infection-range" type="range" min="0" max="3" step=".02" value="'+infectionPhase+'" aria-label="'+t("Conceptual stage","Peringkat konsep","概念阶段")+'" aria-valuetext="'+esc(r.stages[step])+'"><div class="phase-labels" role="group" aria-label="'+t("Select infection stage","Pilih peringkat jangkitan","选择侵染阶段")+'">'+r.stages.map((s,i)=>'<button type="button" class="chip phase-pill'+(step===i?" active":"")+'" data-phase="'+i+'" aria-pressed="'+(step===i)+'"><span class="phase-marker" aria-hidden="true"><span>'+(i+1)+'</span></span><span>'+esc(s)+'</span></button>').join('')+'</div><div class="sim-legend"><span><i style="background:#b54d42"></i>'+t("Pathogen","Patogen","病原体")+'</span><span><i style="background:#398d75"></i>'+t("Beneficial microbe / defence signal","Mikrob bermanfaat / isyarat","有益微生物／防御信号")+'</span></div></div>'+
  '<div class="atlas-pairs"><article class="card"><h2>'+tr3(r.title)+'</h2><p>'+tr3(r.desc)+'</p><div class="steps">'+r.examples.map(id=>'<button class="step" data-detail="'+id+'">'+esc(profileById(id).name)+'</button>').join('')+'</div></article><article class="card"><h2>'+tr3(d.title)+'</h2><p>'+tr3(d.text)+'</p><div class="steps">'+d.ex.map(id=>'<button class="step" data-detail="'+id+'">'+esc(profileById(id).name)+'</button>').join('')+'</div></article></div>'+
  note(t("These scenes illustrate possible mechanisms, not infection instructions, experimental outcomes, healing, measured control percentages or recommendations for particular products. The display does not establish that the selected beneficial organism controls the selected pathogen.","Babak ini menunjukkan mekanisme yang mungkin, bukan keputusan eksperimen, peratus kawalan, arahan jangkitan atau cadangan produk.","场景展示可能机制，而非侵染操作、实验结果、防效百分比、治愈承诺或特定产品建议。"))+
  '<div class="card compare-strategies"><h2>'+t("Why consider biological control?","Mengapa pertimbangkan kawalan biologi?","为何考虑生物防治？")+'</h2><div class="strategy-grid"><section><h3>'+t("Biological options","Pilihan biologi","生物方案")+'</h3><p>'+t("May occupy niches, interact with pathogens, stimulate plant responses and diversify control mechanisms. Establishment, storage, environment and strain identity matter.","Boleh bersaing, berinteraksi dengan patogen dan mempelbagaikan mekanisme kawalan. Identiti strain dan persekitaran penting.","可能占据生态位、与病原互作、刺激植株反应并增加防治机制多样性。定殖、环境与菌株身份很重要。")+'</p></section><section><h3>'+t("Conventional fungicides","Fungisid konvensional","传统杀菌剂")+'</h3><p>'+t("Can provide predictable control when the target is susceptible and the product is registered for the crop. Resistance, non-target effects and label constraints matter.","Boleh memberi kawalan jika sasaran rentan dan produk berdaftar untuk tanaman. Kerintangan dan label penting.","当病原敏感且产品登记适用于该作物时可提供可靠防效；需考虑抗药性、非靶标影响及标签。")+'</p></section></div><p class="subtle">'+t("Use locally validated evidence to choose or integrate methods. A biological product is not inherently safer or more effective; mixtures can harm beneficial microbes and must not be assumed compatible.","Guna bukti tempatan untuk memilih atau menggabungkan kaedah. Campuran tidak semestinya serasi.","应根据本地验证证据选择或整合方法。生物制剂并非天然更安全有效，不应假设混配相容。")+'</p><button class="btn secondary" data-page="fungicides">'+t("Compare fungicide targets","Banding sasaran fungisid","比较杀菌剂靶点")+'</button>'+refList(["trichoreview","biofertreview","biocontrol","fracgroups"])+'</div>';
@@ -189,8 +209,8 @@ function visualClick(d){
  if(d.action==="model-spin"){modelSpin=!modelSpin;render();return true}
  if(d.action==="model-reset"){modelYaw=35;modelPitch=-15;modelZoom=1;render();return true}
  if(d.action==="model-labels"){modelLabels=!modelLabels;render();return true}
- if(d.action==="infection-play"){infectionPlay=!infectionPlay;render();return true}
- if(d.phase!==undefined){infectionPhase=+d.phase;infectionPlay=false;render();return true}
+ if(d.action==="infection-play"){infectionPlay=!infectionPlay;syncInfectionTimeline();return true}
+ if(d.phase!==undefined){infectionPhase=+d.phase;infectionPlay=false;drawInfection();return true}
  if(d.action==="moa-play"){moaPlay=!moaPlay;render();return true}
  if(d.effIngredient){setEvidenceIngredient(d.effIngredient);render();document.querySelector("#eff-summary")?.scrollIntoView?.({block:"start"});return true}
  if(d.effFilter){efficacyFilter=d.effFilter;render();return true}
@@ -212,7 +232,7 @@ function visualBind(){
  if(page==="infection"){
   $("#infection-route").addEventListener("change",e=>{infectionIndex=+e.target.value;let allowed=infectionRoutes[infectionIndex].allowed;if(!allowed.includes(defenceIndex))defenceIndex=allowed[0];infectionPhase=0;render()});
   $("#defence-mode").addEventListener("change",e=>{defenceIndex=+e.target.value;infectionPhase=0;render()});
-  $("#infection-range").addEventListener("input",e=>{infectionPhase=+e.target.value;infectionPlay=false;$('#infection-play-button').textContent=t('Play','Main','播放');drawInfection()});
+  $("#infection-range").addEventListener("input",e=>{infectionPhase=+e.target.value;infectionPlay=false;drawInfection()});
   let last=performance.now();function frame(now){if(page!=="infection")return;if(infectionPlay&&!motionReduced()){infectionPhase=(infectionPhase+Math.min(65,now-last)*.00037)%3.02;drawInfection()}last=now;raf=requestAnimationFrame(frame)}drawInfection();raf=requestAnimationFrame(frame);
  }
  if(page==="fungicides"){

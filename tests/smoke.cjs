@@ -1,6 +1,6 @@
 const vm=require('vm'),fs=require('fs'),assert=require('assert/strict');
 let elements=new Map(),storage=new Map(); const noop=()=>{},ctx=new Proxy({createRadialGradient:()=>({addColorStop:noop}),createLinearGradient:()=>({addColorStop:noop}),measureText:()=>({width:100})},{get:(o,k)=>k in o?o[k]:noop});
-const el=(selector)=>{if(!elements.has(selector))elements.set(selector,{innerHTML:'',textContent:'',value:({"#colonies":"85","#dilution":"0.00001","#volume":"1","#abundance":"40,30,20,10","#pop":"5","#rate":"3"})[selector]||'',dataset:{},width:700,height:490,getContext:()=>ctx,classList:{add:noop,remove:noop,toggle:noop},querySelectorAll:()=>[],addEventListener:noop,showModal:noop,close:noop,hasAttribute:()=>false});return elements.get(selector)};
+const el=(selector)=>{if(!elements.has(selector))elements.set(selector,{innerHTML:'',textContent:'',value:({"#colonies":"85","#dilution":"0.00001","#volume":"1","#abundance":"40,30,20,10","#pop":"5","#rate":"3"})[selector]||'',dataset:{},attrs:{},getAttribute(k){return this.attrs[k]??null},setAttribute(k,v){this.attrs[k]=String(v)},width:700,height:490,getContext:()=>ctx,classList:{add:noop,remove:noop,toggle:noop},querySelectorAll:()=>[],addEventListener:noop,showModal:noop,close:noop,hasAttribute:()=>false});return elements.get(selector)};
 const document={querySelector:el,querySelectorAll:()=>[],addEventListener:noop,documentElement:{lang:'en'},createTreeWalker:()=>({nextNode:()=>null})};
 let c=vm.createContext({console,document,window:{addEventListener:noop,scrollTo:noop},navigator:{onLine:true},URLSearchParams,location:{hash:'#fungicides',search:'?pathogen=rhizoctonia',protocol:'file:'},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},performance,requestAnimationFrame:()=>1,cancelAnimationFrame:noop,matchMedia:()=>({matches:true}),NodeFilter:{SHOW_TEXT:4},setTimeout:noop});
 for(let file of ['data.js','expansion.js','i18n.js','v3-data.js','encyclopedia.js','v2.js','v3.js','fungicide-evidence.js','visual-lab.js','rotation.js','pathogen-finder.js','biocontrol-data.js','biocontrol-match.js','app.js'])vm.runInContext(fs.readFileSync(require('path').join(__dirname,'..',file),'utf8'),c,{filename:file});
@@ -131,3 +131,22 @@ console.log(run('JSON.stringify({biological:bioRows.length,pathogens:new Set(bio
 run('lang="en";detail("bacillus")');assert.match(el('#detailbody').innerHTML,/linked strain-level research observations/);
 run('bioClick({bioRecord:"gano1132"})');assert.equal(run('page'),'biocontrol');assert.equal(run('bioState.target'),'ganoderma');assert.match(el('#main').innerHTML,/id="bio-study-gano1132"/);
 console.log('PASS: beneficial-profile reverse research links and direct study navigation.');
+
+
+// Current stage stays synchronized with manual pill selection, scrubbing and playback.
+run('lang="en";page="infection";infectionIndex=0;infectionPhase=2;infectionPlay=false;render()');
+assert.match(el('#main').innerHTML,/data-phase="2" aria-pressed="true"/);
+assert.equal((el('#main').innerHTML.match(/data-phase="\d" aria-pressed="true"/g)||[]).length,1);
+const phaseButtons=Array.from({length:4},(_,i)=>({dataset:{phase:String(i)},pressed:null,active:false,getAttribute(){return this.pressed},setAttribute(k,v){this.pressed=v},classList:{toggle(k,v){phaseButtons[i].active=v}}}));
+document.querySelectorAll=s=>s==='.phase-labels [data-phase]'?phaseButtons:[];
+for(const p of [0,1,1.9,2.5,3,0]){
+ run('infectionPhase='+p+';drawInfection()');
+ const step=Math.min(3,Math.floor(p+.18));
+ assert.equal(phaseButtons.filter(b=>b.pressed==='true').length,1);
+ assert.equal(phaseButtons[step].active,true);
+ assert.equal(el('#infection-stage-count').textContent,(step+1)+' / 4');
+ assert.equal(el('#infection-range').getAttribute('aria-valuetext'),el('#infection-stage').textContent);
+}
+run('infectionPlay=true;visualClick({phase:"3"})');
+assert.equal(run('infectionPlay'),false);assert.equal(phaseButtons[3].pressed,'true');
+console.log('PASS: infection stage pills, accessible pressed state, slider description, stage counter and click-to-pause synchronization.');

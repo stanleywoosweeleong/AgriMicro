@@ -4,6 +4,10 @@ A dependency-free, mobile-responsive educational web app for tropical agricultur
 
 **Live:** https://stanleywoosweeleong.github.io/AgriMicro/
 
+## Version 3.5.1 — clear infection timeline selection
+
+- Current stage pill has a high-contrast green fill, checkmark, and programmatic pressed state. Stage count, slider text and pills stay synchronized during playback, manual selection and scrubbing. Two-column mobile stage layout and keyboard focus are supported.
+
 ## Version 3.5 — biological control evidence register
 
 - Eight new microorganism profiles (122 total; 42 pathogen profiles). Biological control now opens an exact-pathogen evidence explorer with 45 observations across 17 pathogens, drawn from 27 linked publications. Study setting and outcome are separate: 13 repeated/multi-site field observations, 9 field observations, 18 plant/tissue observations and 5 laboratory observations; 4 variable and 4 limited/unsuccessful observations are retained.
