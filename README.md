@@ -4,6 +4,15 @@ A dependency-free, mobile-responsive educational web app for tropical agricultur
 
 **Live:** https://stanleywoosweeleong.github.io/AgriMicro/
 
+## Version 3.5 — biological control evidence register
+
+- Eight new microorganism profiles (122 total; 42 pathogen profiles). Biological control now opens an exact-pathogen evidence explorer with 45 observations across 17 pathogens, drawn from 27 linked publications. Study setting and outcome are separate: 13 repeated/multi-site field observations, 9 field observations, 18 plant/tissue observations and 5 laboratory observations; 4 variable and 4 limited/unsuccessful observations are retained.
+- Each record identifies the research strain, mixture, isolate set or unreported strain code; crop/disease, study setting, observed result, mechanism or observation, limitations and source. Study grades A–D describe setting, not a numerical efficacy rank or formal risk-of-bias assessment. No theoretical (E) record counts as a pathogen match.
+- Search pathogens by name, crop/disease and multilingual aliases; filter the evidence by context, agent, setting and outcome. Two controlled same-study observations include quantitatively labelled comparisons. Different studies are not ranked by their numeric outcomes.
+- Two-way chemical/biological navigation; exact crop/disease evidence count comparison (not efficacy), and reverse research links inside beneficial microorganism profiles. Direct study finder links use `?pathogen=ganoderma#biocontrol`.
+- Seedling vs mature palm limitations, TR4 biosecurity and experimental phage research are explicitly separated; no registration, product availability, strain-independent efficacy, compatibility, dosage or application schedule is inferred. Findings remain in English, UI and status labels are localised.
+- Offline data and existing 3D/infection/FRAC functionality retained. Run `node tests/smoke.cjs` from repository root.
+
 ## Version 3.4.1 — searchable pathogen finder
 
 - The fungicide finder defaults to the 41 pathogen profiles, in strict scientific-name A–Z order. The all-organisms scope retains access to the entire 114-profile encyclopedia.
