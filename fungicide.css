@@ -120,3 +120,23 @@
 .eff-related-mixture{border:1px solid #d2ddeb;border-left:4px solid #4c7b9b;background:#f0f5f9;padding:13px 16px;border-radius:9px;margin:14px 0;overflow-wrap:anywhere}
 .eff-related-mixture h3{font-size:1.05rem;color:#244c68;margin:0 0 7px}
 .eff-related-mixture p{margin:0 0 7px;font-size:.95rem;line-height:1.55}
+
+/* Beneficial target protection — distinct from pathogen efficacy. */
+.protect-warning{display:flex;align-items:flex-start;gap:14px;background:#fff0e8;border:2px solid #ae422e;border-left:6px solid #ae422e;border-radius:12px;padding:16px 18px;margin:16px 0;color:#70251d}
+.protect-warning .protect-icon{display:grid;place-items:center;flex:0 0 32px;height:32px;border-radius:50%;background:#a13327;color:#fff;font-size:22px;font-weight:800;line-height:1}
+.protect-warning h3{color:#70251d;font-size:1.15rem;line-height:1.35;margin:0 0 5px;font-weight:800}
+.protect-warning p{color:#70251d;margin:0;line-height:1.6}
+.protect-panel{border-top:4px solid #a13327}
+.protect-pair{margin-top:6px}
+.protect-status{display:inline-block;padding:7px 12px;border-radius:8px;font-size:.88rem;font-weight:750;line-height:1.45;white-space:normal}
+.protect-harm{background:#f8d9d5;color:#84291e}
+.protect-conditional,.protect-mixed{background:#f8e6c0;color:#734b09}
+.protect-tolerance{background:#e0eaf2;color:#234d68}
+.protect-unknown{background:#e9ecea;color:#46554d}
+.protect-unknown-box,.protect-action{background:#f5f4ed;border:1px solid #dedbcb;border-radius:10px;padding:16px;margin:16px 0}
+.protect-unknown-box p,.protect-action p{margin:8px 0 0}
+.protect-action h3{margin:0 0 10px}
+.protect-action ul{padding-left:1.35em;margin:8px 0;line-height:1.6}
+.protect-action li+li{margin-top:6px}
+.protect-observation h3{margin-top:10px}
+@media(max-width:600px){.protect-warning{gap:10px;padding:13px 12px}.protect-warning .protect-icon{flex-basis:28px;height:28px;font-size:19px}.protect-warning h3{font-size:1.05rem}.protect-status{font-size:.82rem}.protect-action{padding:12px}}

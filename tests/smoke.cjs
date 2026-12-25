@@ -3,7 +3,7 @@ let elements=new Map(),storage=new Map(); const noop=()=>{},ctx=new Proxy({creat
 const el=(selector)=>{if(!elements.has(selector))elements.set(selector,{innerHTML:'',textContent:'',value:({"#colonies":"85","#dilution":"0.00001","#volume":"1","#abundance":"40,30,20,10","#pop":"5","#rate":"3"})[selector]||'',dataset:{},attrs:{},getAttribute(k){return this.attrs[k]??null},setAttribute(k,v){this.attrs[k]=String(v)},width:700,height:490,getContext:()=>ctx,classList:{add:noop,remove:noop,toggle:noop},querySelectorAll:()=>[],addEventListener:noop,showModal:noop,close:noop,hasAttribute:()=>false});return elements.get(selector)};
 const document={querySelector:el,querySelectorAll:()=>[],addEventListener:noop,documentElement:{lang:'en'},createTreeWalker:()=>({nextNode:()=>null})};
 let c=vm.createContext({console,document,window:{addEventListener:noop,scrollTo:noop},navigator:{onLine:true},URLSearchParams,location:{hash:'#fungicides',search:'?pathogen=rhizoctonia',protocol:'file:'},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},performance,requestAnimationFrame:()=>1,cancelAnimationFrame:noop,matchMedia:()=>({matches:true}),NodeFilter:{SHOW_TEXT:4},setTimeout:noop});
-for(let file of ['data.js','expansion.js','i18n.js','v3-data.js','encyclopedia.js','v2.js','v3.js','fungicide-evidence.js','visual-lab.js','rotation.js','pathogen-finder.js','biocontrol-data.js','biocontrol-match.js','app.js'])vm.runInContext(fs.readFileSync(require('path').join(__dirname,'..',file),'utf8'),c,{filename:file});
+for(let file of ['data.js','expansion.js','i18n.js','v3-data.js','encyclopedia.js','v2.js','v3.js','fungicide-evidence.js','visual-lab.js','rotation.js','pathogen-finder.js','biocontrol-data.js','biocontrol-match.js','beneficial-protection.js','app.js'])vm.runInContext(fs.readFileSync(require('path').join(__dirname,'..',file),'utf8'),c,{filename:file});
 function run(s){return vm.runInContext(s,c)}
 assert.equal(run('moaPathogen'),'rhizoctonia');
 assert.equal(run('page'),'fungicides');
@@ -215,3 +215,29 @@ assert.equal(run('efficacyRows.length'),91);
 run('reverseClick({fungicideMode:"ingredient"})');assert.match(el('#main').innerHTML,/Related greenhouse evidence/);
 assert.equal(run('reverseMatches("Azoxystrobin").length'),7);
 console.log("PASS: separate related greenhouse mixture context without elevating single-ingredient grade or counts.");
+
+// Beneficial organisms are protected regardless of active ingredient or mechanism.
+assert.ok(run('protectionRows.every(r=>isBeneficialTarget(profileById(r.id))&&ingredientEntry(r.ingredient)&&refs[r.source]&&protectionKinds[r.kind])'));
+assert.equal(run('protectionRows.length'),18);
+assert.equal(run('protectionState(profileById("bacillus"),ingredientEntry("Dimethomorph")).kind'),'tolerance');
+assert.equal(run('protectionState(profileById("bacillus"),ingredientEntry("Chlorothalonil")).kind'),'harm');
+assert.equal(run('protectionState(profileById("bacillus"),ingredientEntry("Azoxystrobin")).kind'),'conditional');
+assert.equal(run('protectionState(profileById("bacillus"),ingredientEntry("Boscalid")).kind'),'unknown');
+assert.equal(run('protectionState(profileById("tricho"),ingredientEntry("Mancozeb")).kind'),'harm');
+assert.equal(run('protectionState(profileById("mycorrhiza"),ingredientEntry("Flutolanil")).kind'),'harm');
+run('lang="en";fungicideMode="pathogen";page="fungicides";resetPathogenFinder("bacillus");selectEfficacyPathogen("bacillus");setEvidenceIngredient("Dimethomorph");render()');
+assert.match(el('#main').innerHTML,/data-beneficial-warning="bacillus"/);
+assert.match(el('#main').innerHTML,/WARNING · Beneficial microbe — protect, do not target/);
+assert.match(el('#main').innerHTML,/A target mismatch does not mean a fungicide is safe/);
+assert.match(el('#main').innerHTML,/B. subtilis Bs006/);
+assert.match(el('#main').innerHTML,/Limited study tolerance/);
+assert.doesNotMatch(el('#main').innerHTML,/id="rot-first"|id="moa-canvas"|Documented ingredient matches|class="eff-badge negative"/);
+run('setEvidenceIngredient("Chlorothalonil");render()');
+assert.match(el('#main').innerHTML,/Inhibition observed/);
+run('setEvidenceIngredient("Boscalid");render()');
+assert.match(el('#main').innerHTML,/Compatibility not established/);
+run('resetPathogenFinder("rhizoctonia");selectEfficacyPathogen("rhizoctonia");setEvidenceIngredient("Azoxystrobin");render()');
+assert.doesNotMatch(el('#main').innerHTML,/data-beneficial-warning/);
+assert.match(el('#main').innerHTML,/id="moa-canvas"/);
+run('for(const l of ["en","ms","zh"]){lang=l;for(const m of microbes.filter(isBeneficialTarget)){moaPathogen=m.id;resetPathogenFinder(m.id);for(const a of ingredientCatalog()){const html=protectionWarningHTML(m)+protectionPanel(m,a);if(!html.includes("data-beneficial-warning")||html.includes("undefined")||!html.includes("protect-status"))throw Error(m.id+" "+a.name+" "+l)}}}');
+console.log("PASS: automatic beneficial target warnings, 18 exact non-target observations, 4 outcome categories, no unsafe treatment panels, all beneficial profiles × 46 ingredients × 3 languages; pathogen efficacy unchanged.");

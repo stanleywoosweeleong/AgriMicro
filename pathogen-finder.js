@@ -47,11 +47,11 @@ function finderMatches(query=pathogenFinder.query,crop=pathogenFinder.crop,scope
   return terms.every(word=>text.includes(word));
  });
 }
-function finderRecordCount(m){return ingredientCatalog().filter(a=>evidenceFor(m.id,a.name).length).length;}
+function finderRecordCount(m){return isBeneficialTarget(m)?protectionCount(m):ingredientCatalog().filter(a=>evidenceFor(m.id,a.name).length).length;}
 function finderOptionList(m,matches){
  const selected=matches.some(x=>x.id===m.id);
  return (!selected?'<option value="" disabled selected>'+t("Select a matching organism…","Pilih organisma sepadan…","选择匹配的生物…")+'</option>':"")+
- matches.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===m.id?' selected':'')+'>'+esc(x.name+' · '+L(x.type))+'</option>').join("");
+ matches.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===m.id?' selected':'')+'>'+esc(x.name+' · '+L(x.type)+(isBeneficialTarget(x)?' · '+L(x.role):''))+'</option>').join("");
 }
 function finderCropOptions(){
  return '<option value="">'+t("All crops / contexts","Semua tanaman / konteks","全部作物 / 情境")+'</option>'+finderCropChoices().map(key=>'<option value="'+esc(key)+'"'+(pathogenFinder.crop===key?' selected':'')+'>'+esc(finderCropLabel(key))+'</option>').join("");
@@ -68,7 +68,7 @@ function finderResultsHTML(m,matches){
  const list=matches.slice(0,8).map(x=>{
   const n=finderRecordCount(x), disease=conditions.find(c=>c.organism===x.id&&(!pathogenFinder.crop||finderCropKey(c.crop)===pathogenFinder.crop));
   const context=disease?tr3(disease.title):(x.function||L(x.type));
-  return '<button type="button" class="finder-result'+(x.id===m.id?' active':'')+'" data-finder-profile="'+esc(x.id)+'" aria-pressed="'+(x.id===m.id)+'"><span class="finder-result-main"><b>'+esc(x.name)+'</b><small>'+esc(context)+' · '+esc(L(x.type))+'</small></span><span class="finder-evidence">'+n+' '+t("recorded ingredients","perawis direkodkan","有记录的成分")+'</span><span aria-hidden="true" class="finder-chevron">›</span></button>';
+  return '<button type="button" class="finder-result'+(x.id===m.id?' active':'')+'" data-finder-profile="'+esc(x.id)+'" aria-pressed="'+(x.id===m.id)+'"><span class="finder-result-main"><b>'+esc(x.name)+'</b><small>'+esc(context)+' · '+esc(L(x.type))+'</small></span><span class="finder-evidence">'+n+' '+(isBeneficialTarget(x)?t("compatibility records","rekod keserasian","相容性记录"):t("recorded ingredients","perawis direkodkan","有记录的成分"))+'</span><span aria-hidden="true" class="finder-chevron">›</span></button>';
  }).join("");
  return '<div class="finder-results">'+list+'</div>'+(matches.length>8?'<p class="finder-more">'+t("First 8 results shown. The alphabetical dropdown includes every match.","8 hasil pertama. Senarai abjad mengandungi semua padanan.","显示前 8 项；下拉列表包含所有匹配项。")+'</p>':'');
 }

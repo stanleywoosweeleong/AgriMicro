@@ -4,6 +4,10 @@ A dependency-free, mobile-responsive educational web app for tropical agricultur
 
 **Live:** https://stanleywoosweeleong.github.io/AgriMicro/
 
+## Version 3.5.4 — beneficial-microbe protection
+
+Selecting a Beneficial profile automatically displays a prominent warning and a dedicated non-target compatibility assessment instead of a pathogen treatment or rotation panel. Exact strain/ingredient observations from four research sources distinguish inhibition, conditional results, limited tolerance, and unknown compatibility. No safety or mixing interval is inferred from the FRAC group. Pathogen efficacy evidence remains unchanged.
+
 ## Version 3.5.3 — unified Virtual Microscopy
 
 - One shared A–Z specimen selector for 122 organism profiles. Virtual microscopy includes optical illustration, interactive 3D model and side-by-side/stacked comparison modes. Retains zoom, focus, teaching colours, drag and keyboard rotation, tilt, 3D zoom, automatic rotation (honours reduced motion), reset and labels.
