@@ -86,3 +86,33 @@
 .finder-more{font-size:.87rem;color:#50634d;margin:.55rem 0 0}
 @media(max-width:1250px){.finder-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.finder-search{grid-column:1/-1}.finder-clear{grid-column:1/-1;justify-self:start}}
 @media(max-width:650px){.finder-filters{grid-template-columns:1fr;gap:.65rem}.finder-search{grid-column:auto}.finder-clear{grid-column:auto;justify-self:stretch}.finder-status{display:block}.finder-status>span{display:block}.finder-result{padding:.7rem}.finder-results{grid-template-columns:1fr}}
+
+/* Bidirectional exact-ingredient lookup. */
+.fungicide-modes{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+.fungicide-modes .lookup-mode{display:inline-flex;align-items:center;gap:9px;text-align:left;color:#23493b;background:#fff;border:1px solid #b8c9be;min-height:50px;font-weight:650}
+.fungicide-modes .lookup-mode:hover{background:#edf4ed;border-color:#195d49}
+.fungicide-modes .lookup-mode[aria-pressed="true"]{background:#195d49;border-color:#195d49;color:#fff}
+.lookup-mark{width:22px;height:22px;border-radius:50%;border:1px solid #a4b8ac;display:inline-grid;place-items:center;flex-shrink:0;line-height:1;background:#fff;color:#195d49;font-weight:800}
+.reverse-finder{margin-bottom:22px}
+.reverse-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin:20px 0 14px}
+.reverse-controls>div{min-width:0}.reverse-controls label{display:block;font-weight:650;margin-bottom:6px}
+.reverse-controls select{width:100%;max-width:100%;min-height:46px}
+.reverse-moa{background:#eef3ea;border:1px solid #dbe5d9;border-radius:9px;padding:14px;color:#294b3b;overflow-wrap:anywhere}
+.reverse-moa p{margin:10px 0 3px}
+.reverse-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:10px;margin:15px 0 8px}
+.reverse-stats>div{border:1px solid #d8e3d8;background:#f5f8f3;border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.reverse-stats b{font-size:1.8rem;line-height:1.1;color:#195d49;font-variant-numeric:tabular-nums}
+.reverse-stats span{font-size:.95rem;font-weight:600;line-height:1.4}
+.reverse-result-heading{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;margin:22px 0 8px}
+.reverse-result-heading h3{margin:0;font-size:1.2rem}
+.reverse-group-heading{color:#245944;font-size:1rem;margin:15px 0 10px;font-weight:750}
+.reverse-group-heading.caution{color:#805017}
+.reverse-pathogens{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px;align-items:start}
+.reverse-pathogen{border:1px solid #d7e3d7;border-radius:12px;background:#fff;padding:16px;min-width:0}
+.reverse-pathogen h3{font-size:1.18rem;margin:0;overflow-wrap:anywhere}
+.reverse-warning{margin-top:12px;background:#f9efdd;border-left:3px solid #be903f;border-radius:6px;padding:10px 12px;overflow-wrap:anywhere}
+.reverse-warning p{margin:6px 0;font-size:.95rem}.reverse-warning summary,.reverse-findings summary{cursor:pointer;color:#245944;font-weight:650}
+.reverse-context{border-top:1px solid #dce6dc;padding-top:12px;margin-top:12px;overflow-wrap:anywhere}.reverse-context h4{margin:0 0 8px;font-size:1rem;color:#304e3e}
+.reverse-badges{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.reverse-findings{margin:10px 0}.reverse-findings .eff-observation{margin-top:8px;padding:10px}
+.reverse-inspect{max-width:100%;white-space:normal;margin-top:6px}
+@media(max-width:650px){.fungicide-modes{display:grid;grid-template-columns:1fr}.fungicide-modes .lookup-mode{width:100%}.reverse-pathogen{padding:13px}.reverse-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.reverse-stats>div:first-child{grid-column:1/-1}}

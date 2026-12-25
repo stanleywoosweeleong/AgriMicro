@@ -170,7 +170,7 @@ function moaPage(){
  const a=ingredientEntry(efficacyIngredient)||ingredientCatalog()[0],g=a.group,m=profileById(moaPathogen)||microbes[0],state=pairState(m,a);moaCode=g.code;
  const anim=state.positive&&g.targetType!=="host"&&!["guidance"].includes(state.kind)&&state.rows.some(r=>["field","plant","lab"].includes(r.kind));
  return heading(sectionName("fungicides"),t("Check active ingredient–pathogen evidence, then explore the biochemical mechanism and resistance. FRAC is a mode-of-action classification, not an efficacy rating.","Semak bukti perawis–patogen, mekanisme biokimia dan kerintangan. FRAC bukan penarafan keberkesanan.","查询有效成分与病原的证据、作用机制及抗药性。FRAC 是作用机制分类，不是防效评级。"))+
- evidencePickerHTML(m,a)+
+ fungicideModeHTML()+(fungicideMode==="ingredient"?reverseFungicideHTML():(evidencePickerHTML(m,a)+
  efficacyPanel(m,a,state)+
  evidenceDirectoryHTML(m)+
  '<section class="eff-mechanism"><h2>'+t("How the ingredient acts","Bagaimana perawis bertindak","有效成分如何作用")+'</h2><div class="labgrid">'+(anim?'<div class="visual scene-visual"><canvas id="moa-canvas" width="800" height="520" aria-label="Conceptual animation of molecular target in a susceptible cell"></canvas><div class="caption">'+t("Illustration of a susceptible target cell only. The animation does not predict efficacy, resistance, dose or field response.","Ilustrasi sel sasaran rentan sahaja; bukan ramalan keberkesanan atau dos.","仅为敏感靶细胞概念图；不预测防效、抗药性、剂量或田间反应。")+'</div></div>':'<div class="card eff-no-animation"><span class="eff-icon" aria-hidden="true">◎</span><h3>'+t("No pathogen-response animation for this match","Tiada animasi tindak balas untuk padanan ini","不显示该匹配的病原反应动画")+'</h3><p>'+t("A generic target illustration would imply a response that is not established here, or a mechanism that involves the host rather than a single cell target.","Ilustrasi umum boleh memberi gambaran tindak balas yang belum dibuktikan, atau mekanisme hos.","通用靶点图可能暗示未经证实的反应，或忽略涉及宿主的机制。")+'</p></div>')+
@@ -180,7 +180,7 @@ function moaPage(){
  [t("Confirm the cause","Sahkan punca","确认病因"),t("Different pathogens, nutrient disorders and root damage can look alike. Use crop history and appropriate diagnosis.","Patogen dan masalah nutrien boleh serupa. Gunakan sejarah tanaman dan diagnosis sesuai.","不同病原及缺素、根部损伤可能相似。结合病史与适当诊断。")],
  [t("Review susceptibility","Semak kerentanan","查看敏感性"),t("Published laboratory sensitivity can show inhibition of a specific isolate. EC50 describes a measured 50% response, not a field dose or guaranteed control.","Data makmal boleh menunjukkan perencatan isolat. EC50 bukan dos ladang.","已发表的实验室敏感性数据可显示特定分离株受抑情况。EC50 表示测得的半数效应，不是田间用量。")],
  [t("Look for crop-specific evidence","Cari bukti khusus tanaman","查找作物特定证据"),t("Replicated crop trials are needed to assess disease reduction, crop safety, consistency and yield under relevant conditions.","Ujian tanaman berulang diperlukan untuk menilai pengurangan penyakit, keselamatan tanaman dan konsistensi.","需用重复作物试验评估病害减少、安全性、稳定性及产量。")],
- [t("Check resistance and registration","Semak kerintangan dan pendaftaran","核查抗药性与登记"),t("FRAC groups describe targets and resistance relationships, not a pesticide approval. Verify current local registration for the crop and disease and follow the label.","Kumpulan FRAC menerangkan sasaran dan kerintangan, bukan kelulusan. Semak pendaftaran tempatan dan label.","FRAC 分组描述靶标与抗性关系，不等于登记许可。核实当地作物和病害的现行登记并遵循标签。")]].map(([a,b],i)=>'<div class="evidence-step"><span>'+ (i+1)+'</span><div><h3>'+a+'</h3><p>'+b+'</p></div></div>').join('')+'</div>'+note(t("Fungicides can also affect non-target and beneficial organisms. Compatibility with a microbial product requires product-specific evidence; do not infer it from FRAC group or mix products merely because both are registered.","Fungisid juga boleh menjejaskan organisma bermanfaat. Keserasian produk mikrob memerlukan bukti khusus; jangan anggap campuran serasi.","杀菌剂也可能影响非靶标及有益微生物。微生物产品相容性需特定证据，不应仅凭 FRAC 分组或登记情况假设可以混配。"))+refList(["fracres","frac2026","sismarp"])+'</section>';
+ [t("Check resistance and registration","Semak kerintangan dan pendaftaran","核查抗药性与登记"),t("FRAC groups describe targets and resistance relationships, not a pesticide approval. Verify current local registration for the crop and disease and follow the label.","Kumpulan FRAC menerangkan sasaran dan kerintangan, bukan kelulusan. Semak pendaftaran tempatan dan label.","FRAC 分组描述靶标与抗性关系，不等于登记许可。核实当地作物和病害的现行登记并遵循标签。")]].map(([a,b],i)=>'<div class="evidence-step"><span>'+ (i+1)+'</span><div><h3>'+a+'</h3><p>'+b+'</p></div></div>').join('')+'</div>'+note(t("Fungicides can also affect non-target and beneficial organisms. Compatibility with a microbial product requires product-specific evidence; do not infer it from FRAC group or mix products merely because both are registered.","Fungisid juga boleh menjejaskan organisma bermanfaat. Keserasian produk mikrob memerlukan bukti khusus; jangan anggap campuran serasi.","杀菌剂也可能影响非靶标及有益微生物。微生物产品相容性需特定证据，不应仅凭 FRAC 分组或登记情况假设可以混配。"))+refList(["fracres","frac2026","sismarp"])+'</section>'));
 }
 function moaResults(){
  const q=moaQuery.trim().toLowerCase(),found=fungicideGroups.filter(x=>[x.code,x.name,x.ingredients,x.target,x.scope].join(" ").toLowerCase().includes(q));
@@ -203,6 +203,7 @@ function drawMoa(now=0){
  c.fillStyle="#d0e3ce";c.font="500 20px sans-serif";c.fillText("Cell schematic  •  highlighted target  •  not to scale",cx,h-17,w-20);
 }
 function visualClick(d){
+ if(reverseClick(d))return true;
  if(d.finderProfile){chooseFinderProfile(d.finderProfile);return true}
  if(d.fungicideprofile){resetPathogenFinder(d.fungicideprofile);selectEfficacyPathogen(d.fungicideprofile);$('#detail').close();go('fungicides');return true}
  if(d.model){modelId=d.model;$("#detail").close();go("model3d");return true}
@@ -236,6 +237,7 @@ function visualBind(){
   let last=performance.now();function frame(now){if(page!=="infection")return;if(infectionPlay&&!motionReduced()){infectionPhase=(infectionPhase+Math.min(65,now-last)*.00037)%3.02;drawInfection()}last=now;raf=requestAnimationFrame(frame)}drawInfection();raf=requestAnimationFrame(frame);
  }
  if(page==="fungicides"){
+  if(fungicideMode==="ingredient"){bindReverseFungicides();return;}
   for(const [id,key] of [["rot-context","scope"],["rot-first","first"],["rot-second","second"]]){
    $("#"+id)?.addEventListener("change",e=>{
     rotationState[key]=e.target.value;

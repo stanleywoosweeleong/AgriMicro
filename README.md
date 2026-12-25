@@ -4,6 +4,10 @@ A dependency-free, mobile-responsive educational web app for tropical agricultur
 
 **Live:** https://stanleywoosweeleong.github.io/AgriMicro/
 
+## Version 3.5.2 — reverse fungicide spectrum explorer
+
+- Two lookup directions: pathogen → active ingredient, or active ingredient → documented pathogens. Exact ingredient names only; no FRAC extrapolation. A–Z ingredient selector includes per-ingredient pathogen counts. Crop/disease and study type filters preserve species-level caution; results distinguish field, plant, laboratory and guidance observations from warning-only records. Individual findings and sources expand in place. Inspect a pathogen/context to open its original rotation/evidence view. Direct link: `?ingredient=Azoxystrobin#fungicides`. Coverage remains the existing curated 91 observations, not an exhaustive global treatment list.
+
 ## Version 3.5.1 — clear infection timeline selection
 
 - Current stage pill has a high-contrast green fill, checkmark, and programmatic pressed state. Stage count, slider text and pills stay synchronized during playback, manual selection and scrubbing. Two-column mobile stage layout and keyboard focus are supported.

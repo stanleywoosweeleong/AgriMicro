@@ -150,3 +150,33 @@ for(const p of [0,1,1.9,2.5,3,0]){
 run('infectionPlay=true;visualClick({phase:"3"})');
 assert.equal(run('infectionPlay'),false);assert.equal(phaseButtons[3].pressed,'true');
 console.log('PASS: infection stage pills, accessible pressed state, slider description, stage counter and click-to-pause synchronization.');
+
+// Reverse lookup, exact chemical spectrum with scoped evidence and persistent warnings.
+assert.equal(run('ingredientCatalog().reduce((n,a)=>n+reverseMatches(a.name).reduce((i,x)=>i+x.state.rows.length,0),0)'),91);
+assert.equal(run('ingredientCatalog().reduce((n,a)=>n+reverseMatches(a.name).length,0)'),70);
+assert.equal(run('reverseMatches("Azoxystrobin").length'),7);
+assert.equal(run('reverseRows("Azoxystrobin","","field").map(x=>x.m.id).sort().join(",")'),'pyricularia,rhizoctonia');
+assert.equal(run('reverseRows("Azoxystrobin","Rice · sheath blight").map(x=>x.m.id).join(",")'),'rhizoctonia');
+assert.equal(run('reverseRows("Azoxystrobin","","caution").map(x=>x.m.id).sort().join(",")'),'alternaria,podos');
+assert.equal(run('reverseRows("Dimethomorph","Durian · root rot").map(x=>x.m.id).join(",")'),'phytophthora');
+assert.equal(run('reverseRows("Metalaxyl-M (mefenoxam)","Pepper · Phytophthora blight","research")[0].flag'),true);
+assert.equal(run('reverseMatches("Mancozeb").some(x=>x.m.id==="phytophthora" && !x.state.positive)'),true);
+assert.equal(run('reverseMatches("Kresoxim-methyl").length'),0);
+assert.equal(run('reverseMatches("Difenoconazole").some(x=>x.m.id==="phytophthora")'),false);
+assert.equal(run('reverseMatches("FRAC 11").length'),0);
+run('lang="en";page="fungicides";setEvidenceIngredient("Azoxystrobin");reverseClick({fungicideMode:"ingredient"})');
+assert.match(el('#main').innerHTML,/Find pathogens by exact fungicide ingredient/);
+assert.equal((el('#main').innerHTML.match(/data-reverse-pathogen="/g)||[]).length,7);
+assert.match(el('#main').innerHTML,/Limitations only/);
+assert.match(el('#main').innerHTML,/Malaysia registration: not verified/);
+run('reverseScope="Rice · sheath blight";render()');
+assert.equal((el('#main').innerHTML.match(/data-reverse-pathogen="/g)||[]).length,1);
+run('reverseClick({reversePair:"rhizoctonia",reverseScope:"Rice · sheath blight"})');
+assert.equal(run('fungicideMode'),'pathogen');assert.equal(run('moaPathogen'),'rhizoctonia');assert.equal(run('efficacyIngredient'),'Azoxystrobin');assert.equal(run('rotationState.scope'),'Rice · sheath blight');assert.match(el('#main').innerHTML,/Selected|Find a fungicide by pathogen/);
+run('setEvidenceIngredient("Captan");reverseClick({fungicideMode:"ingredient"})');
+assert.match(el('#main').innerHTML,/No ingredient-specific pathogen observations/);
+for(const lang of ['en','ms','zh']){
+ c.testLang=lang;run('lang=testLang;for(const a of ingredientCatalog()){setEvidenceIngredient(a.name);reverseScope="";reverseFilter="all";reverseFungicideHTML()}');
+}
+run('lang="en";fungicideMode="ingredient";bioClick({bioChemical:"rhizoctonia",bioScope:"Rice · sheath blight"})');assert.equal(run('fungicideMode'),'pathogen');
+console.log('PASS: reverse exact ingredient coverage (91 records / 70 pairs), crop and evidence filters, warning-only matches, no FRAC extrapolation, all 46 ingredients in 3 languages, preserving the chosen ingredient and crop in the rotation view.');

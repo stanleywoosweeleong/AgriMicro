@@ -130,7 +130,7 @@ let efficacyIngredient="Dimethomorph", efficacyFilter="all";
 function evidenceBadge(kind){return '<span class="eff-badge '+evidenceKinds[kind][3]+'">'+esc(evidenceLabel(kind))+'</span>';}
 function setEvidenceIngredient(name){const a=ingredientEntry(name);if(a){efficacyIngredient=a.name;moaCode=a.group.code;}}
 function selectEfficacyPathogen(id){
- moaPathogen=id;efficacyFilter="all";
+ moaPathogen=id;efficacyFilter="all";fungicideMode="pathogen";
  const m=profileById(id);
  if(!m)return;
  const available=ingredientCatalog().filter(a=>evidenceFor(id,a.name).length);
@@ -172,4 +172,81 @@ function efficacyPanel(m,a,state){
  '<div class="eff-reg"><b>'+t("Malaysia registration: not verified","Pendaftaran Malaysia: belum disahkan","马来西亚登记：未核实")+'</b><p>'+t("Check the exact product, crop, disease and current approved label in SISMARP before use. This register is not a spray prescription.","Semak produk, tanaman, penyakit dan label diluluskan dalam SISMARP sebelum guna. Ini bukan preskripsi semburan.","使用前在 SISMARP 核实具体产品、作物、病害和现行标签。本库不是用药处方。")+'</p><a href="'+esc(refs.sismarp[1])+'" target="_blank" rel="noopener noreferrer">'+t("Open Malaysia DOA SISMARP","Buka SISMARP Jabatan Pertanian","打开马来西亚农业局 SISMARP")+' ↗</a></div>'+
  (state.rows.length?'<h3>'+t("Evidence observations","Pemerhatian bukti","证据观察")+'</h3>'+(lang!=="en"?'<small>'+t("Study findings are shown in English.","Penemuan kajian dipaparkan dalam bahasa Inggeris.","研究结果以英语显示。")+'</small>':'')+'<div class="eff-observations">'+evidenceRowsHTML(state.rows)+'</div>':'')+
  (m.id==="phytophthora"&&["Metalaxyl","Mancozeb","Fosetyl-Al"].some(x=>x===a.name)?'<details class="eff-related"><summary>'+t("Related field evidence (not species-confirmed here)","Bukti ladang berkaitan (spesies belum disahkan)","相关田间证据（此处未确认物种）")+'</summary>'+relatedDurian.map(r=>'<p>'+esc(r.context)+': '+esc(r.finding)+'</p>'+evidenceSource(r)).join('')+'</details>':'')+'</section>';
+}
+
+// Reverse explorer uses the same exact-ingredient evidence register as the pathogen finder.
+let fungicideMode="pathogen",reverseScope="",reverseFilter="all";
+function reverseMatches(name){
+ const a=ingredientEntry(name);if(!a)return [];
+ return [...new Set(efficacyRows.filter(r=>r.ingredient.toLowerCase()===a.name.toLowerCase()).map(r=>r.pathogen))]
+  .map(id=>profileById(id)).filter(m=>m?.role==="Pathogen")
+  .sort((a,b)=>a.name.localeCompare(b.name))
+  .map(m=>({m,state:pairState(m,a)}));
+}
+function reverseScopes(name){
+ return [...new Set(reverseMatches(name).flatMap(x=>x.state.rows.map(studyScope)))].sort((a,b)=>a.localeCompare(b));
+}
+function reverseRows(name,scope="",filter="all"){
+ const matched=reverseMatches(name);
+ return matched.map(x=>{
+  const rows=x.state.rows.filter(r=>!scope||studyScope(r)===scope);
+  const has=k=>rows.some(r=>r.kind===k),flag=x.state.rows.some(r=>["limited","resistance"].includes(r.kind));
+  return {...x,rows,flag,field:has("field"),plantLab:has("plant")||has("lab"),guidance:has("guidance")};
+ }).filter(x=>x.rows.length&&(filter==="all"||filter==="field"&&x.field||filter==="research"&&x.plantLab||filter==="guidance"&&x.guidance||filter==="caution"&&x.flag));
+}
+function fungicideModeHTML(){
+ return '<div class="fungicide-modes" role="group" aria-label="'+t("Lookup direction","Arah carian","查询方向")+'">'+[["pathogen",t("Find fungicide by pathogen","Cari fungisid mengikut patogen","按病原查询杀菌剂")],["ingredient",t("Find pathogens by fungicide","Cari patogen mengikut fungisid","按杀菌剂查询病原")]].map(([id,label])=>'<button type="button" class="btn lookup-mode '+(fungicideMode===id?'active':'')+'" data-fungicide-mode="'+id+'" aria-pressed="'+(fungicideMode===id)+'"><span class="lookup-mark" aria-hidden="true">'+(fungicideMode===id?"✓":"")+'</span>'+label+'</button>').join("")+'</div>';
+}
+function reverseScopeOptions(name){
+ const scopes=reverseScopes(name);
+ return '<option value="">'+t("All studied crops / diseases","Semua tanaman / penyakit dikaji","全部已研究作物 / 病害")+'</option>'+scopes.map(s=>'<option value="'+esc(s)+'"'+(s===reverseScope?' selected':'')+'>'+esc(s)+'</option>').join("");
+}
+function reversePathogenCard(x){
+ const groups=[...new Set(x.rows.map(studyScope))];
+ const outside=x.state.rows.filter(r=>["limited","resistance"].includes(r.kind)&&!x.rows.includes(r));
+ const warnings=x.flag?'<div class="reverse-warning">'+evidenceBadge(x.state.kind==="mixed"?"mixed":x.state.kind)+'<p>'+t("Resistance or reduced activity is documented for this ingredient and pathogen. Review all warnings before interpreting the positive research.","Kerintangan atau aktiviti berkurang direkodkan. Semak semua amaran sebelum mentafsir kajian positif.","该成分与病原已有抗药性或活性降低记录；解读正面研究前请查看所有警示。")+'</p>'+(outside.length?'<details><summary>'+t("Warnings from other study contexts","Amaran daripada konteks kajian lain","其他研究情境中的警示")+'</summary>'+evidenceRowsHTML(outside)+'</details>':'')+'</div>':'';
+ return '<article class="reverse-pathogen" data-reverse-pathogen="'+esc(x.m.id)+'"><div class="eff-title"><div><h3><i>'+esc(x.m.name)+'</i></h3><p class="subtle">'+esc(L(x.m.type))+'</p></div>'+evidenceBadge(x.state.kind)+'</div>'+warnings+groups.map(scope=>{
+  const rows=x.rows.filter(r=>studyScope(r)===scope);
+  const kinds=[...new Set(rows.map(r=>r.kind))];
+  return '<section class="reverse-context"><h4>'+esc(scope)+'</h4><div class="reverse-badges">'+kinds.map(evidenceBadge).join("")+'</div><details class="reverse-findings"><summary>'+rows.length+' '+t("study observations · view findings and sources","pemerhatian kajian · lihat penemuan dan sumber","条研究观察 · 查看结果及来源")+'</summary>'+evidenceRowsHTML(rows)+'</details><button class="btn secondary reverse-inspect" data-reverse-pair="'+esc(x.m.id)+'" data-reverse-scope="'+esc(scope)+'">'+t("Inspect match & rotation","Semak padanan dan putaran","查看匹配与轮换")+' →</button></section>';
+ }).join("")+'</article>';
+}
+function reverseResultsHTML(name){
+ const all=reverseMatches(name),scoped=reverseRows(name,reverseScope),matches=reverseRows(name,reverseScope,reverseFilter);
+ 
+ const recordCount=matches.reduce((n,x)=>n+x.rows.length,0);
+ const totalPathogens=microbes.filter(m=>m.role==="Pathogen").length;
+ return '<div class="reverse-stats"><div><b>'+all.length+'</b><span>'+t("Pathogens with records","Patogen dengan rekod","有证据记录的病原")+'</span></div><div><b>'+scoped.filter(x=>x.field).length+'</b><span>'+t("With field trial support","Dengan bukti ujian ladang","有田间试验支持")+'</span></div><div><b>'+scoped.filter(x=>x.flag).length+'</b><span>'+t("With resistance / limitations","Dengan kerintangan / had","有抗药性 / 局限")+'</span></div></div><p class="subtle">'+t("Counts describe this register, not a complete global treatment spectrum. Field and warning counts can overlap.","Kiraan hanya untuk daftar ini, bukan spektrum rawatan global. Kiraan ladang dan amaran boleh bertindih.","计数仅反映本库，并非全球完整防治谱。田间支持与警示可能重叠。")+' '+all.length+' / '+totalPathogens+' '+t("encyclopedia pathogens have records for this ingredient.","patogen ensiklopedia mempunyai rekod untuk perawis ini.","百科病原对此成分有记录。")+'</p>'+
+ '<div class="reverse-result-heading"><h3>'+t("Documented pathogen spectrum","Spektrum patogen direkodkan","有记录的病原谱")+'</h3><span class="eff-count">'+matches.length+' / '+scoped.length+' '+t("pathogens","patogen","种病原")+' · '+recordCount+' '+t("observations","pemerhatian","条观察")+'</span></div>'+
+ (matches.length?((matches.some(x=>x.field||x.plantLab||x.guidance)?'<h4 class="reverse-group-heading">'+t("Activity or use-context evidence","Bukti aktiviti atau konteks penggunaan","活性或使用背景证据")+'</h4><div class="reverse-pathogens">'+matches.filter(x=>x.field||x.plantLab||x.guidance).map(reversePathogenCard).join("")+'</div>':'')+
+ (matches.some(x=>!x.field&&!x.plantLab&&!x.guidance)?'<h4 class="reverse-group-heading caution">'+t("Limitations only — not supported treatment matches","Had sahaja — bukan padanan rawatan disokong","仅有局限记录 — 非有证据的治疗匹配")+'</h4><div class="reverse-pathogens">'+matches.filter(x=>!x.field&&!x.plantLab&&!x.guidance).map(reversePathogenCard).join("")+'</div>':'')):'<p class="finder-empty">'+(all.length?t("No records match the selected filters.","Tiada rekod sepadan dengan penapis.","没有符合筛选条件的记录。"):t("No ingredient-specific pathogen observations are curated yet. This is not evidence of ineffectiveness. Do not infer coverage from FRAC alone.","Belum ada pemerhatian khusus perawis. Ini bukan bukti tidak berkesan. Jangan simpulkan daripada FRAC sahaja.","尚无此成分的病原特定观察记录。这不代表无效，不能仅凭 FRAC 推断防治范围。"))+'</p>');
+}
+function reverseFungicideHTML(){
+ const a=ingredientEntry(efficacyIngredient)||ingredientCatalog()[0],g=a.group;
+ const options=ingredientCatalog().map(x=>'<option value="'+esc(x.name)+'"'+(x.name===a.name?' selected':'')+'>'+esc(x.name)+' · FRAC '+esc(x.group.code)+' ('+reverseMatches(x.name).length+')</option>').join("");
+ const filters=[["all",t("All records","Semua rekod","全部记录")],["field",t("Field support","Bukti ladang","田间支持")],["research",t("Plant / lab support","Bukti tanaman / makmal","植株 / 实验室支持")],["guidance",t("Use context","Konteks penggunaan","使用背景")],["caution",t("Resistance / limits","Kerintangan / had","抗药性 / 局限")]];
+ return '<section class="card reverse-finder"><div class="eff-title"><div><h2>'+t("Find pathogens by exact fungicide ingredient","Cari patogen mengikut perawis fungisid","按杀菌剂有效成分查询病原")+'</h2><p>'+t("Choose an active ingredient to see all linked pathogen records, including unsuccessful or resistant results.","Pilih perawis aktif untuk melihat semua rekod patogen, termasuk keputusan lemah atau kerintangan.","选择有效成分，查看全部关联病原记录，包括无效或抗药性结果。")+'</p></div></div><div class="reverse-controls"><div><label for="reverse-ingredient">'+t("Exact active ingredient (A–Z)","Perawis aktif (A–Z)","有效成分（A–Z）")+'</label><select id="reverse-ingredient">'+options+'</select></div><div><label for="reverse-context">'+t("Studied crop / disease","Tanaman / penyakit dikaji","已研究作物 / 病害")+'</label><select id="reverse-context">'+reverseScopeOptions(a.name)+'</select></div><div><label for="reverse-filter">'+t("Evidence setting / warning","Jenis bukti / amaran","证据类型 / 警示")+'</label><select id="reverse-filter">'+filters.map(([id,label])=>'<option value="'+id+'"'+(reverseFilter===id?' selected':'')+'>'+label+'</option>').join("")+'</select></div></div>'+
+ '<div class="reverse-moa"><span class="badge">FRAC '+esc(g.code)+'</span> <b>'+esc(g.name)+'</b><p>'+esc(g.target)+'</p><small>'+t("Mode of action is not a treatment-spectrum claim.","Mekanisme tindakan bukan tuntutan spektrum rawatan.","作用机制不代表防治谱。")+'</small></div>'+
+ '<div class="eff-reg"><b>'+t("Malaysia registration: not verified","Pendaftaran Malaysia: belum disahkan","马来西亚登记：未核实")+'</b><p>'+t("Check the exact product, crop, pathogen and approved label before use; study activity does not guarantee field control.","Semak produk, tanaman, patogen dan label diluluskan sebelum guna; aktiviti kajian bukan jaminan kawalan ladang.","使用前核实具体产品、作物、病原及登记标签；研究活性不保证田间防效。")+'</p><a href="'+esc(refs.sismarp[1])+'" target="_blank" rel="noopener noreferrer">'+t("Open Malaysia DOA SISMARP","Buka SISMARP Jabatan Pertanian","打开马来西亚农业局 SISMARP")+' ↗</a></div><div id="reverse-results">'+reverseResultsHTML(a.name)+'</div></section>';
+}
+function reverseClick(d){
+ if(d.fungicideMode&&["pathogen","ingredient"].includes(d.fungicideMode)){
+  fungicideMode=d.fungicideMode;reverseScope="";reverseFilter="all";render();document.querySelector('[data-fungicide-mode="'+fungicideMode+'"]')?.focus?.({preventScroll:true});return true;
+ }
+ if(d.reversePair){
+  const name=efficacyIngredient,m=profileById(d.reversePair);
+  if(!m||!evidenceFor(m.id,name).length)return true;
+  resetPathogenFinder(m.id);selectEfficacyPathogen(m.id);setEvidenceIngredient(name);fungicideMode="pathogen";
+  Object.assign(rotationState,{pathogen:m.id,scope:rotationContexts(m).includes(d.reverseScope)?d.reverseScope:"",first:name,second:""});
+  render();$("#eff-summary")?.scrollIntoView?.({block:"start"});return true;
+ }
+ return false;
+}
+function bindReverseFungicides(){
+ const redraw=()=>{$("#reverse-results").innerHTML=reverseResultsHTML(efficacyIngredient);};
+ $("#reverse-ingredient").addEventListener("change",e=>{
+  setEvidenceIngredient(e.target.value);reverseScope="";reverseFilter="all";render();$("#reverse-ingredient")?.focus?.({preventScroll:true});
+ });
+ $("#reverse-context").addEventListener("change",e=>{reverseScope=e.target.value;redraw()});
+ $("#reverse-filter").addEventListener("change",e=>{reverseFilter=e.target.value;redraw()});
 }
