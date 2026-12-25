@@ -4,6 +4,15 @@ A dependency-free, mobile-responsive educational web app for tropical agricultur
 
 **Live:** https://stanleywoosweeleong.github.io/AgriMicro/
 
+## Version 3.6.2 — Crop disease coverage audit, batch 2
+
+- 153 microorganism profiles (73 disease-associated profiles), 77 crop-condition records across 18 crops, 166 chemical observations for 116 exact ingredient–pathogen pairs across 33 pathogens, 49 ingredients and 257 reference entries (references may share a publication).
+- Twenty-three new conditions for ten crop categories, including seven crop-specific legume diseases (soybean, dry bean, groundnut). Every existing crop category now has detailed condition records. New cabbage clubroot, cassava bacterial blight, maize southern leaf blight and Fusarium ear rot, banana Moko and papaya Phytophthora diseases.
+- Ten new profiles, localized descriptions and independent offline JPEG morphology schematics; clubroot is classified as a parasitic protist, not a fungus. New optical schematics illustrate representative biflagellate motile stages, septate conidia and rust spores without claiming diagnostic fidelity. Existing 3D models are educational, not species-specific diagnostic reconstructions.
+- Thirteen new chemical observations: Brazilian soybean rust field meta-analysis and decline in effectiveness, groundnut late leaf spot historical field results and comparative limitations, southern maize leaf blight laboratory findings, and Australian historical clubroot guidance. A study may contribute multiple records; guidance is not measured activity.
+- Exact crop/disease-context links also expose previously curated biological and chemical evidence for tomato, papaya, dry bean, soybean and potato. New field-priority notes in the atlas and condition explorer highlight soil movement, planting-material health, resistance history and mycotoxin assessment.
+- Ear/cob and tuber filters; all new records and interface text localized EN/BM/ZH. Current local labels, pathogen diagnosis and full mobile-device regression remain separate verification tasks.
+
 ## Version 3.6.1 — Biological research and non-target effects
 
 - 55 biological observations across 21 pathogens (32 study sources), including 10 new records for rice false smut, rice brown spot, chilli anthracnose and banana postharvest anthracnose. Separate laboratory, harvested fruit, greenhouse and field settings. Several observations can arise from one study; counts are not independent trials.
