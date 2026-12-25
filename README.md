@@ -4,6 +4,10 @@ A dependency-free, mobile-responsive educational web app for tropical agricultur
 
 **Live:** https://stanleywoosweeleong.github.io/AgriMicro/
 
+## Version 3.5.6 — individual mobile-safe images
+
+The shared WebP sprite has been replaced by 122 independent JPEG thumbnails in a single offline-cached bundle. Cards use native, eager-loading image elements without a shared background or intersection observer. Each image has an explicit size and description; a failed decode automatically falls back to a live schematic. This addresses reports of missing illustrations on iPhone browsers.
+
 ## Version 3.5.5 — reliable encyclopedia illustrations
 
 All 122 profile cards and comparison thumbnails use a pre-rendered WebP atlas of the existing morphology schematics, cached for offline use. No IntersectionObserver is required for known thumbnails. The diagrams are explicitly labelled as schematics, not diagnostic photos; the microscopy and 3D viewers remain interactive. Chinese cards now foreground their Chinese names with scientific names underneath.

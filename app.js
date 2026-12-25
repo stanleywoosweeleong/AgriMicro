@@ -8,7 +8,7 @@ const heading=(title,desc)=>'<div class="intro"><h1>'+title+'</h1><p>'+desc+'</p
 const btn=(label,action,cls='secondary')=>'<button class="btn '+cls+'" data-action="'+action+'">'+label+'</button>';
 const field=(label,value)=>'<div class="field"><b>'+label+'</b><p>'+value+'</p></div>';
 const note=s=>'<div class="note">'+s+'</div>';
-const nav=()=>{ $('#nav').innerHTML='<div class="navhead">'+t('Laboratory','Makmal','实验室')+'</div>'+sections.map(s=>'<button class="'+(page===s[0]?'active':'')+'" data-page="'+s[0]+'" '+(page===s[0]?'aria-current="page"':'')+'><span class="navicon">'+s[1]+'</span>'+s[names[lang]]+'</button>').join('');$('#breadcrumb').textContent=sectionName(page);$('#language').value=lang;$('#region-label').textContent=t('🌿 Tropical agriculture','🌿 Pertanian tropika','🌿 热带农业');$('#brand-subtitle').textContent=t('AGRICULTURAL MICROBIOLOGY','MIKROBIOLOGI PERTANIAN','农业微生物学');$('#edition-label').textContent=t('Educational reference','Rujukan pendidikan','教学参考')+' · v3.5.5';$('#app-footer').textContent=t('AgriMicro · Education and exploration, not a diagnostic or treatment service.','AgriMicro · Pendidikan dan penerokaan, bukan perkhidmatan diagnosis atau rawatan.','AgriMicro · 用于教学与探索，不提供诊断或治疗服务。');$('#sidebar').setAttribute('aria-label',t('Navigation','Navigasi','导航'));$('#menu').setAttribute('aria-label',t('Open navigation','Buka navigasi','打开导航'));$('#language').setAttribute('aria-label',t('Language','Bahasa','语言'));$('#closedetail').setAttribute('aria-label',t('Close details','Tutup butiran','关闭详情'))};
+const nav=()=>{ $('#nav').innerHTML='<div class="navhead">'+t('Laboratory','Makmal','实验室')+'</div>'+sections.map(s=>'<button class="'+(page===s[0]?'active':'')+'" data-page="'+s[0]+'" '+(page===s[0]?'aria-current="page"':'')+'><span class="navicon">'+s[1]+'</span>'+s[names[lang]]+'</button>').join('');$('#breadcrumb').textContent=sectionName(page);$('#language').value=lang;$('#region-label').textContent=t('🌿 Tropical agriculture','🌿 Pertanian tropika','🌿 热带农业');$('#brand-subtitle').textContent=t('AGRICULTURAL MICROBIOLOGY','MIKROBIOLOGI PERTANIAN','农业微生物学');$('#edition-label').textContent=t('Educational reference','Rujukan pendidikan','教学参考')+' · v3.5.6';$('#app-footer').textContent=t('AgriMicro · Education and exploration, not a diagnostic or treatment service.','AgriMicro · Pendidikan dan penerokaan, bukan perkhidmatan diagnosis atau rawatan.','AgriMicro · 用于教学与探索，不提供诊断或治疗服务。');$('#sidebar').setAttribute('aria-label',t('Navigation','Navigasi','导航'));$('#menu').setAttribute('aria-label',t('Open navigation','Buka navigasi','打开导航'));$('#language').setAttribute('aria-label',t('Language','Bahasa','语言'));$('#closedetail').setAttribute('aria-label',t('Close details','Tutup butiran','关闭详情'))};
 function resolveAppRoute(id){
  const modes={"microscope":"optical","microscope/3d":"3d","microscope/compare":"compare","model3d":"3d"};
  if(Object.hasOwn(modes,id))return {page:"microscope",mode:modes[id],hash:id==="model3d"?"microscope/3d":id};
@@ -24,15 +24,34 @@ function switchMicroscopyMode(mode){
 }
 function render(){cancelAnimationFrame(raf);cardObserver?.disconnect();nav();const renders={home,encyclopedia,microscope,rhizosphere,cycles,biocontrol,lab,quiz,references,bioinputs,crops:cropAtlasPage,compare:comparePage,glossary:glossaryPage,notebook:notebookPage,conditions:conditionsPage,microbiome:microbiomePage,infection:infectionPage,fungicides:moaPage};$('#main').innerHTML=renders[page]();bindPage();if(page==='encyclopedia')drawCards();if(page==='microscope'&&microscopyMode!=='3d')drawScope();if(page==='rhizosphere')drawRoots();if(page==='cycles')drawCycle();if(page==='biocontrol'){bioBind();drawControl()}if(page==='lab')calcLab();v2Bind();v3Bind();visualBind();localize($('#main'));}
 function home(){return '<section class="hero"><div class="inner"><div class="eyebrow">'+t('YOUR VIRTUAL FIELD LAB','MAKMAL LAPANGAN MAYA','你的虚拟田间实验室')+'</div><h1>'+t('Discover the hidden life of soil.','Terokai hidupan tersembunyi tanah.','探索土壤中的微观生命。')+'</h1><p>'+t('Explore microbial diversity, plant–microbe interactions and the science behind healthier tropical crops.','Terokai kepelbagaian mikrob dan interaksi tumbuhan dengan mikrob.','探索微生物多样性、植物与微生物的相互作用。')+'</p><button class="btn primary" data-page="encyclopedia">'+t('Explore microorganisms','Terokai mikroorganisma','探索微生物')+'</button></div></section><div class="stats"><div class="stat"><span class="bubble">◉</span><div><b>'+microbes.length+'</b><small>'+t('Microbial profiles','Profil mikrob','微生物档案')+'</small></div></div><div class="stat"><span class="bubble">⚗</span><div><b>'+cropAtlas.length+'</b><small>'+t('Tropical crop guides','Panduan tanaman tropika','热带作物指南')+'</small></div></div><div class="stat"><span class="bubble">♧</span><div><b>'+Object.keys(refs).length+'</b><small>'+t('Reading references','Rujukan bacaan','阅读文献')+'</small></div></div></div><section><div class="sectionhead"><h2>'+t('Explore the laboratory','Terokai makmal','探索实验室')+'</h2></div><div class="cards">'+modules.map(m=>'<button class="card module" data-page="'+m[0]+'"><span class="bubble">'+m[1]+'</span><h3>'+ (lang==='en'?m[2]:sectionName(m[0]))+'</h3><p>'+L(m[3])+'</p><span class="open">'+t('Open module','Buka modul','打开模块')+'</span></button>').join('')+'</div></section><section class="feature"><div class="sectionhead"><h2>Featured microorganisms</h2><button data-page="encyclopedia">View directory</button></div><div class="cards">'+['bacillus','tricho','ganoderma'].map(id=>microCard(microbes.find(m=>m.id===id))).join('')+'</div></section>'}
-/* Static image atlas: all curated thumbnails are available in one cached asset.
- * Newly added profiles still get a live schematic until the atlas is regenerated. */
+/* Individual JPEG thumbnails avoid oversized shared CSS backgrounds and
+ * scroll-dependent canvas painting, including in iOS webviews. */
 function microThumbnail(m){
- const i=THUMBNAIL_IDS.indexOf(m.id),caption=m.type==="Virus"?t("Viral particle schematic · not to scale","Skema zarah virus · bukan skala sebenar","病毒颗粒示意图 · 非比例图"):t("Morphology schematic · not to scale","Skema morfologi · bukan skala sebenar","形态示意图 · 非比例图");
+ const data=typeof THUMBNAIL_IMAGES!=="undefined"&&Object.hasOwn(THUMBNAIL_IMAGES,m.id)?THUMBNAIL_IMAGES[m.id]:"";
+ const caption=m.type==="Virus"?t("Viral particle schematic · not to scale","Skema zarah virus · bukan skala sebenar","病毒颗粒示意图 · 非比例图"):t("Morphology schematic · not to scale","Skema morfologi · bukan skala sebenar","形态示意图 · 非比例图");
  const description=t("Illustration of "+m.name,"Ilustrasi "+m.name,"形态示意图："+(m.zh||m.name));
- const art=i<0?'<canvas class="thumbnail-fallback" width="400" height="160" data-micro="'+esc(m.id)+'" aria-label="'+esc(description)+'"></canvas>':
- '<div class="thumbnail-art" role="img" data-thumbnail="'+esc(m.id)+'" aria-label="'+esc(description)+'" style="--atlas-x:'+(100*(i%THUMBNAIL_COLUMNS)/(THUMBNAIL_COLUMNS-1))+'%;--atlas-y:'+(THUMBNAIL_ROWS>1?100*Math.floor(i/THUMBNAIL_COLUMNS)/(THUMBNAIL_ROWS-1):0)+'%;--atlas-size:'+THUMBNAIL_COLUMNS*100+'% '+THUMBNAIL_ROWS*100+'%"></div>';
+ const art=data?'<img class="thumbnail-art" data-thumbnail="'+esc(m.id)+'" src="data:image/jpeg;base64,'+data+'" width="400" height="160" alt="'+esc(description)+'" loading="eager" decoding="sync">':
+ '<canvas class="thumbnail-fallback" width="400" height="160" data-micro="'+esc(m.id)+'" aria-label="'+esc(description)+'"></canvas>';
  return '<figure class="micro-thumbnail">'+art+'<figcaption>'+esc(caption)+'</figcaption></figure>';
 }
+/* Recover automatically from a corrupt or failed image decode. The fallback is
+ * an independent live drawing, not another copy of the same image or atlas. */
+function recoverThumbnail(image){
+ const id=image?.dataset?.thumbnail,m=id&&profileById(id);
+ if(!m||image.dataset.recovering)return;
+ image.dataset.recovering="true";
+ const canvas=document.createElement("canvas");
+ canvas.className="thumbnail-fallback";canvas.width=400;canvas.height=160;
+ canvas.dataset.micro=m.id;canvas.setAttribute("aria-label",image.alt||m.name);
+ try{paintMicro(canvas,m,1,100,"natural",false);canvas.dataset.painted="true";image.replaceWith(canvas)}
+ catch(error){
+  const message=document.createElement("div");message.className="thumbnail-unavailable";message.setAttribute("role","status");
+  message.textContent=t("Illustration unavailable — open the profile","Ilustrasi tidak tersedia — buka profil","示意图暂不可用 — 请打开档案");
+  image.replaceWith(message);
+ }
+}
+// Image error events do not bubble; capture them before the app starts rendering.
+document.addEventListener("error",event=>{if(event.target?.matches?.("img[data-thumbnail]"))recoverThumbnail(event.target)},true);
 function microNameHTML(m,tag="h3"){
  const localName=lang!=="en"?String(m[lang]||"").trim():"",different=localName&&localName!==m.name,localFirst=lang==="zh"&&different,scientificClass=m.type==="Virus"?"virus-name":"scientific-name";
  return '<'+tag+' class="micro-name '+(localFirst?"localized-name":scientificClass)+'">'+esc(localFirst?localName:m.name)+'</'+tag+'>'+(different?'<div class="micro-alternate '+(localFirst?scientificClass:"localized-name")+'">'+esc(localFirst?m.name:localName)+'</div>':"");
@@ -57,8 +76,18 @@ function detail(id){
  localize($('#detailbody'));paintMicro($('#detailcanvas'),m,1,100,'natural',false);if(!$('#detail').open)$('#detail').showModal()
 }
 function drawCards(){
- cardObserver?.disconnect();let canvases=document.querySelectorAll('canvas[data-micro]');const paint=c=>{if(c.dataset.painted)return;paintMicro(c,profileById(c.dataset.micro),1,100,'natural',false);c.dataset.painted='true'};
- if('IntersectionObserver' in window){cardObserver=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){paint(e.target);cardObserver.unobserve(e.target)}},{rootMargin:'200px'});canvases.forEach(c=>cardObserver.observe(c))}else canvases.forEach(paint)
+ cardObserver?.disconnect();
+ // Current cards use independently decoded native images. Only future,
+ // newly added profiles without an encoded thumbnail need a canvas fallback.
+ for(const c of document.querySelectorAll("canvas[data-micro]")){
+  if(c.dataset.painted)continue;
+  const m=profileById(c.dataset.micro);if(!m)continue;
+  paintMicro(c,m,1,100,"natural",false);c.dataset.painted="true";
+ }
+ // Also recover an image whose error occurred before this render completed.
+ for(const image of document.querySelectorAll("img[data-thumbnail]")){
+  if(image.complete&&image.naturalWidth===0)recoverThumbnail(image);
+ }
 }
 function rand(seed){return()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}}
 function paintMicro(canvas,m,z=1,f=100,st='natural',lens=true){if(!canvas||!m)return;if(m.type==="Virus"){paintVirus(canvas,m);return}const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,r=rand(m.name.length*71),cy=h/2,cx=w/2,R=Math.min(w,h)*.46;c.clearRect(0,0,w,h);c.fillStyle='#142a22';c.fillRect(0,0,w,h);c.save();if(lens){c.beginPath();c.arc(cx,cy,R,0,Math.PI*2);c.clip()}let g=c.createRadialGradient(cx,cy,10,cx,cy,Math.max(w,h)*.55);g.addColorStop(0,st==='gram'?'#eee1d8':'#e3e9c7');g.addColorStop(1,st==='gram'?'#b6a1c0':'#7fa78b');c.fillStyle=g;c.fillRect(0,0,w,h);for(let i=0;i<1300;i++){c.fillStyle=r()>.5?'#fff2':'#293f2920';c.fillRect(r()*w,r()*h,r()*2+1,r()*2+1)}c.translate(cx,cy);c.scale(z,z);c.translate(-cx,-cy);c.filter='blur('+Math.abs(100-f)*.046+'px)';let color=st==='gram'?'#78418d':'#547c50';c.strokeStyle=color;c.fillStyle=color;c.lineWidth=2;
