@@ -117,3 +117,37 @@ Object.assign(uiTranslations,{
  "Export distance CSV":["Eksport CSV jarak","导出距离 CSV"],
  "Fictional example data":["Data contoh rekaan","虚构示例数据"]
 });
+
+/* Durian foliar blight: local Malaysian evidence and independent regional research.
+ * Keep host association separate from chemical efficacy / product registration. */
+Object.assign(refs,{
+ durianRhizoDOA:["Malaysia Department of Agriculture · Durian pest management guide, Rhizoctonia foliar blight (p. 12)","https://epengembangan.doa.gov.my/wp-content/uploads/2023/03/03-DURIAN_compressed.pdf#page=13","Malaysian extension · symptoms and photographs"],
+ durianRhizoMY:["Etiology and control of durian foliar blight and dieback caused by Rhizoctonia solani (1987)","https://doi.org/10.1111/j.1744-7348.1987.tb01456.x","Peninsular Malaysia primary research"],
+ durianRhizoVN:["Thuan et al. (2008) · First report of R. solani AG 1-ID causing leaf blight on durian in Vietnam","https://pubmed.ncbi.nlm.nih.gov/30769621/","Regional primary research"],
+ durianRhizoThai:["Preecha (2014) · Leaf assay screening antagonistic microorganisms against durian leaf web blight","https://doi.org/10.17660/ActaHortic.2014.1024.40","Thailand · leaf assay, not orchard efficacy"]
+});
+{
+ const m=microbes.find(x=>x.id==="rhizoctonia");
+ m.crops="Rice, durian, vegetables";
+ m.desc="Causes rice sheath blight and Rhizoctonia foliar blight (leaf web blight) and dieback of durian. Some other groups cause seedling diseases.";
+ m.mechanism="Hyphae invade susceptible tissues. In humid durian canopies, fungal threads may join adjacent leaves; host range depends on the anastomosis group (AG). Durian AG 1-ID is documented in Vietnam.";
+ m.function="Sheath blight / durian foliar blight / damping-off";
+ m.refs=[...new Set([...(m.refs||[]),"durianRhizoDOA","durianRhizoMY","durianRhizoVN","durianRhizoThai"])];
+ profileTranslations.rhizoctonia={
+  ms:{desc:"Penyebab hawar seludang padi serta hawar daun berjaring dan mati rosot durian. Kumpulan lain boleh menyerang anak benih.",mechanism:"Hifa menjangkiti tisu rentan. Dalam kanopi durian lembap, benang kulat boleh menghubungkan daun bersebelahan; julat perumah bergantung pada kumpulan anastomosis (AG). AG 1-ID dilaporkan pada durian di Vietnam."},
+  zh:{desc:"导致水稻纹枯病、榴莲丝核菌叶枯病（蛛网状叶枯病）及枝梢枯死。其他部分群体可引起幼苗病害。",mechanism:"菌丝侵染易感组织。在潮湿的榴莲树冠中，菌丝可连接相邻叶片；宿主范围取决于菌丝融合群（AG）。越南榴莲已报道 AG 1-ID。"}
+ };
+ const d=cropAtlas.find(x=>x.key==="Durian");
+ d.disease="Phytophthora root, stem and fruit diseases; Rhizoctonia foliar blight";
+ d.clues="Distinguish root decline, stem lesions and fruit rot from water-soaked leaf spots that merge into brown patches. In humid conditions fungal threads can join neighbouring leaves; severe foliar blight may cause leaf fall and twig dieback.";
+ d.different="Other fungal leaf blights, canopy injury, drainage stress and root diseases may overlap. Symptoms alone do not establish the pathogen.";
+ d.related=[...new Set([...d.related,"rhizoctonia"])];
+ d.sources=[...new Set([...d.sources,"durianRhizoDOA","durianRhizoMY","durianRhizoVN","durianRhizoThai"])];
+ atlasTranslations.Durian[0][1]="Penyakit akar, batang dan buah Phytophthora; hawar daun Rhizoctonia";
+ atlasTranslations.Durian[0][2]="Bezakan kemerosotan akar, lesi batang dan reput buah daripada bintik daun berair yang bercantum menjadi tompok perang. Dalam keadaan lembap, benang kulat boleh melekatkan daun bersebelahan; hawar teruk boleh menyebabkan daun gugur dan ranting mati.";
+ atlasTranslations.Durian[0][3]="Hawar daun kulat lain, kecederaan kanopi, masalah saliran dan penyakit akar boleh kelihatan serupa. Gejala sahaja tidak mengesahkan patogen.";
+ atlasTranslations.Durian[1][1]="疫霉根腐、茎腐及果腐病；丝核菌叶枯病";
+ atlasTranslations.Durian[1][2]="区分根系衰弱、茎部病斑及果腐与叶片水渍状斑点融合形成的褐色斑块。潮湿时菌丝可能使相邻叶片粘连；严重叶枯可导致落叶和枝梢枯死。";
+ atlasTranslations.Durian[1][3]="其他真菌叶枯病、树冠损伤、排水胁迫和根病可能有类似表现。仅凭症状不能确定病原。";
+ conditions.splice(2,0,{id:"durianrhizo",crop:"Durian",title:["Rhizoctonia foliar blight (leaf web blight)","Hawar daun Rhizoctonia","榴莲丝核菌叶枯病（蛛网状叶枯）"],organism:"rhizoctonia",parts:["Leaf","Crown","Stem"],clue:["Initially water-soaked leaf spots can merge into irregular brown patches. In humid canopies, pale fungal threads may bind neighbouring leaves. Severe cases may show defoliation or twig dieback. Seedlings and established trees may be affected.","Bintik daun berair boleh bercantum menjadi tompok perang tidak sekata. Dalam kanopi lembap, benang kulat pucat boleh melekatkan daun bersebelahan. Serangan teruk boleh menyebabkan daun gugur atau ranting mati. Anak benih dan pokok dewasa boleh terjejas.","初期水渍状叶斑可融合成不规则褐色斑块。潮湿树冠中浅色菌丝可能使相邻叶片粘连。严重时可落叶或枝梢枯死。幼苗和成年树均可能受害。"],alternatives:"Other fungal foliar blights, leaf injury or canopy decline associated with root disease. Confirm with a plant pathology service.",sources:["durianRhizoDOA","durianRhizoMY","durianRhizoVN","durianRhizoThai"]});
+}

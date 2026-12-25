@@ -310,3 +310,24 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px
 :lang(zh) body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",system-ui,sans-serif}
 :lang(zh) .brand small,:lang(zh) .navhead{letter-spacing:0}
 @media(max-width:650px){.micro-thumbnail figcaption{font-size:.875rem}}
+
+
+/* Mobile image compatibility: small pages, no transformed card surfaces,
+   and explicit natural image dimensions. */
+.microcard:hover{transform:none}
+.micro-thumbnail .thumbnail-art,.micro-thumbnail .thumbnail-fallback{display:block;width:100%;height:auto;max-width:100%;aspect-ratio:5 / 2;object-fit:contain;transform:none}
+.thumbnail-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:0 0 14px}
+.thumbnail-pagination,.thumbnail-image-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.thumbnail-pagination{justify-content:center}
+.thumbnail-pagination span{font-weight:650;font-size:.9rem;color:var(--muted);white-space:nowrap}
+.thumbnail-pagination button:disabled{opacity:.45;cursor:default}
+.thumbnail-image-controls{font-size:.875rem;color:var(--muted)}
+#thumbnail-pages-top{scroll-margin-top:100px}
+#thumbnail-pages-bottom{padding:18px 0}
+@media(max-width:650px){
+ .thumbnail-toolbar{align-items:stretch}
+ .thumbnail-image-controls{justify-content:space-between;width:100%}
+ #thumbnail-pages-top{width:100%}
+ .thumbnail-pagination{justify-content:space-between}
+ .thumbnail-pagination .btn{min-height:42px}
+}

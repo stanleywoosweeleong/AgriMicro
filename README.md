@@ -4,6 +4,10 @@ A dependency-free, mobile-responsive educational web app for tropical agricultur
 
 **Live:** https://stanleywoosweeleong.github.io/AgriMicro/
 
+## Version 3.5.7 — paginated, individually served card illustrations
+
+Encyclopedia results now show 12 profiles per page, keeping scrolling and image memory use bounded on mobile. Each of the 122 schematics is served as a separate, ordinary JPEG file. Failed network images fall back to the embedded offline JPEG, then a direct drawing. The image counter reports successful browser decode for the current page (not visual proof of rendering), and Retry images alternates between embedded and standalone sources. Filters and search apply to the entire directory, not only the current page. The Durian atlas and crop-condition explorer also include the documented Rhizoctonia foliar blight association (Malaysia, Vietnam and Thailand).
+
 ## Version 3.5.6 — individual mobile-safe images
 
 The shared WebP sprite has been replaced by 122 independent JPEG thumbnails in a single offline-cached bundle. Cards use native, eager-loading image elements without a shared background or intersection observer. Each image has an explicit size and description; a failed decode automatically falls back to a live schematic. This addresses reports of missing illustrations on iPhone browsers.

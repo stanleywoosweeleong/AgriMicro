@@ -17,7 +17,7 @@ run('lang="zh";page="crops";atlasKey="Durian";render()');assert.match(el('#main'
 run('lang="en";page="encyclopedia";filter="All";crop="Durian";functionalFilter="All functions";query="";render()');assert.ok(el('#microresults').innerHTML.includes('data-detail="phytophthora"'));
 run('query="zzqqnonexistent";updateResults()');assert.match(el('#count').textContent,/^0 /);
 console.log('PASS: all 18 page renderers in 3 languages; 122 profiles and atlas links; glossary and reference counts; sample calculator and filtering checks.');
-assert.equal(run("conditions.length"),32);
+assert.equal(run("conditions.length"),33);
 run('lang="en";page="conditions";conditionCrop="Papaya";conditionPart="Leaf";render()');assert.match(el('#condition-results').innerHTML,/Papaya ringspot/);assert.match(el('#condition-results').innerHTML,/Bacterial dieback/);
 run('conditionPart="Root";conditionResults()');assert.match(el('#condition-results').innerHTML,/No matching conditions/);
 run('lang="zh";conditionCrop="Banana";conditionPart="All plant parts";conditionResults()');assert.match(el('#condition-results').innerHTML,/香蕉束顶病/);
@@ -254,10 +254,18 @@ for(const [id,b64] of Object.entries(thumbnailData)){
 }
 
 run('lang="zh";page="encyclopedia";filter="All";crop="All crops";query="";functionalFilter="All functions";render()');
-assert.equal((el('#microresults').innerHTML.match(/data-thumbnail="/g)||[]).length,122);
+assert.equal((el('#microresults').innerHTML.match(/data-thumbnail="/g)||[]).length,12);
 assert.doesNotMatch(el('#microresults').innerHTML,/canvas data-micro|thumbnail-fallback|--atlas-/);
-assert.equal((el('#microresults').innerHTML.match(/src="data:image\/jpeg;base64,/g)||[]).length,122);
-assert.equal((el('#microresults').innerHTML.match(/loading="eager"/g)||[]).length,122);
+assert.equal((el('#microresults').innerHTML.match(/src="thumbnails-v357\//g)||[]).length,12);
+assert.equal((el('#microresults').innerHTML.match(/loading="eager"/g)||[]).length,12);
+let visited=[];
+for(let n=1;n<=run('thumbPages');n++){run('thumbPage='+n+';updateResults()');for(const m of el('#microresults').innerHTML.matchAll(/data-thumbnail="([^"]+)"/g))visited.push(m[1])}
+assert.equal(visited.length,122);assert.equal(new Set(visited).size,122);
+assert.equal(run('thumbPage'),11);
+run('filter="Virus";updateResults()');assert.equal(run('thumbPage'),1);
+const viralIds=JSON.parse(run('JSON.stringify(microbes.filter(m=>m.type==="Virus").map(m=>m.id))'));
+assert.equal((el('#microresults').innerHTML.match(/data-thumbnail="/g)||[]).length,viralIds.length);
+for(const id of viralIds){assert.match(el('#microresults').innerHTML,new RegExp('data-thumbnail="'+id+'"'));assert.ok(fs.existsSync(require('path').join(__dirname,'..','thumbnails-v357',id+'.jpg')))}
 for(const id of ['liberibacter','erwinia','dickeya','prsv','bbtv','slcmv']){
  c.id=id;assert.match(run('microThumbnail(profileById(id))'),new RegExp('data-thumbnail="'+id+'"'));
 }
@@ -266,14 +274,24 @@ assert.match(run('microNameHTML(profileById("liberibacter"))'),/亚洲韧皮部�
 run('lang="ms";render()');assert.match(run('microThumbnail(profileById("prsv"))'),/Skema zarah virus/);
 run('lang="en";render()');assert.match(run('microThumbnail(profileById("prsv"))'),/Viral particle schematic/);
 assert.match(el('#region-label').textContent,/Tropical agriculture/);
-console.log('PASS: 122 independent native JPEG images; all six screenshot examples; local-language captions, names and persistent header; no canvas intersection dependence.');
+for(const [id,b64] of Object.entries(thumbnailData)){assert.deepEqual(fs.readFileSync(require('path').join(__dirname,'..','thumbnails-v357',id+'.jpg')),Buffer.from(b64,'base64'))}
+console.log("PASS: all 122 standalone JPEGs; 11 bounded pages; complete Virus filter ("+viralIds.length+" entries), multilingual captions and names.");
+run('thumbRetry=1;updateResults()');assert.match(el('#microresults').innerHTML,/src="data:image\/jpeg;base64,/);
+run('thumbRetry=2;updateResults()');assert.match(el('#microresults').innerHTML,/\.jpg\?retry=2/);
+run('document.createElement=tag=>({dataset:{},setAttribute(){},getContext:()=>document.querySelector("#scope").getContext()});let recovered=null;let brokenImage={parentNode:{},dataset:{thumbnail:"prsv",source:"file"},alt:"Virus",replaceWith(node){recovered=node}};recoverThumbnail(brokenImage)');
+assert.equal(run('brokenImage.dataset.source'),'embedded');
+assert.match(run('brokenImage.src'),/^data:image\/jpeg;base64,/);
+run('recoverThumbnail(brokenImage)');
+assert.equal(run('recovered.className'),'thumbnail-fallback');assert.equal(run('recovered.dataset.painted'),'true');
+console.log('PASS: source retry, network failure to embedded JPEG, and failed embedded decode to direct drawing.');
 
-// Missing data and failed native decode both have a non-sprite drawing fallback.
-run('const savedThumbnail=THUMBNAIL_IMAGES.bacillus;delete THUMBNAIL_IMAGES.bacillus');
-assert.match(run('microThumbnail(profileById("bacillus"))'),/thumbnail-fallback/);
-run('THUMBNAIL_IMAGES.bacillus=savedThumbnail');
-run('document.createElement=tag=>({dataset:{},setAttribute(){},getContext:()=>document.querySelector("#scope").getContext()});let recovered=null;let brokenImage={dataset:{thumbnail:"prsv"},alt:"Virus",replaceWith(node){recovered=node}};recoverThumbnail(brokenImage)');
-assert.equal(run('recovered.className'),'thumbnail-fallback');
-assert.equal(run('recovered.dataset.painted'),'true');
-assert.equal(run('recovered.width'),400);
-console.log('PASS: missing thumbnail data and failed decode recover to a directly rendered schematic.');
+run('lang="en";page="crops";atlasKey="Durian";render()');
+assert.match(el('#main').innerHTML,/Rhizoctonia foliar blight/);
+assert.match(el('#main').innerHTML,/data-detail="rhizoctonia"/);
+assert.match(el('#main').innerHTML,/10.1111\/j.1744-7348.1987.tb01456.x/);
+run('lang="en";page="conditions";conditionCrop="Durian";conditionPart="Leaf";conditionQuery="";render()');
+assert.match(el('#condition-results').innerHTML,/Rhizoctonia foliar blight/);
+assert.match(el('#condition-results').innerHTML,/durianrhizo/);
+assert.match(run('profileById("rhizoctonia").crops'),/durian/i);
+assert.ok(run('finderMatches("Rhizoctonia","durian","pathogens").some(m=>m.id==="rhizoctonia")'));
+console.log('PASS: Durian atlas, leaf condition, linked profile, host filters and source references for Rhizoctonia solani.');
