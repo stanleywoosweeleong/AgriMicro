@@ -1,26 +1,30 @@
-# AgriMicro — Agricultural Microbiology Laboratory
+# AgriMicro — Agricultural Microbiology Encyclopedia & Virtual Laboratory
 
-A dependency-free, mobile-responsive educational web app focused on tropical agricultural microbiology, including Malaysian crop examples.
+A dependency-free, mobile-responsive educational web app for tropical agricultural microbiology, including Malaysian and regional crop examples.
 
 **Live:** https://stanleywoosweeleong.github.io/AgriMicro/
 
-## Version 2.0
+## Version 3.0
 
-- Encyclopedia: 43 microbial profiles, linked scientific reading, name/crop/function filters, favourites and virtual schematic microscopy.
-- Crop atlas: 10 tropical crop guides, observation clues, alternative causes and associated microorganisms.
-- Side-by-side comparison of three microbial profiles.
-- Rhizosphere, nutrient cycles, biocontrol and biological-input learning modules.
-- Laboratory calculators: CFU/mL, Shannon diversity, richness, Simpson 1−D, Pielou evenness and theoretical population growth.
-- Searchable 32-term glossary and 15-question knowledge check.
-- Local field notebook: create, edit, delete, export JSON or CSV, import JSON backups. Notes and preferences stay on the device. No accounts, analytics, backend or cloud synchronization.
-- English, Bahasa Melayu and Simplified Chinese navigation, profile summaries and mechanisms, glossary and major crop-guide narratives. Some detailed profile fields and learning content remain English.
+- **114 organism and functional-group profiles**: bacteria, fungi, oomycetes, archaea, cyanobacteria, protists and plant viruses. Entries include descriptions, mechanisms, agricultural context, morphology and linked references. These are not 114 verified individual species; some are genera, species complexes or functional groups.
+- **18 crop guides and 32 condition records**, searchable by plant part, crop and keywords. Linked research and extension resources are provided, several with real photographs. No symptom score or automated field diagnosis.
+- **3D morphology viewer**: rotatable and zoomable perspective-projected teaching geometry for every profile. All geometry is original and schematic; no real microscopy, live culture or measured organism-scale data.
+- **Six animated infection pathways and four conceptual biological mechanisms**: competition, antagonistic metabolites, mycoparasitism and induced plant defence. Side-by-side scenes illustrate interactions, not field efficacy, statistically predicted outcomes, or specific product recommendations.
+- **16 FRAC mode-of-action groups**: representative active ingredients, cellular targets, conceptual response animations, broad organism-group considerations, resistance and efficacy evidence guidance. The target matching panel is educational and never claims susceptibility for the selected species. Refer to current Malaysian registered pesticide information and approved labels before using an agricultural product.
+- Local microbiome abundance data workspace: paste/import CSV, relative composition, sample richness, Shannon diversity, Simpson 1−D, Pielou evenness, Bray–Curtis on relative compositions; export alpha and distance tables. Fictional sample data clearly marked. No upload, cloud storage, inferential statistics or taxonomic classification.
+- Field notebook: create, edit, search, filter, categorize follow-up, record observed incidence, export JSON or CSV and import backups. Legacy notes are preserved on the same device. Never interpret observed signs as confirmed disease incidence.
+- Existing virtual microscopy, rhizosphere, nutrient cycling, biocontrol, biological-input modules, virtual laboratory and knowledge check remain.
+- 40 glossary terms and 98 linked reading resources. Some references are broad reviews rather than species-specific efficacy evidence.
+- English, Bahasa Melayu and Simplified Chinese navigation; selected descriptions, crop guides and visual-learning content translated. Newly expanded catalogue narratives, some technical labels and alternative-cause details remain English.
 
-## Run and deploy
+## Run and publish
 
-Open index.html for a local preview. Use a static HTTP server (e.g. python3 -m http.server 8080) for local service-worker tests. GitHub Pages serves the repository root via HTTPS. The stable app-specific manifest ID is retained across releases. The service worker caches the app shell and data for offline use following a successful online visit. Device-specific installation and offline behavior should be verified on the intended mobile device.
+Open index.html for a file-based preview. For service workers, use a static HTTP server (e.g. python3 -m http.server 8080) or GitHub Pages HTTPS. The stable app-specific manifest ID is retained. The service worker caches the shell and data after a successful online visit. Mobile installation and offline behavior need verification on the intended device.
 
-## Scientific scope and privacy
+All local data and notes stay in the browser. Export notebook backups before clearing site data or switching devices. No account, external scripts, analytics, backend or cloud synchronization.
 
-Original educational summaries link to external scientific and institutional references. References include broad reviews and further reading; not every association represents a locally validated field intervention. Species names do not establish safety, efficacy, or approved products. All microscopic imagery and animations are schematic rather than diagnostic specimens; the hero image is illustrative AI-generated imagery. Calculators are educational tools and do not constitute a validated laboratory or field protocol. No third-party code or datasets were incorporated.
+## Scientific and visual scope
 
-Field notes are locally stored in the browser. Export backups before clearing site data or switching devices. Crop-health guides describe observations and alternative causes, not diagnoses or treatments. Consult crop specialists and local regulations for field decisions.
+All text is original educational synthesis and linked to institutional or scientific references. Some taxa names or disease conventions change over time; a profile is not a taxonomic authority, registered product claim, strain safety determination, diagnostic method or field treatment protocol. Mode-of-action classification is not evidence that an active ingredient is currently registered, safe or effective for a particular pathogen or crop, and it is not a mixing or application recommendation. Conventional fungicides and biological controls can be useful or ineffective depending on the disease, evidence, strain, product, and local conditions. Follow approved labels and consult appropriate crop experts. Microbial microscopy, morphology and animations are simplified conceptual educational illustrations. Actual microscopy, strain-level field trials and device testing remain limitations.
+
+Hero image: AI-generated editorial illustration, not diagnostic evidence. No third-party repository code or datasets imported.
