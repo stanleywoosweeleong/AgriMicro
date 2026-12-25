@@ -4,6 +4,12 @@ A dependency-free, mobile-responsive educational web app for tropical agricultur
 
 **Live:** https://stanleywoosweeleong.github.io/AgriMicro/
 
+## Version 3.5.9 — consistent morphology thumbnails
+
+- Eight new sage-green, electron-microscopy-inspired virion illustrations use the same 5:2 thumbnail proportions and palette as the other organism cards. These are AI-generated teaching illustrations, not electron micrographs, scale references or species-identifying diagnostic images.
+- All eight virus profiles retain the original crop-symptom illustrations in a separate clearly labelled reference section; the virion morphology and symptom images have independent offline fallback assets.
+- The other 114 organism thumbnails, localized profiles, research links, saved notes and all non-visual modules remain unchanged.
+
 ## Version 3.5.8 — plant virus visual encyclopedia
 
 All eight existing virus cards now show distinct educational artwork of representative host symptoms and virion morphology, rather than minimal symbols. The artwork is AI-generated, not real photographs, microscopy, diagnostic evidence or atomic structures; it is not to scale. Profiles include links to ICTV morphology references and relevant disease guides / reference photographs. The updated JPEGs and fallback bundle are stored locally; the other 114 thumbnails are unchanged. All eight virus descriptions and mechanisms have English, Bahasa Melayu and Chinese text. Single-page pagination controls are hidden, and multi-page controls are horizontal.

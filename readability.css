@@ -332,10 +332,12 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px
  .thumbnail-pagination .btn{min-height:42px}
 }
 
-/* Virus cards now have detailed, crop-specific educational artwork. */
+/* Single-page filters and consistent microscopy-style card artwork. */
 .thumbnail-pagination{flex-direction:row;align-items:center}
 .thumbnail-toolbar #thumbnail-pages-top:empty,#thumbnail-pages-bottom:empty{display:none}
 .thumbnail-toolbar #thumbnail-pages-top:empty+.thumbnail-image-controls{margin-left:auto}
-.micro-thumbnail.virus-thumbnail .thumbnail-art{aspect-ratio:2 / 1;object-fit:contain}
-#detailbody .virus-thumbnail{border-radius:12px;margin:12px 0}
-#detailbody .virus-thumbnail .thumbnail-art{max-height:360px}
+#detailbody .virus-profile-visual{margin:14px 0 18px}
+#detailbody .virus-profile-visual h3{margin:0 0 9px}
+#detailbody .virus-profile-visual .micro-thumbnail{border-radius:12px;margin:0 0 10px}
+#detailbody .virus-symptom-art .thumbnail-art{aspect-ratio:2 / 1;object-fit:contain}
+#detailbody .virus-profile-visual .thumbnail-art{max-height:360px}
