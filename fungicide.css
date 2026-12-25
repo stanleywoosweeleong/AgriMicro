@@ -1,0 +1,27 @@
+/* Evidence-based fungicide explorer */
+.eff-picker,.eff-summary,.eff-directory,.eff-mechanism {margin-bottom:22px}
+.eff-title{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.eff-title h2{margin:0 0 6px}.eff-title p{margin:0}
+.eff-count{border-radius:8px;padding:8px 12px;background:#e1eed9;color:#285341;font-size:.92rem;font-weight:650;white-space:normal}
+.eff-select{margin:18px 0 12px;padding:0;border:0;box-shadow:none}
+.eff-select .control{min-width:0}.eff-select select{width:100%}.eff-select small,.eff-crop{font-size:.91rem;color:#486057}
+.eff-badge{display:inline-flex;align-items:center;max-width:100%;padding:6px 10px;border-radius:7px;font-size:.88rem;font-weight:650;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+.eff-badge.positive{background:#d9eddd;color:#154a2f}.eff-badge.lab{background:#e3edf7;color:#204d6e}.eff-badge.caution{background:#fae9c9;color:#714500}.eff-badge.negative{background:#f9dedb;color:#8a2e25}.eff-badge.neutral{background:#e9ece9;color:#43574c}
+.eff-summary{scroll-margin-top:88px}.eff-summary h2 .subtle{font-size:.84rem;font-weight:500}
+.eff-reg,.eff-alert{padding:15px 16px;border-left:4px solid #bf9346;border-radius:7px;background:#f8f1e1;margin:18px 0;overflow-wrap:anywhere}
+.eff-reg p,.eff-alert p{margin:5px 0 8px}
+.eff-alert{background:#fbebe5;border-color:#bb5944}
+.eff-source{font-size:.92rem;font-weight:600;overflow-wrap:anywhere}
+.eff-observations{display:grid;gap:12px;margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.eff-observation{border:1px solid #dde4dc;border-radius:10px;padding:15px;min-width:0}
+.eff-observation h3{font-size:1.04rem;margin:11px 0 6px}.eff-observation p{margin:0 0 8px}
+.eff-related{margin-top:16px;border-top:1px solid #d9e0d8;padding-top:16px}.eff-related summary{cursor:pointer;font-weight:600}
+.eff-candidates{display:grid;gap:8px;margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr))}
+.eff-candidate{display:flex;align-items:center;text-align:left;gap:12px;justify-content:space-between;border:1px solid #d4dfd4;background:#fafcf9;padding:13px 14px;border-radius:9px;min-width:0;color:#1d3b2f;cursor:pointer}
+.eff-candidate>div{flex:1;min-width:0;overflow-wrap:anywhere}.eff-candidate small{display:block;margin-top:3px;color:#486057;font-weight:400;line-height:1.4}
+.eff-candidate.active{border:2px solid #267153;background:#e9f4e8;padding:12px 13px}.eff-candidate:focus-visible{outline:3px solid #2d7355;outline-offset:2px}
+.eff-candidate .eff-badge{max-width:49%}
+.eff-no-animation{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:240px;background:#f1f4ee;color:#395449;padding:30px}
+.eff-icon{font-size:3rem;color:#61816d}
+.eff-mechanism>h2{margin:0 0 12px}
+@media(max-width:650px){.eff-title{gap:9px}.eff-candidate{gap:8px;flex-wrap:wrap}.eff-candidate>div{flex-basis:100%}.eff-candidate .eff-badge{max-width:calc(100% - 22px)}.eff-select{display:grid;grid-template-columns:1fr}.eff-summary{scroll-margin-top:75px}}

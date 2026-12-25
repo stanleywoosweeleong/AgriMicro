@@ -4,6 +4,14 @@ A dependency-free, mobile-responsive educational web app for tropical agricultur
 
 **Live:** https://stanleywoosweeleong.github.io/AgriMicro/
 
+## Version 3.2 — pathogen-specific fungicide evidence
+
+- 43 named active ingredients in 21 FRAC groups; 78 sourced observations covering 62 exact ingredient–pathogen pairs across 14 pathogens. Additional disease-level cautions (including TR4) are provided; unrecorded combinations are explicitly unassessed rather than assumed effective.
+- Pathogen-first lookup with a selectable active ingredient, evidence filters, study-level crop/location/year context, citations, and conflicting evidence/resistance flags. No general FRAC efficacy inheritance, numeric invented efficacy ratings, use rates, or local registration claims.
+- Field, plant/tissue, laboratory and extension evidence are separate. A group-scoped molecular animation is shown only for pairs with documented positive laboratory or plant activity and an applicable cell-target schema. It illustrates a susceptible cell, never measured efficacy. Mismatches and unknowns are not animated.
+- Malaysian registration must be checked for the exact product, crop and disease in the linked DOA SISMARP system. No spray recommendations or mixing instructions. Research entries remain in English for transparency; controls and status labels are localised.
+- Register is bundled offline; sources can be opened when connected. Curated educational evidence, not a complete registration database.
+
 ## Version 3.1 — readability update
 
 Larger, higher-contrast body copy and form controls; clearer heading weights; readable footnotes, reference text, labels and tables; wider navigation; single-column cards and stacked infection diagrams on small screens. Text is sized in relative units and respects browser zoom. Content, simulations and saved notebook data remain unchanged.

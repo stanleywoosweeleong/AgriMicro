@@ -2,7 +2,7 @@
  * Original conceptual models: not measured micrographs, growth models or efficacy predictions.
  */
 let modelId="bacillus",modelYaw=35,modelPitch=-15,modelZoom=1,modelSpin=true,modelLabels=true;
-let infectionIndex=0,defenceIndex=0,infectionPhase=0,infectionPlay=true,moaCode="3",moaPathogen="phytophthora",moaQuery="",moaPlay=true;
+let infectionIndex=0,defenceIndex=0,infectionPhase=0,infectionPlay=true,moaCode="40",moaPathogen="phytophthora",moaQuery="",moaPlay=true;
 const motionReduced=()=>window.matchMedia?window.matchMedia("(prefers-reduced-motion: reduce)").matches:false;
 const V=(x,y,z)=>({x,y,z});
 const sphere=(p,r,color)=>({kind:"sphere",p,r,color});
@@ -138,6 +138,7 @@ const fungicideGroups=[
  {code:"M04",name:"Phthalimides",ingredients:"Captan, folpet",target:"Multiple cellular processes",targetType:"multi",scope:"Both",effect:["Interferes at multiple biochemical sites in susceptible targets.","Mengganggu pelbagai tapak biokimia dalam sasaran rentan.","干扰敏感靶标的多个生化位点。"],limit:"Spectrum, compatibility and crop safety must be assessed using approved labels and evidence."},
  {code:"M05",name:"Chloronitriles",ingredients:"Chlorothalonil",target:"Multiple cellular processes",targetType:"multi",scope:"Both",effect:["Multisite biochemical interference affects susceptible fungal or oomycete development.","Gangguan biokimia berbilang menjejaskan kulat atau oomiset rentan.","多位点生化干扰影响敏感真菌或卵菌发育。"],limit:"Country-specific regulatory status can differ. This entry is a mechanism example, not a use recommendation."}
 ];
+expandFungicideGroups();
 function targetCompatibility(g,m){
  if(m.type==="Virus")return t("Viruses lack the fungal cell machinery shown. These modes do not establish antiviral efficacy.","Virus tiada jentera sel kulat yang ditunjukkan. Tiada bukti keberkesanan antivirus.","病毒没有图示真菌细胞结构；这些机制不代表抗病毒效果。");
  if(m.type==="Bacterium")return g.code==="M01"?t("Copper compounds can affect some susceptible bacteria, but bacterial copper resistance and product labels matter. No efficacy claim.","Kuprum boleh menjejaskan sesetengah bakteria rentan; kerintangan dan label penting.","铜制剂可影响部分敏感细菌；仍须考虑抗性及标签，不作防效声明。"):t("Bacteria have different cell structures. Do not infer control from a fungal-target mechanism.","Bakteria mempunyai struktur sel berbeza. Jangan anggap kawalan daripada mekanisme kulat.","细菌细胞结构不同；不能据真菌靶点推断防效。");
@@ -146,12 +147,15 @@ function targetCompatibility(g,m){
  return t("This is not the primary organism group for this mechanism. Do not assume efficacy.","Ini bukan kumpulan sasaran utama mekanisme ini. Jangan anggap keberkesanan.","该机制主要靶标并非此类群，不能假设有效。")
 }
 function moaPage(){
- const g=fungicideGroups.find(x=>x.code===moaCode)||fungicideGroups[0],m=profileById(moaPathogen)||microbes[0];
- return heading(sectionName("fungicides"),t("Explore how chemical fungicide modes of action differ from biological control. Select an organism and inspect the molecular target—not a recommendation.","Terokai mekanisme fungisid kimia berbanding kawalan biologi. Pilih organisma dan sasaran molekul, bukan cadangan produk.","探索化学杀菌剂与生物防治的作用差异。选择生物及分子靶点，不代表产品推荐。"))+
- '<div class="card simulation-select"><div class="control"><label for="moa-code">FRAC '+t("mode of action","mekanisme tindakan","作用机制")+'</label><select id="moa-code">'+fungicideGroups.map(x=>'<option value="'+x.code+'" '+(x.code===g.code?'selected':'')+'>'+esc(x.code+" · "+x.name)+'</option>').join('')+'</select></div><div class="control"><label for="moa-profile">'+t("Organism to consider","Organisma rujukan","参考微生物")+'</label><select id="moa-profile">'+microbes.slice().sort((a,b)=>a.role===b.role?a.name.localeCompare(b.name):a.role==="Pathogen"?-1:b.role==="Pathogen"?1:a.name.localeCompare(b.name)).map(x=>'<option value="'+x.id+'" '+(x.id===m.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></div></div>'+
- '<div class="labgrid"><div class="visual scene-visual"><canvas id="moa-canvas" width="800" height="520" aria-label="Animated schematic of fungicide molecular target"></canvas><div class="caption">'+t("Generic target-cell illustration, not the selected organism itself. Not a measured response or dose simulation.","Ilustrasi sasaran rentan, bukan tindak balas terukur.","敏感靶点概念图，不是实测反应或剂量模拟。")+'</div></div><article class="card sim-controls"><span class="badge">FRAC '+g.code+'</span><h2>'+esc(g.name)+'</h2>'+field(t("Active ingredient examples","Contoh perawis aktif","有效成分示例"),esc(g.ingredients))+field(t("Biochemical target","Sasaran biokimia","生化靶点"),esc(g.target))+field(t("Conceptual response","Tindak balas konsep","概念反应"),tr3(g.effect))+field(t("Target limitations","Had sasaran","靶标局限"),esc(g.limit))+'<button class="btn secondary" data-action="moa-play">'+(moaPlay?t("Pause animation","Jeda animasi","暂停动画"):t("Play animation","Main animasi","播放动画"))+'</button>'+refList(["frac2026","fracgroups",...(g.refs||[])])+'</article></div>'+
- '<section class="card target-card"><h2>'+t("How does this relate to the selected organism?","Bagaimana kaitannya dengan organisma dipilih?","与所选生物的关系？")+'</h2><p><i>'+esc(m.name)+'</i> · '+L(m.type)+' · '+L(m.role)+'</p><p>'+targetCompatibility(g,m)+'</p><button data-detail="'+m.id+'" class="btn ghost">'+L("View profile")+'</button></section>'+
- '<div class="card moa-list"><h2>'+t("Mode-of-action directory","Direktori mekanisme tindakan","作用机制目录")+'</h2><input id="moa-query" type="search" placeholder="Search FRAC code, active ingredient, target..." value="'+esc(moaQuery)+'"><div id="moa-results"></div></div>'+
+ const a=ingredientEntry(efficacyIngredient)||ingredientCatalog()[0],g=a.group,m=profileById(moaPathogen)||microbes[0],state=pairState(m,a);moaCode=g.code;
+ const anim=state.positive&&g.targetType!=="host"&&!["guidance"].includes(state.kind)&&state.rows.some(r=>["field","plant","lab"].includes(r.kind));
+ return heading(sectionName("fungicides"),t("Check active ingredient–pathogen evidence, then explore the biochemical mechanism and resistance. FRAC is a mode-of-action classification, not an efficacy rating.","Semak bukti perawis–patogen, mekanisme biokimia dan kerintangan. FRAC bukan penarafan keberkesanan.","查询有效成分与病原的证据、作用机制及抗药性。FRAC 是作用机制分类，不是防效评级。"))+
+ evidencePickerHTML(m,a)+
+ efficacyPanel(m,a,state)+
+ evidenceDirectoryHTML(m)+
+ '<section class="eff-mechanism"><h2>'+t("How the ingredient acts","Bagaimana perawis bertindak","有效成分如何作用")+'</h2><div class="labgrid">'+(anim?'<div class="visual scene-visual"><canvas id="moa-canvas" width="800" height="520" aria-label="Conceptual animation of molecular target in a susceptible cell"></canvas><div class="caption">'+t("Illustration of a susceptible target cell only. The animation does not predict efficacy, resistance, dose or field response.","Ilustrasi sel sasaran rentan sahaja; bukan ramalan keberkesanan atau dos.","仅为敏感靶细胞概念图；不预测防效、抗药性、剂量或田间反应。")+'</div></div>':'<div class="card eff-no-animation"><span class="eff-icon" aria-hidden="true">◎</span><h3>'+t("No pathogen-response animation for this match","Tiada animasi tindak balas untuk padanan ini","不显示该匹配的病原反应动画")+'</h3><p>'+t("A generic target illustration would imply a response that is not established here, or a mechanism that involves the host rather than a single cell target.","Ilustrasi umum boleh memberi gambaran tindak balas yang belum dibuktikan, atau mekanisme hos.","通用靶点图可能暗示未经证实的反应，或忽略涉及宿主的机制。")+'</p></div>')+
+ '<article class="card sim-controls"><span class="badge">FRAC '+esc(g.code)+'</span><h2>'+esc(a.name)+'</h2>'+field(t("Mode of action","Mekanisme tindakan","作用机制"),esc(g.name))+field(t("Biochemical target","Sasaran biokimia","生化靶点"),esc(g.target))+field(t("Conceptual response in susceptible targets","Tindak balas dalam sasaran rentan","敏感靶标的概念反应"),tr3(g.effect))+field(t("Target limitations","Had sasaran","靶标局限"),esc(g.limit))+(anim?'<button class="btn secondary" data-action="moa-play">'+(moaPlay?t("Pause animation","Jeda animasi","暂停动画"):t("Play animation","Main animasi","播放动画"))+'</button>':'')+refList(["frac2026","fraclist24",...(g.refs||[])])+'</article></div></section>'+
+ '<div class="card moa-list"><h2>'+t("Mode-of-action directory","Direktori mekanisme tindakan","作用机制目录")+'</h2><p class="subtle">'+t("Select a group to inspect one ingredient in that group. This does not imply suitability.","Pilih kumpulan untuk melihat satu perawis. Ini tidak membuktikan kesesuaian.","选择分组以查看其中一个成分，不表示适用。")+'</p><input id="moa-query" type="search" placeholder="Search FRAC code, active ingredient, target..." value="'+esc(moaQuery)+'"><div id="moa-results"></div></div>'+
  '<section class="card evidence-ladder"><h2>'+t("How do we know a fungicide works?","Bagaimana mengetahui fungisid berkesan?","如何知道杀菌剂有效？")+'</h2><div class="evidence-steps">'+[
  [t("Confirm the cause","Sahkan punca","确认病因"),t("Different pathogens, nutrient disorders and root damage can look alike. Use crop history and appropriate diagnosis.","Patogen dan masalah nutrien boleh serupa. Gunakan sejarah tanaman dan diagnosis sesuai.","不同病原及缺素、根部损伤可能相似。结合病史与适当诊断。")],
  [t("Review susceptibility","Semak kerentanan","查看敏感性"),t("Published laboratory sensitivity can show inhibition of a specific isolate. EC50 describes a measured 50% response, not a field dose or guaranteed control.","Data makmal boleh menunjukkan perencatan isolat. EC50 bukan dos ladang.","已发表的实验室敏感性数据可显示特定分离株受抑情况。EC50 表示测得的半数效应，不是田间用量。")],
@@ -179,7 +183,7 @@ function drawMoa(now=0){
  c.fillStyle="#d0e3ce";c.font="500 20px sans-serif";c.fillText("Cell schematic  •  highlighted target  •  not to scale",cx,h-17,w-20);
 }
 function visualClick(d){
- if(d.fungicideprofile){moaPathogen=d.fungicideprofile;$('#detail').close();go('fungicides');return true}
+ if(d.fungicideprofile){selectEfficacyPathogen(d.fungicideprofile);$('#detail').close();go('fungicides');return true}
  if(d.model){modelId=d.model;$("#detail").close();go("model3d");return true}
  if(d.action==="model-spin"){modelSpin=!modelSpin;render();return true}
  if(d.action==="model-reset"){modelYaw=35;modelPitch=-15;modelZoom=1;render();return true}
@@ -187,7 +191,9 @@ function visualClick(d){
  if(d.action==="infection-play"){infectionPlay=!infectionPlay;render();return true}
  if(d.phase!==undefined){infectionPhase=+d.phase;infectionPlay=false;render();return true}
  if(d.action==="moa-play"){moaPlay=!moaPlay;render();return true}
- if(d.moa){moaCode=d.moa;render();window.scrollTo(0,0);return true}
+ if(d.effIngredient){setEvidenceIngredient(d.effIngredient);render();document.querySelector("#eff-summary")?.scrollIntoView?.({block:"start"});return true}
+ if(d.effFilter){efficacyFilter=d.effFilter;render();return true}
+ if(d.moa){const matches=ingredientCatalog().filter(a=>a.group.code===d.moa),specific=matches.find(a=>evidenceFor(moaPathogen,a.name).length);setEvidenceIngredient((specific||matches[0])?.name);render();document.querySelector("#eff-summary")?.scrollIntoView?.({block:"start"});return true}
  return false;
 }
 function visualBind(){
@@ -209,7 +215,7 @@ function visualBind(){
   let last=performance.now();function frame(now){if(page!=="infection")return;if(infectionPlay&&!motionReduced()){infectionPhase=(infectionPhase+Math.min(65,now-last)*.00037)%3.02;drawInfection()}last=now;raf=requestAnimationFrame(frame)}drawInfection();raf=requestAnimationFrame(frame);
  }
  if(page==="fungicides"){
-  moaResults();$("#moa-code").addEventListener("change",e=>{moaCode=e.target.value;render()});$("#moa-profile").addEventListener("change",e=>{moaPathogen=e.target.value;render()});$("#moa-query").addEventListener("input",e=>{moaQuery=e.target.value;moaResults()});
+  moaResults();$("#eff-ingredient").addEventListener("change",e=>{setEvidenceIngredient(e.target.value);render()});$("#moa-profile").addEventListener("change",e=>{selectEfficacyPathogen(e.target.value);render()});$("#moa-query").addEventListener("input",e=>{moaQuery=e.target.value;moaResults()});
   function frame(now){if(page!=="fungicides")return;if(moaPlay&&!motionReduced())drawMoa(now);raf=requestAnimationFrame(frame)}drawMoa(0);raf=requestAnimationFrame(frame);
  }
 }

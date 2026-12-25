@@ -1,0 +1,175 @@
+/* AgriMicro efficacy register. Evidence is scoped to ingredient, pathogen, crop and study;
+   never extrapolate a group to all its ingredients. No application rates or product approval. */
+Object.assign(refs,{
+ durian1994:["Bannaphoomi et al. (1994) · Durian fruit rot, preharvest field experiments","https://li01.tci-thaijo.org/index.php/anres/article/view/241421","Field study · Thailand"],
+ durianres23:["Somnuek et al. (2023) · Fungicide resistance in durian P. palmivora","https://li04.tci-thaijo.org/index.php/IJAT/article/view/10233","Isolate survey · Thailand"],
+ durianres25:["Kongtragoul et al. (2025) · Metalaxyl-M and dimethomorph sensitivity","https://doi.org/10.55003/cast.2025.263899","Isolate survey · Thailand"],
+ durianroot26:["Characterization and chemical management of durian root rot (2026), section 3.3","https://pmc.ncbi.nlm.nih.gov/articles/PMC13609522/","Laboratory sensitivity · China"],
+ steroloom:["Sterol biosynthesis in oomycete pathogens (2010)","https://pmc.ncbi.nlm.nih.gov/articles/PMC2881271/","Target biology review"],
+ riceblast81:["Shiba & Nagata (1981) · Tricyclazole in rice blast","https://doi.org/10.3186/jjphytopath.47.662","Plant experiment · Japan"],
+ riceblast17:["Neelakanth et al. (2017) · In vitro and in vivo rice blast fungicide evaluation","https://ijpab.com/Abstract.php?a=36&issue=3&vol=5","Field trial · India"],
+ riceblight07:["Groth & Bond (2007) · Cultivars and fungicides in rice sheath blight","https://doi.org/10.1094/PDIS-91-12-1647","Field trials · Louisiana, USA"],
+ riceval83:["Validamycin A and infection of R. solani in rice sheaths (1983)","https://doi.org/10.3186/jjphytopath.49.689","Plant experiment · Japan"],
+ pepper15:["Babadoost et al. (2015) · Phytophthora blight of pepper","https://doi.org/10.17660/ActaHortic.2015.1105.9","Crop efficacy research"],
+ pineapple25:["Srisaenyong et al. (2025) · P. nicotianae and pineapple heart rot","https://li01.tci-thaijo.org/index.php/anres/article/view/266991","Lab and field research · Thailand"],
+ sigatoka18:["Reduced DMI sensitivity in P. fijiensis (2018)","https://pmc.ncbi.nlm.nih.gov/articles/PMC6637983/","Sensitivity and cross-resistance"],
+ fracbanana24:["FRAC Banana Working Group (2024) · Resistance monitoring","https://www.frac.info/media/stcjew2l/banana-wg-minutes-2024-english.pdf","Technical use and monitoring report"],
+ ganocontrol13:["Detection and control of G. boninense: strategies and perspectives (2013)","https://pmc.ncbi.nlm.nih.gov/articles/PMC3824713/","Review · oil palm"],
+ gano22:["Supramani et al. (2022) · Basal stem rot management review","https://knova.um.edu.my/research_publications_2021_2025/1012/","Review · oil palm"],
+ tr4ippc23:["IPPC (2023) · Prevention, preparedness and response guidelines for Fusarium TR4","https://assets.ippc.int/static/media/files/publication/en/2023/11/5.9.2_Guidelines_Foc_R4T.pdf","International phytosanitary guidance"],
+ lateblightuc:["UC IPM · Tomato late blight","https://ipm.ucanr.edu/agriculture/tomato/late-blight/","Extension · California"],
+ powderyuc:["UC IPM · Cucurbit powdery mildew","https://ipm.ucanr.edu/agriculture/cucurbits/powdery-mildew/","Extension · California"],
+ cyazo02:["Mitani et al. (2002) · Cyazofamid on tomato and cucumber oomycete diseases","https://doi.org/10.1002/ps.430","Plant efficacy tests"],
+ botrytis15:["Konstantinou et al. (2015) · B. cinerea resistance profiles","https://doi.org/10.1094/PDIS-04-14-0373-RE","Isolate survey · Greece"],
+ botrytis16:["Multiple fungicide resistance in German horticulture (2016)","https://pmc.ncbi.nlm.nih.gov/articles/PMC5206850/","Detached leaf and plant experiments · Germany"],
+ botrytis22:["Chen et al. (2022) · Fludioxonil resistance on tomato","https://doi.org/10.1094/PDIS-07-21-1446-RE","Isolate survey · China"],
+ pepperres01:["Parra & Ristaino (2001) · Mefenoxam and metalaxyl resistance in P. capsici","https://doi.org/10.1094/PDIS.2001.85.10.1069","Isolate survey · USA"],
+ altqoi08:["Rosenzweig et al. (2008) · QoI resistance and potato early blight","https://doi.org/10.1094/PDIS-92-4-0561","Field and isolate research · Wisconsin"],
+ altsdhi13:["Gudmestad et al. (2013) · SDHI sensitivity and resistance in A. solani","https://doi.org/10.1094/PDIS-12-12-1176-RE","Isolate research · USA"],
+ altbos21:["Rapid emergence of boscalid resistance in A. solani (2021)","https://doi.org/10.1007/s10658-021-02403-8","Laboratory and field studies · Sweden"],
+ sclero16:["Dry bean white mold fungicide efficacy (2016)","https://www.sciencedirect.com/science/article/abs/pii/S0261219415301897","Four field trials · Ontario, Canada"],
+ sclero18:["Fluazinam baseline sensitivity and efficacy against S. sclerotiorum (2018)","https://doi.org/10.1111/jph.12774","Lab and field · Henan, China"],
+ cnym22:["Usman et al. (2022) · C. nymphaeae sensitivity and fludioxonil resistance","https://doi.org/10.1094/PDIS-05-21-0993-RE","Peach isolate survey · China"],
+ cnym20:["Colletotrichum species associated with apple anthracnose in South Korea (2020)","https://doi.org/10.1094/PDIS-01-20-0050-RE","Lab · apple isolates"],
+ fraclist24:["FRAC code list (2024)","https://www.frac.info/media/3fnd3k4t/frac-code-list-2024.pdf","Classification, not efficacy"]
+});
+const evidenceGroupsExtra=[
+ ["21","QiI respiration inhibitors","Cyazofamid","Mitochondrial complex III, Qi site","respiration","Oomycete","Blocks respiration at the inner quinone site in sensitive targets.","Resistance can occur; verify the pathogen and isolate."],
+ ["29","Oxidative phosphorylation uncouplers","Fluazinam","Oxidative phosphorylation / energy coupling","respiration","Both","Disrupts the coupling of respiration with ATP production.","Activity depends on species and formulation."],
+ ["43","Benzamide / spectrin-like protein localisation","Fluopicolide, fluopimomide","Spectrin-like protein localisation","signal","Oomycete","Disrupts organisation of spectrin-like proteins in susceptible oomycetes.","Not a universal oomycete treatment."],
+ ["P07","Phosphonates","Fosetyl-Al, Phosphonic acid","Host defence and direct effects; not a single established cellular target","host","Oomycete","May influence host defence and pathogen development; the contribution depends on context.","Previously FRAC 33. Laboratory and whole-plant responses can differ."],
+ ["U18","Glucopyranosyl antibiotics","Validamycin A","Trehalase inhibition; overall mode not fully resolved","metabolism","Fungus","Can interfere with trehalose metabolism and fungal growth.","Previously FRAC 26; not a general cure for all fungal diseases."]
+];
+function expandFungicideGroups(){
+ for(const [code,name,ingredients,target,targetType,scope,effect,limit] of evidenceGroupsExtra)fungicideGroups.push({code,name,ingredients,target,targetType,scope,effect:[effect,effect,effect],limit,refs:["fraclist24"]});
+ fungicideGroups.find(g=>g.code==="3").ingredients += ", Propiconazole, Cyproconazole, Triflumizole, Prochloraz";
+ fungicideGroups.find(g=>g.code==="7").ingredients += ", Flutolanil, Penthiopyrad";
+}
+const efficacyRows=[];
+function evidence(pathogen,ingredient,kind,source,context,finding){efficacyRows.push({pathogen,ingredient,kind,source,context,finding});}
+const E=evidence;
+const durian="Durian root rot · China · in vitro mycelial growth";
+for(const [ai,range] of [["Oxathiapiprolin","0.000018–0.00028"],["Mandipropamid","0.012–0.013"],["Fluopicolide","0.08–0.99"],["Chlorothalonil","0.08–0.78"],["Dimethomorph","0.14–0.18"],["Azoxystrobin","0.20–0.56"],["Pyraclostrobin","0.13–0.28"],["Fluopimomide","0.21–1.23"],["Cyazofamid","0.58–1.50"],["Fluazinam","1.02–1.98"]]){
+ E("phytophthora",ai,"lab","durianroot26",durian,"Mycelial inhibition was documented; EC₅₀ "+range+" µg/mL in tested isolates. No orchard-field conclusion from this assay.");
+}
+E("phytophthora","Metalaxyl-M (mefenoxam)","limited","durianroot26",durian,"Lower sensitivity than several other ingredients in the same experiment (EC₅₀ 1.74–11.13 µg/mL).");
+E("phytophthora","Mancozeb","limited","durianroot26",durian,"Relatively weak inhibition in this experiment (EC₅₀ 7.96–16.52 µg/mL).");
+E("phytophthora","Metalaxyl","resistance","durianres23","Durian rot · eastern/southern Thailand · 40 isolates","24 of 40 isolates were classified resistant using the authors’ threshold.");
+E("phytophthora","Mancozeb","resistance","durianres23","Durian rot · eastern/southern Thailand · 40 isolates","25 of 40 isolates were classified resistant using the authors’ threshold.");
+E("phytophthora","Fosetyl-Al","resistance","durianres23","Durian rot · eastern/southern Thailand · 40 isolates","All 40 isolates had EC₅₀ above 1,000 mg/L in vitro. This assay does not measure host-mediated protection.");
+E("phytophthora","Metalaxyl-M (mefenoxam)","resistance","durianres25","Durian rot · Thailand · 141 isolates collected 2020/2022","The survey reported sensitive and resistant populations; 58% of southern isolates were metalaxyl-M-resistant but dimethomorph-sensitive.");
+E("phytophthora","Dimethomorph","lab","durianres25","Durian rot · Thailand · isolate survey","The paired sensitivity categories included many dimethomorph-sensitive isolates, including metalaxyl-M-resistant ones.");
+// The field observations identify Phytophthora fruit rot at genus level in the abstract.
+const relatedDurian=[{source:"durian1994",context:"Durian fruit rot · Thailand · field study (species not confirmed in abstract)",finding:"Fosetyl-Al and the metalaxyl + mancozeb formulation reduced fruit infection compared with untreated fruit. The mixture result cannot be attributed to either component alone; not proof for a species-confirmed isolate."}];
+E("pyricularia","Tricyclazole","plant","riceblast81","Rice blast · Japan · treated rice plants","Plant protection was reported even though direct growth inhibition was poor; infection-stage action matters.");
+for(const [ai,sev] of [["Tricyclazole","11.87"],["Carbendazim","11.94"],["Azoxystrobin","17.29"]]) E("pyricularia",ai,"field","riceblast17","Rice blast · India · field trial","Disease severity was "+sev+"% compared with 32.96% in untreated plots; historical local experiment, not a guarantee.");
+for(const ai of ["Azoxystrobin","Flutolanil"])E("rhizoctonia",ai,"field","riceblight07","Rice sheath blight · Louisiana · 2003–2005 field plots","Treatment reduced disease incidence and severity across the rice cultivars tested; yield response varied by cultivar.");
+E("rhizoctonia","Validamycin A","plant","riceval83","Rice sheath blight · Japan · inoculated sheaths","Treated sheaths showed impaired hyphal penetration and growth compared with untreated tissues.");
+for(const ai of ["Dimethomorph","Mandipropamid","Cyazofamid","Fluazinam","Fluopicolide","Metalaxyl-M (mefenoxam)"]) E("pcapsici",ai,"plant","pepper15","Pepper Phytophthora blight · crop research (2015)","The authors reported disease control in their pepper efficacy evaluation. The abstract does not give ingredient-specific field effect sizes.");
+E("pcapsici","Metalaxyl-M (mefenoxam)","resistance","pepperres01","Bell pepper · North Carolina · field isolates","59% of isolates from sampled locations were classified resistant to mefenoxam; local sensitivity cannot be assumed.");
+for(const [ai,lab,field] of [
+ ["Dimethomorph","EC₅₀ 0.17 mg/L in the tested isolate.","Severity score fell to 1 at day 45 versus 3 in the untreated plots."],
+ ["Metalaxyl","EC₅₀ 5.3 mg/L in the tested isolate.","Moderate control was reported."],
+ ["Fosetyl-Al","No effective direct mycelial inhibition was reported.","Moderate field control was reported despite poor in vitro activity."],
+ ["Phosphonic acid","No effective direct mycelial inhibition was reported.","Less effective than the other treatments in the trial."]
+]){
+ E("pnicotianae",ai,ai==="Fosetyl-Al"||ai==="Phosphonic acid"?"limited":"lab","pineapple25","Pineapple heart rot · Thailand · in vitro",lab);
+ E("pnicotianae",ai,ai==="Phosphonic acid"?"limited":"field","pineapple25","Pineapple heart rot · Thailand · field trial",field);
+}
+for(const ai of ["Propiconazole","Cyproconazole"]) E("sigatoka",ai,"resistance","sigatoka18","Banana black Sigatoka · isolate sensitivity","Sensitive and resistant isolates were found; the study observed cross-resistance between the two DMIs.");
+for(const ai of ["Propiconazole","Difenoconazole","Tebuconazole"])E("sigatoka",ai,"guidance","fracbanana24","Banana black Sigatoka · international industry monitoring","The working group lists this ingredient in reported DMI use; sensitivity varies by region, and this is not a trial result.");
+E("ganoderma","Hexaconazole","limited","ganocontrol13","Oil palm basal stem rot · management review","Injection has been investigated, but the review found evidence of poor control; no established cure for infected palms.");
+E("pinfest","Metalaxyl-M (mefenoxam)","resistance","lateblightuc","Tomato late blight · California extension","Widespread resistant strains were reported in California; the guidance says mefenoxam is no longer effective there.");
+E("pinfest","Azoxystrobin","guidance","lateblightuc","Tomato late blight · California extension","Listed as a disease-control option in the regional guide, not a universal efficacy or registration claim.");
+for(const [p,crop] of [["pinfest","Tomato late blight"],["pseudoper","Cucumber downy mildew"]])E(p,"Cyazofamid","plant","cyazo02",crop+" · plant efficacy tests (2002)","Preventive activity was observed in the tested plants; field performance and current resistance are separate questions.");
+E("podos","Elemental sulfur","guidance","powderyuc","Cucurbit powdery mildew · California extension (includes P. xanthii)","Sulfur is listed for management; sensitive varieties and hot conditions can lead to crop injury.");
+for(const ai of ["Azoxystrobin","Pyraclostrobin","Trifloxystrobin"])E("podos",ai,"limited","powderyuc","Cucurbit powdery mildew · California extension","Group 11 resistance is reported in the regional disease complex. This is a group-level warning, not an ingredient-specific assay.");
+for(const ai of ["Triflumizole","Penthiopyrad"])E("podos",ai,"guidance","powderyuc","Cucurbit powdery mildew · California extension (includes P. xanthii)","Listed in the regional disease guide; species, crop and resistance must be verified.");
+for(const ai of ["Carbendazim","Cyprodinil","Boscalid"])E("botrytis",ai,"resistance","botrytis15","Greenhouse tomato · Greece · isolate survey","Resistant phenotypes were found; regional frequencies differed. Laboratory resistance can undermine field control.");
+E("botrytis","Fludioxonil","lab","botrytis15","Tomato and strawberry · Greece · isolate survey","No fludioxonil-resistant isolates were found among the tested populations in that survey.");
+E("botrytis","Fludioxonil","resistance","botrytis22","Greenhouse tomato · Liaoning, China · 206 isolates","The authors identified 29 isolates with low, medium or high fludioxonil resistance.");
+for(const ai of ["Boscalid","Cyprodinil","Fludioxonil"])E("botrytis",ai,"plant","botrytis16","Detached tomato leaves · Germany","Sensitive strains showed much stronger suppression than multiresistant strains; the assay demonstrates strain dependence rather than a field guarantee.");
+E("alternaria","Azoxystrobin","resistance","altqoi08","Potato early blight · Wisconsin · field and isolate research","Reduced sensitivity was found in isolates. A historical alternation program was effective, but is not evidence for the ingredient alone.");
+for(const [ai,ec] of [["Boscalid","0.33"],["Penthiopyrad","0.38"],["Fluopyram","0.31"]])E("alternaria",ai,"lab","altsdhi13","Potato early blight · USA · baseline spore germination assay","Mean baseline EC₅₀ was "+ec+" µg/mL; baseline sensitivity is not evidence of current isolate sensitivity.");
+E("alternaria","Boscalid","resistance","altbos21","Potato early blight · Sweden · 2014–2017 studies","Field and laboratory experiments documented increasing boscalid resistance.");
+for(const ai of ["Boscalid","Fluazinam","Thiophanate-methyl"])E("sclerot",ai,"field","sclero16","Dry bean white mold · Ontario, Canada · four field experiments","Among the most effective tested treatments in this study for disease suppression and yield.");
+E("sclerot","Fluazinam","lab","sclero18","Rapeseed stem rot · Henan, China · 191 isolates","Mycelial inhibition EC₅₀ ranged from 0.0019 to 0.0337 µg/mL; results are for rapeseed isolates.");
+for(const ai of ["Carbendazim","Boscalid","Fludioxonil"])E("cnymphaeae",ai,"resistance","cnym22","Peach anthracnose · China · 140 isolates (NOT chilli)","Resistance was documented in peach isolates; the results cannot establish efficacy or resistance frequency in chilli.");
+for(const ai of ["Pyraclostrobin","Prochloraz"])E("cnymphaeae",ai,"lab","cnym22","Peach anthracnose · China · isolate survey (NOT chilli)","The peach isolates were reported sensitive; this does not establish chilli field control.");
+E("cnymphaeae","Azoxystrobin","lab","cnym20","Apple anthracnose · South Korea · lab (NOT chilli)","EC₅₀ of 0.06 µg/mL was reported for C. nymphaeae in this experiment. Do not transfer this to chilli field efficacy.");
+const pathogenCautions={
+ ganoderma:{source:"gano22",text:"No reliably effective method to cure established Ganoderma infection was established in this review. Inhibition of mycelium alone cannot validate treatment of a mature palm."},
+ tr4fusarium:{source:"tr4ippc23",text:"IPPC guidance does not recognise chemical or biological treatments for suppression or eradication in soil or banana plants. Prioritise diagnosis, containment and official biosecurity guidance."}
+};
+const evidenceKinds={
+ field:["Field trial support","Bukti ujian ladang","田间试验支持","positive"],
+ plant:["Plant experiment support","Bukti eksperimen tanaman","植株实验支持","positive"],
+ lab:["Laboratory activity","Aktiviti makmal","实验室活性","lab"],
+ guidance:["Extension / use context","Panduan / konteks penggunaan","推广 / 使用背景","lab"],
+ resistance:["Resistance documented","Kerintangan dilaporkan","已报道抗药性","caution"],
+ limited:["Limited / reduced activity","Aktiviti terhad / berkurang","活性有限 / 降低","caution"],
+ mixed:["Mixed evidence / resistance","Bukti bercampur / kerintangan","结果不一 / 抗药性","caution"],
+ mismatch:["Target mismatch","Sasaran tidak sepadan","靶点不匹配","negative"],
+ unknown:["Not assessed","Belum dinilai","尚未评估","neutral"]
+};
+function evidenceLabel(kind){return tr3(evidenceKinds[kind].slice(0,3));}
+function ingredientCatalog(){return fungicideGroups.flatMap(g=>g.ingredients.split(", ").map(name=>({name,group:g}))).sort((a,b)=>a.name.localeCompare(b.name));}
+function ingredientEntry(name){return ingredientCatalog().find(a=>a.name.toLowerCase()===String(name).toLowerCase());}
+function evidenceFor(id,ingredient){return efficacyRows.filter(r=>r.pathogen===id&&r.ingredient.toLowerCase()===String(ingredient).toLowerCase());}
+function pairState(m,a){
+ const rows=evidenceFor(m.id,a.name),has=k=>rows.some(r=>r.kind===k);
+ if(rows.length){
+  const positive=["field","plant","lab","guidance"].some(has),caution=["limited","resistance"].some(has);
+  return {kind:positive&&caution?"mixed":has("resistance")?"resistance":has("limited")?"limited":has("field")?"field":has("plant")?"plant":has("lab")?"lab":"guidance",rows,positive};
+ }
+ // An explicit biological mismatch is not negative field-trial evidence.
+ if(m.type==="Virus"||(m.type==="Bacterium"&&a.group.code!=="M01")||(m.type==="Oomycete"&&m.name.startsWith("Phytophthora")&&a.group.code==="3")||(m.type==="Fungus"&&["4","40","49","21","43"].includes(a.group.code)))return {kind:"mismatch",rows,positive:false};
+ return {kind:"unknown",rows,positive:false};
+}
+let efficacyIngredient="Dimethomorph", efficacyFilter="all";
+function evidenceBadge(kind){return '<span class="eff-badge '+evidenceKinds[kind][3]+'">'+esc(evidenceLabel(kind))+'</span>';}
+function setEvidenceIngredient(name){const a=ingredientEntry(name);if(a){efficacyIngredient=a.name;moaCode=a.group.code;}}
+function selectEfficacyPathogen(id){
+ moaPathogen=id;efficacyFilter="all";
+ const m=profileById(id);
+ if(!m)return;
+ const available=ingredientCatalog().filter(a=>evidenceFor(id,a.name).length);
+ // Retain the user's selected ingredient only if evidence applies; otherwise open a documented example.
+ if(available.length&&!evidenceFor(id,efficacyIngredient).length){
+  const first=available.find(a=>pairState(m,a).kind==="field")||available.find(a=>["plant","lab"].includes(pairState(m,a).kind))||available[0];
+  setEvidenceIngredient(first.name);
+ }
+}
+function evidenceSource(r){return '<a class="eff-source" href="'+esc(refs[r.source][1])+'" target="_blank" rel="noopener noreferrer">'+esc(refs[r.source][0])+' ↗</a>';}
+function pairExplanation(m,a,state){
+ if(state.kind==="mismatch"){
+  if(m.type==="Virus")return t("Viruses lack these cellular targets. This is not an antiviral treatment.","Virus tiada sasaran sel ini. Bukan rawatan antivirus.","病毒缺少这些细胞靶点。这不是抗病毒治疗。");
+  if(m.type==="Oomycete"&&a.group.code==="3")return t("Phytophthora lacks the conventional CYP51 sterol synthesis target of DMI fungicides. Do not expect this mode to control it.","Phytophthora tiada sasaran CYP51 sintesis sterol konvensional fungisid DMI. Jangan anggap berkesan.","疫霉缺少 DMI 杀菌剂作用的常规 CYP51 甾醇合成靶点；不要据此预期防效。")+' '+evidenceSource({source:"steroloom"});
+  return t("This fungal or oomycete mechanism is not a primary target match for the selected organism. No efficacy is inferred.","Mekanisme ini bukan sasaran utama organisma dipilih. Keberkesanan tidak disimpulkan.","该杀菌机制与所选生物的主要靶标不匹配；不能推断防效。");
+ }
+ if(state.kind==="unknown")return t("No ingredient-specific record for this organism is curated here yet. A matching FRAC group alone is not evidence of control; absence of a record does not prove ineffectiveness.","Belum ada rekod khusus perawis untuk organisma ini. FRAC sahaja bukan bukti kawalan; tiada rekod bukan bermakna tidak berkesan.","本库暂无该成分与该生物的特定记录。FRAC 分组不证明防效；缺少记录不等于无效。");
+ if(state.kind==="mixed"||state.kind==="resistance"||state.kind==="limited")return t("Do not assume reliable control. Review the individual study findings, crop, geography, test conditions and resistance history below.","Jangan anggap kawalan boleh dipercayai. Semak kajian, tanaman, lokasi dan sejarah kerintangan.","不要假定防效可靠。请查看各研究结果、作物、地区、试验条件和抗药性历史。");
+ if(state.kind==="field")return t("Field research supports activity in the specified crop and conditions, not universal efficacy. Local registration and sensitivity still need confirmation.","Kajian ladang menyokong aktiviti dalam keadaan dinyatakan; pendaftaran dan kerentanan tempatan perlu disahkan.","田间研究支持所述作物与条件下的活性，并不代表普遍有效。仍需确认本地登记和敏感性。");
+ if(state.kind==="plant")return t("Plant or tissue experiments support activity under the tested conditions. This is not necessarily a replicated commercial field trial.","Eksperimen tanaman atau tisu menyokong aktiviti dalam keadaan ujian; bukan semestinya ujian ladang komersial.","植株或组织试验支持特定条件下的活性，不一定是重复的商业田间试验。");
+ if(state.kind==="guidance")return t("A crop/disease guide or technical use report mentions this ingredient. This is not an independent quantified trial or Malaysian registration.","Panduan tanaman atau laporan penggunaan menyebut perawis ini; bukan ujian kuantitatif atau pendaftaran Malaysia.","作物/病害指南或技术报告提及该成分；不等于独立定量试验或马来西亚登记。");
+ return t("Laboratory activity was observed. EC₅₀ is a measurement of sensitivity in that experiment, not a field rate, percent disease control or proof of orchard performance.","Aktiviti makmal diperhatikan. EC₅₀ ialah ukuran kerentanan eksperimen, bukan kadar ladang atau bukti kawalan di kebun.","已观察到实验室活性。EC₅₀ 是该试验的敏感性指标，不是田间用量、防效百分比或果园防效证明。");
+}
+function evidenceRowsHTML(rows){return rows.map(r=>'<div class="eff-observation">'+evidenceBadge(r.kind)+'<h3>'+esc(r.context)+'</h3><p>'+esc(r.finding)+'</p>'+evidenceSource(r)+'</div>').join('');}
+function evidencePickerHTML(m,a){
+ const records=ingredientCatalog().filter(x=>evidenceFor(m.id,x.name).length);
+ return '<section class="card eff-picker"><div class="eff-title"><div><h2>'+t("Find a fungicide by pathogen","Cari fungisid mengikut patogen","按病原查询杀菌剂")+'</h2><p>'+t("Select an organism, then inspect evidence for the exact active ingredient.","Pilih organisma, kemudian semak bukti perawis aktif tertentu.","选择生物，再查看具体有效成分的证据。")+'</p></div><span class="eff-count">'+records.length+' '+t("documented ingredients","perawis dengan rekod","有记录的成分")+'</span></div><div class="simulation-select eff-select"><div class="control"><label for="moa-profile">'+t("Pathogen / organism","Patogen / organisma","病原 / 生物")+'</label><select id="moa-profile">'+microbes.slice().sort((a,b)=>a.role===b.role?a.name.localeCompare(b.name):a.role==="Pathogen"?-1:b.role==="Pathogen"?1:a.name.localeCompare(b.name)).map(x=>'<option value="'+x.id+'" '+(x.id===m.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></div><div class="control"><label for="eff-ingredient">'+t("Exact active ingredient","Perawis aktif tertentu","具体有效成分")+'</label><select id="eff-ingredient">'+ingredientCatalog().map(x=>'<option value="'+esc(x.name)+'" '+(x.name===a.name?'selected':'')+'>'+esc(x.name+' · FRAC '+x.group.code)+(evidenceFor(m.id,x.name).length?' ✓':'')+'</option>').join('')+'</select><small>'+t("✓ = evidence record; not an endorsement","✓ = rekod bukti; bukan pengesyoran","✓ = 有证据记录；不代表推荐")+'</small></div></div><div class="eff-crop"><b>'+esc(m.name)+'</b> · '+L(m.type)+' · '+esc(m.crops)+'</div></section>';
+}
+function evidenceDirectoryHTML(m){
+ const available=ingredientCatalog().filter(a=>evidenceFor(m.id,a.name).length).map(a=>({a,s:pairState(m,a)}));
+ const filters=[["all",t("All records","Semua rekod","全部记录")],["field",t("Field / plant","Ladang / tanaman","田间 / 植株")],["lab",t("Laboratory","Makmal","实验室")],["caution",t("Resistance / limits","Kerintangan / had","抗药性 / 局限")]];
+ const matching=available.filter(({s})=>efficacyFilter==="all"||efficacyFilter==="field"&&s.rows.some(r=>["field","plant"].includes(r.kind))||efficacyFilter==="lab"&&s.rows.some(r=>r.kind==="lab")||efficacyFilter==="caution"&&s.rows.some(r=>["resistance","limited"].includes(r.kind)));
+ return '<section class="card eff-directory"><h2>'+t("Documented ingredient matches","Rekod padanan perawis","有证据的成分匹配")+'</h2><p class="subtle">'+t("Alphabetical, not a ranking of efficacy. Select a row to inspect its findings.","Abjad, bukan kedudukan keberkesanan. Pilih baris untuk penemuan.","按字母排序，并非防效排名。选择条目查看结果。")+'</p>'+(available.length?'<div class="chips eff-filters">'+filters.map(([id,label])=>'<button data-eff-filter="'+id+'" class="chip '+(id===efficacyFilter?'active':'')+'" aria-pressed="'+(id===efficacyFilter)+'">'+label+'</button>').join('')+'</div><div class="eff-candidates">'+matching.map(({a,s})=>'<button class="eff-candidate '+(a.name===efficacyIngredient?'active':'')+'" data-eff-ingredient="'+esc(a.name)+'" aria-pressed="'+(a.name===efficacyIngredient)+'"><div><b>'+esc(a.name)+'</b><small>FRAC '+esc(a.group.code)+' · '+s.rows.length+' '+t("records","rekod","条记录")+'</small></div>'+evidenceBadge(s.kind)+'<span aria-hidden="true">›</span></button>').join('')+(matching.length?'':'<p class="empty">'+t("No records in this evidence category.","Tiada rekod dalam kategori ini.","此类别暂无记录。")+'</p>')+'</div>':'<div class="note">'+t("No exact ingredient records for this organism in the current register. Select any ingredient above to check whether the mechanism is mismatched or the pair is unassessed.","Tiada rekod perawis khusus. Pilih perawis untuk semak sasaran atau pasangan belum dinilai.","本库尚无该生物的具体成分记录。可选择成分查看靶点不匹配或尚未评估的状态。")+'</div>')+'</section>';
+}
+function efficacyPanel(m,a,state){
+ let extra='';
+ if(pathogenCautions[m.id])extra='<div class="eff-alert"><b>'+t("Important disease-level limitation","Had penting peringkat penyakit","重要的病害层面局限")+'</b><p>'+esc(pathogenCautions[m.id].text)+'</p>'+evidenceSource(pathogenCautions[m.id])+'</div>';
+ return '<section class="card eff-summary" id="eff-summary"><div class="eff-title"><div><h2>'+esc(a.name)+' <span class="subtle">/ FRAC '+esc(a.group.code)+'</span></h2><p><i>'+esc(m.name)+'</i></p></div>'+evidenceBadge(state.kind)+'</div><p>'+pairExplanation(m,a,state)+'</p>'+extra+
+ '<div class="eff-reg"><b>'+t("Malaysia registration: not verified","Pendaftaran Malaysia: belum disahkan","马来西亚登记：未核实")+'</b><p>'+t("Check the exact product, crop, disease and current approved label in SISMARP before use. This register is not a spray prescription.","Semak produk, tanaman, penyakit dan label diluluskan dalam SISMARP sebelum guna. Ini bukan preskripsi semburan.","使用前在 SISMARP 核实具体产品、作物、病害和现行标签。本库不是用药处方。")+'</p><a href="'+esc(refs.sismarp[1])+'" target="_blank" rel="noopener noreferrer">'+t("Open Malaysia DOA SISMARP","Buka SISMARP Jabatan Pertanian","打开马来西亚农业局 SISMARP")+' ↗</a></div>'+
+ (state.rows.length?'<h3>'+t("Evidence observations","Pemerhatian bukti","证据观察")+'</h3>'+(lang!=="en"?'<small>'+t("Study findings are shown in English.","Penemuan kajian dipaparkan dalam bahasa Inggeris.","研究结果以英语显示。")+'</small>':'')+'<div class="eff-observations">'+evidenceRowsHTML(state.rows)+'</div>':'')+
+ (m.id==="phytophthora"&&["Metalaxyl","Mancozeb","Fosetyl-Al"].some(x=>x===a.name)?'<details class="eff-related"><summary>'+t("Related field evidence (not species-confirmed here)","Bukti ladang berkaitan (spesies belum disahkan)","相关田间证据（此处未确认物种）")+'</summary>'+relatedDurian.map(r=>'<p>'+esc(r.context)+': '+esc(r.finding)+'</p>'+evidenceSource(r)).join('')+'</details>':'')+'</section>';
+}
