@@ -183,7 +183,8 @@ function drawMoa(now=0){
  c.fillStyle="#d0e3ce";c.font="500 20px sans-serif";c.fillText("Cell schematic  •  highlighted target  •  not to scale",cx,h-17,w-20);
 }
 function visualClick(d){
- if(d.fungicideprofile){selectEfficacyPathogen(d.fungicideprofile);$('#detail').close();go('fungicides');return true}
+ if(d.finderProfile){chooseFinderProfile(d.finderProfile);return true}
+ if(d.fungicideprofile){resetPathogenFinder(d.fungicideprofile);selectEfficacyPathogen(d.fungicideprofile);$('#detail').close();go('fungicides');return true}
  if(d.model){modelId=d.model;$("#detail").close();go("model3d");return true}
  if(d.action==="model-spin"){modelSpin=!modelSpin;render();return true}
  if(d.action==="model-reset"){modelYaw=35;modelPitch=-15;modelZoom=1;render();return true}
@@ -222,7 +223,7 @@ function visualBind(){
     render();$("#"+id)?.focus?.({preventScroll:true});
    });
   }
-  moaResults();$("#eff-ingredient").addEventListener("change",e=>{setEvidenceIngredient(e.target.value);render()});$("#moa-profile").addEventListener("change",e=>{selectEfficacyPathogen(e.target.value);render()});$("#moa-query").addEventListener("input",e=>{moaQuery=e.target.value;moaResults()});
+  moaResults();$("#eff-ingredient").addEventListener("change",e=>{setEvidenceIngredient(e.target.value);render()});bindPathogenFinder();$("#moa-query").addEventListener("input",e=>{moaQuery=e.target.value;moaResults()});
   function frame(now){if(page!=="fungicides")return;if(moaPlay&&!motionReduced())drawMoa(now);raf=requestAnimationFrame(frame)}drawMoa(0);raf=requestAnimationFrame(frame);
  }
 }

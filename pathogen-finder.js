@@ -1,0 +1,108 @@
+/* AgriMicro v3.4 — local, multilingual pathogen discovery.
+ * Crop and disease associations come from existing encyclopedia profiles,
+ * condition records and curated study scopes. They are not efficacy claims. */
+const pathogenFinder={query:"",crop:"",scope:"pathogens"};
+const finderCompare=(a,b)=>a.localeCompare(b,"en",{sensitivity:"base"});
+function finderNormalize(value){
+ return String(value??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/rhiozoctonia|rhizocotonia|rhizoctnia/g,"rhizoctonia").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+}
+function finderCropKey(value){return finderNormalize(value);}
+function finderCropLabel(value){
+ const atlas=cropAtlas.find(c=>finderCropKey(c.key)===finderCropKey(value));
+ if(atlas)return cropName(atlas);
+ const title=value.replace(/\b\w/g,c=>c.toUpperCase()).replace(/\bAnd\b/g,"and");
+ return L(title);
+}
+function finderProfileCrops(m){
+ const values=[...String(m.crops||"").split(","),...conditions.filter(c=>c.organism===m.id).map(c=>c.crop),...rotationContexts(m).flatMap(s=>s.split(" · ")[0].split("/"))];
+ return [...new Set(values.map(finderCropKey).filter(Boolean))].sort(finderCompare);
+}
+function finderBase(scope=pathogenFinder.scope){
+ return microbes.filter(m=>scope==="all"||m.role==="Pathogen").slice().sort((a,b)=>finderCompare(a.name,b.name)||finderCompare(a.id,b.id));
+}
+function finderCropChoices(scope=pathogenFinder.scope){
+ return [...new Set(finderBase(scope).flatMap(finderProfileCrops))].sort(finderCompare);
+}
+function finderSearchText(m){
+ const names=m.name.split(/\s+/);
+ const abbreviations=names.length>1?names[0][0]+". "+names.slice(1).join(" "):"";
+ const crops=finderProfileCrops(m);
+ const cropTerms=crops.flatMap(key=>{
+  const atlas=cropAtlas.find(c=>finderCropKey(c.key)===key);
+  return atlas?[key,atlas.ms,atlas.zh,atlas.latin]:[key,finderCropLabel(key)];
+ });
+ const diseaseTerms=conditions.filter(c=>c.organism===m.id).flatMap(c=>c.title);
+ const translatedDescriptions=["ms","zh"].flatMap(l=>profileTranslations[m.id]?.[l]?.desc||[]);
+ return finderNormalize([m.name,abbreviations,m.id,m.zh,m.ms,m.type,L(m.type),m.function,m.desc,...translatedDescriptions,...cropTerms,...diseaseTerms,...rotationContexts(m)].filter(Boolean).join(" "));
+}
+function finderMatches(query=pathogenFinder.query,crop=pathogenFinder.crop,scope=pathogenFinder.scope){
+ const normalized=finderNormalize(query),terms=normalized.split(" ").filter(Boolean), abbreviation=normalized.match(/^([a-z]) ([a-z]{3,})(?: |$)/);
+ return finderBase(scope).filter(m=>{
+  if(crop&&!finderProfileCrops(m).includes(crop))return false;
+  if(abbreviation){const [genus,species]=m.name.toLowerCase().split(/\s+/);if(genus?.[0]!==abbreviation[1]||!species?.startsWith(abbreviation[2]))return false;}
+  if(!terms.length)return true;
+  const text=finderSearchText(m);
+  return terms.every(word=>text.includes(word));
+ });
+}
+function finderRecordCount(m){return ingredientCatalog().filter(a=>evidenceFor(m.id,a.name).length).length;}
+function finderOptionList(m,matches){
+ const selected=matches.some(x=>x.id===m.id);
+ return (!selected?'<option value="" disabled selected>'+t("Select a matching organism…","Pilih organisma sepadan…","选择匹配的生物…")+'</option>':"")+
+ matches.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===m.id?' selected':'')+'>'+esc(x.name+' · '+L(x.type))+'</option>').join("");
+}
+function finderCropOptions(){
+ return '<option value="">'+t("All crops / contexts","Semua tanaman / konteks","全部作物 / 情境")+'</option>'+finderCropChoices().map(key=>'<option value="'+esc(key)+'"'+(pathogenFinder.crop===key?' selected':'')+'>'+esc(finderCropLabel(key))+'</option>').join("");
+}
+function finderStatusHTML(m,matches){
+ const total=finderBase().length,filtering=Boolean(pathogenFinder.query.trim()||pathogenFinder.crop);
+ const count=matches.length+' / '+total+' '+t("organisms · A–Z","organisma · A–Z","种生物 · A–Z");
+ const outside=!matches.some(x=>x.id===m.id);
+ return '<span>'+esc(count)+'</span>'+(outside?'<span class="finder-current">'+t("Current assessment:","Penilaian semasa:","当前评估：")+' <b>'+esc(m.name)+'</b>. '+t("Choose a result to change it.","Pilih hasil untuk menukarnya.","选择结果以更改。")+'</span>':filtering?'<span>'+t("Select a result to view ingredient evidence.","Pilih hasil untuk melihat bukti perawis.","选择结果查看成分证据。")+'</span>':'');
+}
+function finderResultsHTML(m,matches){
+ if(!pathogenFinder.query.trim()&&!pathogenFinder.crop)return "";
+ if(!matches.length)return '<div class="finder-empty">'+t("No matching organisms. Try a shorter name, another crop, all encyclopedia organisms, or clear the filters.","Tiada organisma sepadan. Cuba nama lebih pendek, tanaman lain, semua organisma, atau kosongkan penapis.","未找到匹配生物。尝试较短名称、其他作物、百科全部生物或清除筛选。")+'</div>';
+ const list=matches.slice(0,8).map(x=>{
+  const n=finderRecordCount(x), disease=conditions.find(c=>c.organism===x.id&&(!pathogenFinder.crop||finderCropKey(c.crop)===pathogenFinder.crop));
+  const context=disease?tr3(disease.title):(x.function||L(x.type));
+  return '<button type="button" class="finder-result'+(x.id===m.id?' active':'')+'" data-finder-profile="'+esc(x.id)+'" aria-pressed="'+(x.id===m.id)+'"><span class="finder-result-main"><b>'+esc(x.name)+'</b><small>'+esc(context)+' · '+esc(L(x.type))+'</small></span><span class="finder-evidence">'+n+' '+t("recorded ingredients","perawis direkodkan","有记录的成分")+'</span><span aria-hidden="true" class="finder-chevron">›</span></button>';
+ }).join("");
+ return '<div class="finder-results">'+list+'</div>'+(matches.length>8?'<p class="finder-more">'+t("First 8 results shown. The alphabetical dropdown includes every match.","8 hasil pertama. Senarai abjad mengandungi semua padanan.","显示前 8 项；下拉列表包含所有匹配项。")+'</p>':'');
+}
+function finderControlsHTML(m){
+ const matches=finderMatches();
+ return '<div class="pathogen-finder"><div class="finder-filters"><div class="finder-search"><label for="pathogen-search">'+t("Search pathogen or disease","Cari patogen atau penyakit","搜索病原或病害")+'</label><input type="search" id="pathogen-search" value="'+esc(pathogenFinder.query)+'" placeholder="'+esc(t("e.g. Rhizoctonia, sheath blight, rice","cth. Rhizoctonia, hawar seludang, padi","例如 Rhizoctonia、纹枯病、水稻"))+'" autocomplete="off" spellcheck="false"></div><div><label for="pathogen-crop">'+t("Crop / context","Tanaman / konteks","作物 / 情境")+'</label><select id="pathogen-crop">'+finderCropOptions()+'</select></div><div><label for="pathogen-scope">'+t("Organism scope","Skop organisma","生物范围")+'</label><select id="pathogen-scope"><option value="pathogens"'+(pathogenFinder.scope==="pathogens"?' selected':'')+'>'+t("Plant pathogens only","Patogen tumbuhan sahaja","仅植物病原")+'</option><option value="all"'+(pathogenFinder.scope==="all"?' selected':'')+'>'+t("All encyclopedia organisms","Semua organisma ensiklopedia","百科全部生物")+'</option></select></div><button class="btn secondary finder-clear" type="button" id="pathogen-clear">'+t("Clear filters","Kosongkan penapis","清除筛选")+'</button></div><div class="finder-status" id="pathogen-status" aria-live="polite">'+finderStatusHTML(m,matches)+'</div><div id="pathogen-results">'+finderResultsHTML(m,matches)+'</div></div>';
+}
+function resetPathogenFinder(id){
+ const m=profileById(id);
+ pathogenFinder.query="";pathogenFinder.crop="";pathogenFinder.scope=m&&m.role!=="Pathogen"?"all":"pathogens";
+}
+function refreshPathogenFinder(){
+ const m=profileById(moaPathogen)||microbes[0],matches=finderMatches();
+ $("#moa-profile").innerHTML=finderOptionList(m,matches);
+ $("#pathogen-status").innerHTML=finderStatusHTML(m,matches);
+ $("#pathogen-results").innerHTML=finderResultsHTML(m,matches);
+}
+function chooseFinderProfile(id){
+ if(!profileById(id))return;
+ selectEfficacyPathogen(id);render();
+ $("#moa-profile")?.focus?.({preventScroll:true});
+}
+function bindPathogenFinder(){
+ $("#pathogen-search").addEventListener("input",e=>{pathogenFinder.query=e.target.value;refreshPathogenFinder()});
+ $("#pathogen-search").addEventListener("keydown",e=>{
+  if(e.key==="Enter"){const matches=finderMatches();if(matches.length===1){e.preventDefault();chooseFinderProfile(matches[0].id)}}
+ });
+ $("#pathogen-crop").addEventListener("change",e=>{pathogenFinder.crop=e.target.value;refreshPathogenFinder()});
+ $("#pathogen-scope").addEventListener("change",e=>{
+  pathogenFinder.scope=e.target.value;
+  if(pathogenFinder.crop&&!finderCropChoices().includes(pathogenFinder.crop))pathogenFinder.crop="";
+  $("#pathogen-crop").innerHTML=finderCropOptions();refreshPathogenFinder();
+ });
+ $("#pathogen-clear").addEventListener("click",()=>{
+  resetPathogenFinder(moaPathogen);
+  $("#pathogen-search").value="";$("#pathogen-scope").value=pathogenFinder.scope;$("#pathogen-crop").innerHTML=finderCropOptions();refreshPathogenFinder();$("#pathogen-search").focus?.();
+ });
+ $("#moa-profile").addEventListener("change",e=>chooseFinderProfile(e.target.value));
+}
