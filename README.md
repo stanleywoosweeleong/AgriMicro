@@ -4,6 +4,17 @@ A dependency-free, mobile-responsive educational web app for tropical agricultur
 
 **Live:** https://stanleywoosweeleong.github.io/AgriMicro/
 
+## Version 3.6.0 — Crop disease directory and fungicide evidence, audit batch 1
+
+- 143 organism profiles (63 pathogen / disease-associated profiles), 54 condition records across 18 crops, 153 chemical observations covering 107 exact ingredient–pathogen pairs across 29 pathogen profiles, 49 ingredients and 221 reference entries.
+- 21 new organism profiles with independently encoded offline JPEG morphology schematics and translated descriptions. Illustrations and 3D models are educational, not diagnostic.
+- 21 new crop-condition records, concentrating on durian, rice, rubber, chilli, oil palm, cocoa, pineapple, citrus, banana and mango. Multiple experimentally associated organisms can share one disease record; scientific names remain intact.
+- Crop Atlas displays a directory of conditions, sources and evidence gaps; direct buttons retain the exact crop/disease context in the chemical and biological finders. A coverage overview lists every crop.
+- 56 additional observations: laboratory / greenhouse / field trials, resistance or limitations, and clearly marked historical extension guidance. Guidance alone is not counted as measured activity or a field-supported rotation. The 2025 durian anthracnose isolate-set results are recorded at isolate-set level, not assigned to an unconfirmed individual species.
+- A crop/disease assessment selector and evidence banner distinguish evidence in the selected context from other crops. Cautions are retained across contexts; no ingredient or mixture approval is inferred.
+- All 18 renderers and 143 visual models tested in EN/BM/ZH; new scoped links, reverse search, translation, evidence types, image data and legacy behaviors covered by smoke tests. The browser regression script is included for responsive testing.
+- No diagnosis, product registration, prescribed application rates, mixture authorization or proven local efficacy is implied. Additional field and beneficial-microbe compatibility evidence remains a priority.
+
 ## Version 3.5.13 — FRAC 4 evidence and visible resistance cautions
 - Metalaxyl-M (mefenoxam) is a documented biological match for *Phytophthora palmivora*, with both sensitivity and resistance in the 2025 Thai durian isolate survey. Counts follow Table 4.
 - Distinguishes papaya field evidence for metalaxyl-M from historical Malaysian durian field evidence for metalaxyl. Both are FRAC 4; cross-resistance prevents treating them as a rotation.

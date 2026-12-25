@@ -199,7 +199,7 @@ function targetCompatibility(g,m){
  return t("This is not the primary organism group for this mechanism. Do not assume efficacy.","Ini bukan kumpulan sasaran utama mekanisme ini. Jangan anggap keberkesanan.","该机制主要靶标并非此类群，不能假设有效。")
 }
 function moaPage(){
- const a=ingredientEntry(efficacyIngredient)||ingredientCatalog()[0],g=a.group,m=profileById(moaPathogen)||microbes[0],state=pairState(m,a);moaCode=g.code;
+ const a=ingredientEntry(efficacyIngredient)||ingredientCatalog()[0],g=a.group,m=profileById(moaPathogen)||microbes[0],state=pairState(m,a);moaCode=g.code;if(!isBeneficialTarget(m))initRotation(m);
  const anim=state.positive&&g.targetType!=="host"&&!["guidance"].includes(state.kind)&&state.rows.some(r=>["field","plant","lab"].includes(r.kind));
  return heading(sectionName("fungicides"),t("Check active ingredient–pathogen evidence, then explore the biochemical mechanism and resistance. FRAC is a mode-of-action classification, not an efficacy rating.","Semak bukti perawis–patogen, mekanisme biokimia dan kerintangan. FRAC bukan penarafan keberkesanan.","查询有效成分与病原的证据、作用机制及抗药性。FRAC 是作用机制分类，不是防效评级。"))+
  fungicideModeHTML()+(fungicideMode==="ingredient"?reverseFungicideHTML():(evidencePickerHTML(m,a)+
@@ -261,7 +261,7 @@ function visualBind(){
  }
  if(page==="fungicides"){
   if(fungicideMode==="ingredient"){bindReverseFungicides();return;}
-  for(const [id,key] of [["rot-context","scope"],["rot-first","first"],["rot-second","second"]]){
+  for(const [id,key] of [["eff-study-scope","scope"],["rot-context","scope"],["rot-first","first"],["rot-second","second"]]){
    $("#"+id)?.addEventListener("change",e=>{
     rotationState[key]=e.target.value;
     if(key==="scope"){rotationState.first="";rotationState.second="";}

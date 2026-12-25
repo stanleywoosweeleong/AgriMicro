@@ -1116,7 +1116,7 @@ function taxonReferenceHTML(m){
  if(!localOrganismName(m))return scientificHTML(m);
  const parts=scientificSegments(m);
  if(m.type==="Virus"||!parts.some(part=>part[1]))return "";
- if(["azollaCyano","tr4fusarium","pythium","nitrocom","scut","xspot"].includes(m.id))
+ if(["azollaCyano","tr4fusarium","pythium","nitrocom","scut","xspot","duriananthrac"].includes(m.id))
    return parts.filter(part=>part[1]).map(part=>renderNameSegments([part])).join(" / ");
  return renderNameSegments(parts.map(([value,italic])=>[italic?value:value.replace("species complex",lang==="zh"?"物种复合群":"kompleks spesies").replace(/\bgroup\b/,lang==="zh"?"类群":"kumpulan"),italic]));
 }

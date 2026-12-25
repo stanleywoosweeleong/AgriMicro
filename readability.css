@@ -398,3 +398,40 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px
  .micro-compare-control[open]{padding-bottom:14px}
  .micro-compare-control input[type="range"]{min-height:36px}
 }
+
+/* Crop disease directory, v3.6 — evidence buttons remain legible on narrow screens. */
+.atlas-picker-count{font-weight:650;color:var(--muted,#4e6960);margin-top:3px}
+.atlas-disease-register{margin-bottom:18px}
+.atlas-coverage{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:18px 0}
+.atlas-coverage>div{border:1px solid #d9e4d5;border-radius:10px;background:#f5f8f0;padding:12px;display:flex;flex-direction:column;gap:4px}
+.atlas-coverage strong{font-size:1.6rem;line-height:1.15;color:#185841;font-weight:750}
+.atlas-coverage small{line-height:1.4}
+.atlas-disease-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.atlas-disease-card{border:1px solid #d9e2d8;border-radius:12px;padding:16px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.atlas-disease-card h3,.atlas-disease-card p{margin:0}
+.atlas-disease-organism{border-top:1px solid #dce5db;padding-top:10px;display:grid;gap:7px}
+.atlas-disease-organism .textbtn{text-align:left;white-space:normal;overflow-wrap:anywhere;font-weight:650;padding:5px 0}
+.atlas-evidence-actions{display:grid;gap:7px}
+.atlas-evidence-button{display:flex!important;flex-direction:column;align-items:flex-start!important;text-align:left;white-space:normal;line-height:1.35;gap:4px;padding:10px 12px;min-width:0}
+.atlas-evidence-button small{font-size:.82em;font-weight:500;white-space:normal}
+.atlas-gap{color:#645a45;background:#f6f2e8;padding:8px;border-radius:6px;line-height:1.4}
+.atlas-disease-card details{padding-top:8px;margin-top:auto}
+.atlas-disease-card summary{cursor:pointer;color:#235a46;font-weight:650;line-height:1.4}
+.atlas-disease-card details p{margin:9px 0}
+.atlas-disease-card details a{overflow-wrap:anywhere}
+@media(max-width:1100px){.atlas-coverage{grid-template-columns:repeat(2,minmax(0,1fr))}.atlas-disease-grid{grid-template-columns:1fr}}
+@media(max-width:640px){.atlas-coverage{gap:7px}.atlas-coverage>div{padding:10px}.atlas-disease-card{padding:12px}.atlas-disease-register{min-width:0}.atlas-evidence-button{width:100%}}
+
+.atlas-audit{margin-bottom:18px}
+.atlas-audit>summary{font-size:1.15rem;font-weight:700;cursor:pointer;color:#185841}
+.atlas-audit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.atlas-audit-crop{display:flex;flex-direction:column;text-align:left;gap:5px;background:white;border:1px solid #d9e2d8;border-radius:8px;padding:12px;color:inherit;white-space:normal}
+.atlas-audit-crop.active{background:#e1eed9;border-color:#538869}
+.atlas-audit-crop span{font-size:.85em;line-height:1.4}
+.atlas-bio-button{background:#e6f3e6!important;border-color:#a4c6a5!important}
+.eff-scope-context{background:#f3f6ef;border:1px solid #cddbc7;border-radius:10px;padding:13px;margin:14px 0}
+.eff-scope-context label{display:block;font-weight:700;margin-bottom:7px}
+.eff-scope-context select{width:100%;max-width:100%;min-width:0}
+.eff-scope-context p{margin:9px 0}
+.atlas-scope-badges{display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:640px){.atlas-audit-grid{grid-template-columns:1fr}}
