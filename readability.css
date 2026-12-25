@@ -274,7 +274,17 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px
 .micro-controls .control{margin:12px 0 16px}
 .micro-controls .control label{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
 .micro-controls .control label span{font-weight:700;color:#195d49;font-variant-numeric:tabular-nums}
-.micro-controls #stain{width:100%;max-width:100%;min-width:0}
+/* Two direct-tap colour choices; keep selection visible without rebuilding the view. */
+.colour-mode-label{font-weight:700;margin-bottom:8px}
+.colour-mode-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.colour-mode-btn{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:48px;padding:10px 8px;border:1px solid #bdcdc1;border-radius:10px;background:#f8faf6;color:#274639;font:inherit;font-size:.9375rem;font-weight:650;line-height:1.35;white-space:normal;overflow-wrap:normal;text-align:center;cursor:pointer;touch-action:manipulation}
+.colour-mode-btn:hover{background:#e7f2e3;border-color:#488168}
+.colour-mode-btn[aria-pressed="true"]{background:#195d49;border-color:#195d49;color:#fff;font-weight:750}
+.colour-mode-btn:focus-visible{outline:3px solid #518c66;outline-offset:3px}
+.colour-mode-mark{display:inline-grid;place-items:center;flex:0 0 18px;width:18px;height:18px;border:1px solid #91ae9c;border-radius:50%;background:white;color:#195d49;line-height:1;font-weight:800;font-size:13px}
+.colour-mode-btn>span:last-child{min-width:0;overflow-wrap:break-word}
+@media(max-width:650px){.colour-mode-btn{gap:5px;padding:9px 6px;font-size:.875rem;min-height:48px}}
+
 .micro-controls input[type="range"]{padding:0}
 .micro-model-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .micro-model-actions button{min-height:44px;white-space:normal}

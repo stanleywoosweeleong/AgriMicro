@@ -4,6 +4,12 @@ A dependency-free, mobile-responsive educational web app for tropical agricultur
 
 **Live:** https://stanleywoosweeleong.github.io/AgriMicro/
 
+## Version 3.5.11 — one-tap microscopy colour modes
+
+- Two directly accessible Brightfield and Teaching contrast buttons replace the optical colour-mode dropdown in both Microscope and Compare views.
+- A solid green active button, checkmark, and accessible pressed state make the current mode clear in English, Malay and Chinese. Changing colours redraws only the optical canvas, preserving specimen, focus, zoom and 3D orientation.
+- Viral illustrations remain excluded from optical colour and focus controls.
+
 ## Version 3.5.10 — mobile microscopy comparison
 
 - Side-by-side optical/virion and 3D canvases now remain adjacent at phone, tablet and desktop widths. Both views appear before the controls, using matched canvas aspect ratios.

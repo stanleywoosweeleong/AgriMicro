@@ -201,7 +201,11 @@ assert.match(el('#main').innerHTML,/id="scope"/);assert.match(el('#main').innerH
 assert.equal((el('#main').innerHTML.match(/id="organism"/g)||[]).length,1);
 assert.equal((el('#main').innerHTML.match(/data-microscopy-mode="[^"]+" aria-pressed="true"/g)||[]).length,1);
 assert.equal(run('zoom'),2.1);assert.equal(run('focus'),72);assert.equal(run('stain'),'gram');assert.equal(run('modelYaw'),45);
-run('selected="bbtv";render()');assert.match(el('#main').innerHTML,/not visible in a conventional light microscope/);assert.match(el('#main').innerHTML,/id="scope"/);assert.match(el('#main').innerHTML,/id="model-canvas"/);assert.doesNotMatch(el('#main').innerHTML,/id="zoom"|id="stain"|id="focus"/);
+assert.match(el('#main').innerHTML,/data-colour-mode="gram" aria-pressed="true"/);
+assert.match(el('#main').innerHTML,/data-colour-mode="natural" aria-pressed="false"/);
+run('setColourMode("natural")');assert.equal(run('stain'),'natural');assert.equal(run('zoom'),2.1);assert.equal(run('focus'),72);assert.equal(run('modelYaw'),45);
+run('setColourMode("invalid")');assert.equal(run('stain'),'natural');
+run('selected="bbtv";render()');assert.match(el('#main').innerHTML,/not visible in a conventional light microscope/);assert.match(el('#main').innerHTML,/id="scope"/);assert.match(el('#main').innerHTML,/id="model-canvas"/);assert.doesNotMatch(el('#main').innerHTML,/id="zoom"|id="stain"|id="focus"|data-colour-mode/);
 run('visualClick({model:"phytophthora"})');assert.equal(run('page'),'microscope');assert.equal(run('selected'),'phytophthora');assert.equal(run('microscopyMode'),'3d');assert.equal(run('modelLastId'),'phytophthora');
 run('visualClick({action:"model-reset"})');assert.equal(run('modelYaw'),35);assert.equal(run('modelPitch'),-15);assert.equal(run('modelZoom'),1);
 run('go("model3d")');assert.equal(run('page'),'microscope');assert.equal(run('microscopyMode'),'3d');
