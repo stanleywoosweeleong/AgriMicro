@@ -3,7 +3,7 @@ let elements=new Map(),storage=new Map(); const noop=()=>{},ctx=new Proxy({creat
 const el=(selector)=>{if(!elements.has(selector))elements.set(selector,{innerHTML:'',textContent:'',value:({"#colonies":"85","#dilution":"0.00001","#volume":"1","#abundance":"40,30,20,10","#pop":"5","#rate":"3"})[selector]||'',dataset:{},attrs:{},getAttribute(k){return this.attrs[k]??null},setAttribute(k,v){this.attrs[k]=String(v)},width:700,height:490,getContext:()=>ctx,classList:{add:noop,remove:noop,toggle:noop},querySelectorAll:()=>[],addEventListener:noop,showModal:noop,close:noop,hasAttribute:()=>false});return elements.get(selector)};
 const document={querySelector:el,querySelectorAll:()=>[],addEventListener:noop,documentElement:{lang:'en'},createTreeWalker:()=>({nextNode:()=>null})};
 let c=vm.createContext({console,document,window:{addEventListener:noop,scrollTo:noop},navigator:{onLine:true},URLSearchParams,location:{hash:'#fungicides',search:'?pathogen=rhizoctonia',protocol:'file:'},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},performance,requestAnimationFrame:()=>1,cancelAnimationFrame:noop,matchMedia:()=>({matches:true}),NodeFilter:{SHOW_TEXT:4},setTimeout:noop});
-for(let file of ['data.js','expansion.js','i18n.js','v3-data.js','encyclopedia.js','v2.js','v3.js','fungicide-evidence.js','visual-lab.js','rotation.js','pathogen-finder.js','biocontrol-data.js','biocontrol-match.js','beneficial-protection.js','app.js'])vm.runInContext(fs.readFileSync(require('path').join(__dirname,'..',file),'utf8'),c,{filename:file});
+for(let file of ['data.js','expansion.js','i18n.js','v3-data.js','encyclopedia.js','v2.js','v3.js','fungicide-evidence.js','visual-lab.js','rotation.js','pathogen-finder.js','biocontrol-data.js','biocontrol-match.js','beneficial-protection.js','thumbnail-index.js','app.js'])vm.runInContext(fs.readFileSync(require('path').join(__dirname,'..',file),'utf8'),c,{filename:file});
 function run(s){return vm.runInContext(s,c)}
 assert.equal(run('moaPathogen'),'rhizoctonia');
 assert.equal(run('page'),'fungicides');
@@ -241,3 +241,22 @@ assert.doesNotMatch(el('#main').innerHTML,/data-beneficial-warning/);
 assert.match(el('#main').innerHTML,/id="moa-canvas"/);
 run('for(const l of ["en","ms","zh"]){lang=l;for(const m of microbes.filter(isBeneficialTarget)){moaPathogen=m.id;resetPathogenFinder(m.id);for(const a of ingredientCatalog()){const html=protectionWarningHTML(m)+protectionPanel(m,a);if(!html.includes("data-beneficial-warning")||html.includes("undefined")||!html.includes("protect-status"))throw Error(m.id+" "+a.name+" "+l)}}}');
 console.log("PASS: automatic beneficial target warnings, 18 exact non-target observations, 4 outcome categories, no unsafe treatment panels, all beneficial profiles × 46 ingredients × 3 languages; pathogen efficacy unchanged.");
+
+// The atlas must cover every encyclopedia profile and labels must match the language.
+assert.equal(run('THUMBNAIL_IDS.length'),122);
+assert.equal(run('new Set(THUMBNAIL_IDS).size'),122);
+assert.ok(run('microbes.every(m=>THUMBNAIL_IDS.includes(m.id))'));
+assert.equal(run('THUMBNAIL_ROWS'),16);
+assert.ok(fs.statSync(require('path').join(__dirname,'..','microbe-thumbnails.webp')).size>10000);
+run('lang="zh";page="encyclopedia";filter="All";crop="All crops";query="";functionalFilter="All functions";render()');
+assert.equal((el('#microresults').innerHTML.match(/data-thumbnail="/g)||[]).length,122);
+assert.doesNotMatch(el('#microresults').innerHTML,/canvas data-micro|thumbnail-fallback/);
+for(const id of ['liberibacter','erwinia','dickeya','prsv','bbtv','slcmv']){
+ c.id=id;assert.match(run('microThumbnail(profileById(id))'),new RegExp('data-thumbnail="'+id+'"'));
+}
+assert.match(run('microThumbnail(profileById("prsv"))'),/病毒颗粒示意图/);
+assert.match(run('microNameHTML(profileById("liberibacter"))'),/亚洲韧皮部杆菌.*Candidatus Liberibacter asiaticus/);
+run('lang="ms";render()');assert.match(run('microThumbnail(profileById("prsv"))'),/Skema zarah virus/);
+run('lang="en";render()');assert.match(run('microThumbnail(profileById("prsv"))'),/Viral particle schematic/);
+assert.match(el('#region-label').textContent,/Tropical agriculture/);
+console.log('PASS: 122 uniquely indexed static thumbnail images; all six screenshot examples; local-language captions, names and persistent header; no canvas intersection dependence.');

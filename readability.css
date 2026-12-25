@@ -290,3 +290,23 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px
 @media(max-width:1100px){.microscopy-workspace.micro-compare{grid-template-columns:minmax(0,1fr)}.micro-pane,.micro-compare .micro-pane{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}}
 @media(max-width:600px){.micro-selection{gap:12px}.micro-profile-actions{justify-content:flex-start}.micro-mode-switch{gap:6px}.micro-mode-btn{flex-direction:column;gap:5px;padding:8px 5px;line-height:1.3;font-size:.9rem;min-height:64px}.micro-view .caption{min-height:0}.micro-model-actions button{flex:1 1 auto}}
 @media(forced-colors:active){.micro-mode-btn[aria-pressed="true"]{border:3px solid Highlight}}
+
+/* Native static illustration atlas; CSS aspect ratio preserves morphology. */
+.micro-thumbnail{margin:0;min-width:0;overflow:hidden;background:#19332d}
+.thumbnail-art,.micro-thumbnail .thumbnail-fallback{display:block;width:100%;aspect-ratio:5/2;height:auto;background-color:#19332d}
+.thumbnail-art{background-image:url('microbe-thumbnails.webp');background-size:var(--atlas-size);background-position:var(--atlas-x) var(--atlas-y);background-repeat:no-repeat}
+.micro-thumbnail figcaption{padding:5px 10px 7px;background:#19332d;color:#e0eee2;font-size:.8125rem;font-weight:500;line-height:1.35;text-align:center;overflow-wrap:anywhere}
+.micro-name-block{display:flex;flex-direction:column;gap:4px;min-width:0}
+.microbody h3.micro-name{margin:0;overflow-wrap:anywhere;font-style:normal;line-height:1.35}
+.micro-name.scientific-name,.micro-alternate.scientific-name{font-style:italic!important}
+.micro-name.localized-name,.micro-name.virus-name,.micro-alternate.localized-name,.micro-alternate.virus-name{font-style:normal}
+.microbody h3.localized-name{font-weight:700;line-height:1.4;letter-spacing:0}
+.micro-alternate{font-size:var(--small-size);line-height:1.45;color:var(--muted);font-weight:500;overflow-wrap:anywhere}
+.microbody>.row:first-child{margin-top:0;align-items:flex-start}
+.microbody>.micro-actions{margin-top:auto;padding-top:3px}
+.detail-name{margin:9px 30px 4px 0}
+.detail-name .micro-name{margin:0;padding:0}
+.compare-table .micro-thumbnail{border-radius:9px;margin-bottom:8px}
+:lang(zh) body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",system-ui,sans-serif}
+:lang(zh) .brand small,:lang(zh) .navhead{letter-spacing:0}
+@media(max-width:650px){.micro-thumbnail figcaption{font-size:.875rem}}

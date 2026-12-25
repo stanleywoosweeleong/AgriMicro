@@ -4,6 +4,10 @@ A dependency-free, mobile-responsive educational web app for tropical agricultur
 
 **Live:** https://stanleywoosweeleong.github.io/AgriMicro/
 
+## Version 3.5.5 — reliable encyclopedia illustrations
+
+All 122 profile cards and comparison thumbnails use a pre-rendered WebP atlas of the existing morphology schematics, cached for offline use. No IntersectionObserver is required for known thumbnails. The diagrams are explicitly labelled as schematics, not diagnostic photos; the microscopy and 3D viewers remain interactive. Chinese cards now foreground their Chinese names with scientific names underneath.
+
 ## Version 3.5.4 — beneficial-microbe protection
 
 Selecting a Beneficial profile automatically displays a prominent warning and a dedicated non-target compatibility assessment instead of a pathogen treatment or rotation panel. Exact strain/ingredient observations from four research sources distinguish inhibition, conditional results, limited tolerance, and unknown compatibility. No safety or mixing interval is inferred from the FRAC group. Pathogen efficacy evidence remains unchanged.
