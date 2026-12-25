@@ -3,7 +3,7 @@ let elements=new Map(),storage=new Map(); const noop=()=>{},ctx=new Proxy({creat
 const el=(selector)=>{if(!elements.has(selector))elements.set(selector,{innerHTML:'',textContent:'',value:({"#colonies":"85","#dilution":"0.00001","#volume":"1","#abundance":"40,30,20,10","#pop":"5","#rate":"3"})[selector]||'',dataset:{},attrs:{},getAttribute(k){return this.attrs[k]??null},setAttribute(k,v){this.attrs[k]=String(v)},width:700,height:490,getContext:()=>ctx,classList:{add:noop,remove:noop,toggle:noop},querySelectorAll:()=>[],addEventListener:noop,showModal:noop,close:noop,hasAttribute:()=>false});return elements.get(selector)};
 const document={querySelector:el,querySelectorAll:()=>[],addEventListener:noop,documentElement:{lang:'en'},createTreeWalker:()=>({nextNode:()=>null})};
 let c=vm.createContext({console,document,window:{addEventListener:noop,scrollTo:noop},navigator:{onLine:true},URLSearchParams,location:{hash:'#fungicides',search:'?pathogen=rhizoctonia',protocol:'file:'},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},performance,requestAnimationFrame:()=>1,cancelAnimationFrame:noop,matchMedia:()=>({matches:true}),NodeFilter:{SHOW_TEXT:4},setTimeout:noop});
-for(let file of ['data.js','expansion.js','i18n.js','v3-data.js','encyclopedia.js','v2.js','v3.js','fungicide-evidence.js','visual-lab.js','rotation.js','pathogen-finder.js','biocontrol-data.js','biocontrol-match.js','beneficial-protection.js','thumbnail-images.js','virus-images.js','virus-morphology.js','profile-localization.js','crop-research.js','crop-research-thumbnails.js','app.js'])vm.runInContext(fs.readFileSync(require('path').join(__dirname,'..',file),'utf8'),c,{filename:file});
+for(let file of ['data.js','expansion.js','i18n.js','v3-data.js','encyclopedia.js','v2.js','v3.js','fungicide-evidence.js','visual-lab.js','rotation.js','pathogen-finder.js','biocontrol-data.js','biocontrol-match.js','beneficial-protection.js','thumbnail-images.js','virus-images.js','virus-morphology.js','profile-localization.js','crop-research.js','bio-research.js','crop-research-thumbnails.js','app.js'])vm.runInContext(fs.readFileSync(require('path').join(__dirname,'..',file),'utf8'),c,{filename:file});
 function run(s){return vm.runInContext(s,c)}
 assert.equal(run('moaPathogen'),'rhizoctonia');
 assert.equal(run('page'),'fungicides');
@@ -98,7 +98,7 @@ run('resetPathogenFinder("bacillus");selectEfficacyPathogen("bacillus");render()
 assert.match(el('#main').innerHTML,/value="all" selected/);assert.match(el('#main').innerHTML,/value="bacillus" selected/);
 run('for(let l of ["en","ms","zh"]){lang=l;for(let scope of ["pathogens","all"]){pathogenFinder.scope=scope;pathogenFinder.query="rice";pathogenFinder.crop="";render();if(!document.querySelector("#main").innerHTML.includes("pathogen-search"))throw Error(l)}}');
 console.log('PASS: strict A–Z, pathogen/all scope, disease and multilingual aliases, abbreviation, crop filters, empty states, current selection and rotation continuity.');
-assert.equal(run('bioRows.length'),45);
+assert.equal(run('bioRows.length'),55);
 assert.ok(run('new Set(bioRows.map(r=>r.id)).size===bioRows.length'));
 assert.ok(run('bioRows.every(r=>profileById(r.pathogen)?.role==="Pathogen"&&refs[r.source]&&r.profiles.every(id=>profileById(id))&&bioStages[r.grade]&&bioOutcomes[r.outcome]&&bioIdentities[r.identity]&&r.finding&&r.limit&&r.setting&&r.context&&(!r.metric||r.metric.values.every(v=>Number.isFinite(v[1])&&v[1]>=0&&v[1]<=100)))'));
 assert.equal(run('bioTargetList("Rhiozoctonia").map(m=>m.id).join(",")'),'rhizoctonia');
@@ -126,7 +126,7 @@ run('bioClick({bioChemical:"rhizoctonia",bioScope:"Rice · sheath blight"})');as
 run('bioClick({bioPathogen:"dsolani"})');assert.equal(run('page'),'biocontrol');assert.match(el('#main').innerHTML,/Limestonevirus/);
 run('bioInit("bbtv");render()');assert.match(el('#main').innerHTML,/No curated biological evidence/);
 run('for(let l of ["en","ms","zh"]){lang=l;for(let m of finderBase("pathogens")){bioInit(m.id);bioMatchHTML()}}');
-console.log('PASS: 45 sourced biological observations, every target and profile link, grade/outcome filters, exact contexts, metric/limitation display, two-way chemical links, 63 pathogen renderers in 3 languages.');
+console.log('PASS: 55 sourced biological observations, every target and profile link, grade/outcome filters, exact contexts, metric/limitation display, two-way chemical links, 63 pathogen renderers in 3 languages.');
 console.log(run('JSON.stringify({biological:bioRows.length,pathogens:new Set(bioRows.map(r=>r.pathogen)).size,sources:new Set(bioRows.map(r=>r.source)).size,levels:bioRows.reduce((a,r)=>(a[r.grade]=(a[r.grade]||0)+1,a),{}),outcomes:bioRows.reduce((a,r)=>(a[r.outcome]=(a[r.outcome]||0)+1,a),{})})'));
 run('lang="en";detail("bacillus")');assert.match(el('#detailbody').innerHTML,/linked strain-level research observations/);
 run('bioClick({bioRecord:"gano1132"})');assert.equal(run('page'),'biocontrol');assert.equal(run('bioState.target'),'ganoderma');assert.match(el('#main').innerHTML,/id="bio-study-gano1132"/);
@@ -222,12 +222,12 @@ console.log("PASS: separate related greenhouse mixture context without elevating
 
 // Beneficial organisms are protected regardless of active ingredient or mechanism.
 assert.ok(run('protectionRows.every(r=>isBeneficialTarget(profileById(r.id))&&ingredientEntry(r.ingredient)&&refs[r.source]&&protectionKinds[r.kind])'));
-assert.equal(run('protectionRows.length'),18);
+assert.equal(run('protectionRows.length'),26);
 assert.equal(run('protectionState(profileById("bacillus"),ingredientEntry("Dimethomorph")).kind'),'tolerance');
 assert.equal(run('protectionState(profileById("bacillus"),ingredientEntry("Chlorothalonil")).kind'),'harm');
 assert.equal(run('protectionState(profileById("bacillus"),ingredientEntry("Azoxystrobin")).kind'),'conditional');
 assert.equal(run('protectionState(profileById("bacillus"),ingredientEntry("Boscalid")).kind'),'unknown');
-assert.equal(run('protectionState(profileById("tricho"),ingredientEntry("Mancozeb")).kind'),'harm');
+assert.equal(run('protectionState(profileById("tricho"),ingredientEntry("Mancozeb")).kind'),'mixed');
 assert.equal(run('protectionState(profileById("mycorrhiza"),ingredientEntry("Flutolanil")).kind'),'harm');
 run('lang="en";fungicideMode="pathogen";page="fungicides";resetPathogenFinder("bacillus");selectEfficacyPathogen("bacillus");setEvidenceIngredient("Dimethomorph");render()');
 assert.match(el('#main').innerHTML,/data-beneficial-warning="bacillus"/);
@@ -244,7 +244,7 @@ run('resetPathogenFinder("rhizoctonia");selectEfficacyPathogen("rhizoctonia");se
 assert.doesNotMatch(el('#main').innerHTML,/data-beneficial-warning/);
 assert.match(el('#main').innerHTML,/id="moa-canvas"/);
 run('for(const l of ["en","ms","zh"]){lang=l;for(const m of microbes.filter(isBeneficialTarget)){moaPathogen=m.id;resetPathogenFinder(m.id);for(const a of ingredientCatalog()){const html=protectionWarningHTML(m)+protectionPanel(m,a);if(!html.includes("data-beneficial-warning")||html.includes("undefined")||!html.includes("protect-status"))throw Error(m.id+" "+a.name+" "+l)}}}');
-console.log("PASS: automatic beneficial target warnings, 18 exact non-target observations, 4 outcome categories, no unsafe treatment panels, all beneficial profiles × 49 ingredients × 3 languages; pathogen efficacy and scoped records.");
+console.log("PASS: automatic beneficial target warnings, 26 exact non-target observations, 4 outcome categories, no unsafe treatment panels, all beneficial profiles × 49 ingredients × 3 languages; pathogen efficacy and scoped records.");
 
 // Every profile must have an independently encoded image and localized caption.
 assert.equal(run('Object.keys(THUMBNAIL_IMAGES).length'),143);
@@ -424,3 +424,32 @@ for(const locale of ["ms","zh"]){c.locale=locale;run('lang=locale;atlasKey="Chil
 assert.ok(run('cropResearchIds.every(id=>Object.hasOwn(THUMBNAIL_IMAGES,id))'));
 assert.ok(run('efficacyRows.filter(r=>r.findingI18n).every(r=>r.findingI18n.length===3&&r.contextI18n.length===3)'));
 console.log("PASS: 21 new profiles, 21 condition records, multi-species associations, exact crop/ingredient and biological deep links, guidance distinct from field, evidence gaps and translated new findings.");
+// v3.6.1: collateral effects on beneficial microbes, regardless of intended pathogen.
+run('lang="en";page="fungicides";resetPathogenFinder("rhizoctonia");selectEfficacyPathogen("rhizoctonia");setEvidenceIngredient("Mancozeb");render()');
+assert.match(el('#main').innerHTML,/data-collateral-impact="Mancozeb"/);
+assert.match(el('#main').innerHTML,/Mixed results — caution/);
+assert.match(el('#main').innerHTML,/data-protect-profile="tricho" data-protect-ingredient="Mancozeb"/);
+assert.doesNotMatch(el('#main').innerHTML,/data-beneficial-warning/);
+assert.ok(run('v2Click({protectProfile:"tricho",protectIngredient:"Mancozeb"})'));
+assert.equal(run('moaPathogen'),'tricho');assert.equal(run('efficacyIngredient'),'Mancozeb');
+assert.match(el('#main').innerHTML,/data-beneficial-warning="tricho"/);
+assert.match(el('#main').innerHTML,/PBAT-21/);
+assert.doesNotMatch(el('#main').innerHTML,/data-collateral-impact/);
+run('fungicideMode="ingredient";setEvidenceIngredient("Boscalid");render()');
+assert.match(el('#main').innerHTML,/data-collateral-impact="Boscalid"/);
+assert.match(el('#main').innerHTML,/Unknown does not mean safe/);
+run('setEvidenceIngredient("Azoxystrobin");render()');
+assert.match(el('#main').innerHTML,/data-collateral-impact="Azoxystrobin"/);
+assert.match(el('#main').innerHTML,/MUCL 41833/);
+run('for (let l of ["en","ms","zh"]){lang=l;for(let a of ingredientCatalog()){const h=collateralImpactHTML(a);if(!h.includes("data-collateral-impact")||h.includes("undefined"))throw Error(a.name+" "+l)}}');
+for(const [condition,organism,scope,count] of [["ricefalse","falseSmut","Rice · false smut",3],["ricebrown","bipolaris","Rice · brown spot",2],["bananaanth","cmusae","Banana · postharvest fruit anthracnose",1],["pepperanth","cscovillei","Chilli · postharvest anthracnose",2]]){
+ c.cond=condition;c.org=organism;c.scope=scope;
+ assert.equal(run('atlasBioRows(conditions.find(x=>x.id===cond),org).filter(x=>x.context===scope).length'),count);
+ assert.ok(run('openAtlasBio(org,scope)'));assert.equal(run('bioState.context'),scope);
+}
+run('lang="zh";bioInit("cscovillei");bioState.context="Chilli · postharvest anthracnose";render()');
+assert.match(el('#main').innerHTML,/采后辣椒果实试验/);assert.match(el('#main').innerHTML,/辣椒 · 采后炭疽病/);
+assert.match(el('#main').innerHTML,/28\.48/);
+assert.doesNotMatch(el('#main').innerHTML,/LY7/);
+run('lang="en";bioInit("bipolaris");render()');assert.match(el('#main').innerHTML,/food-safety risks/);
+console.log('PASS: v3.6.1 collateral panel in both lookup directions, direct beneficial-target navigation, mixed and unknown results, all 49 ingredients × 3 languages, four exact atlas links and stage-specific translated evidence.');

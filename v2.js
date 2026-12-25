@@ -44,6 +44,7 @@ function exportNotes(format){
  let url=URL.createObjectURL(new Blob([payload],{type:format==='json'?'application/json':'text/csv;charset=utf-8'}));let el=document.createElement('a');el.href=url;el.download='AgriMicro_field_notes.'+ext;document.body.append(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)
 }
 function v2Click(d){
+ if(d.protectProfile)return openCollateralProfile(d.protectProfile,d.protectIngredient);
  if(d.atlasFungicide)return openAtlasEvidence(d.atlasFungicide,d.atlasScope);
  if(d.atlasBio)return openAtlasBio(d.atlasBio,d.atlasBioScope);
  if(d.atlas){atlasKey=d.atlas;render();return true}

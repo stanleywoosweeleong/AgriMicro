@@ -4,6 +4,14 @@ A dependency-free, mobile-responsive educational web app for tropical agricultur
 
 **Live:** https://stanleywoosweeleong.github.io/AgriMicro/
 
+## Version 3.6.1 — Biological research and non-target effects
+
+- 55 biological observations across 21 pathogens (32 study sources), including 10 new records for rice false smut, rice brown spot, chilli anthracnose and banana postharvest anthracnose. Separate laboratory, harvested fruit, greenhouse and field settings. Several observations can arise from one study; counts are not independent trials.
+- 26 non-target observations, up from 18. Strain-specific evidence on fungicide effects on beneficial organisms, including concentration-dependent and conflicting results. No safe mixture, application interval or product approval inferred.
+- Both chemical lookup directions show a **Protect beneficial microbes** panel with exact-ingredient non-target records, unknown evidence states and direct links to the beneficial organism assessment. The prior warning for intended beneficial targets remains separate.
+- New findings and UI translated to English, Malay and Chinese, with scientific nomenclature preserved. Older research details may remain English.
+- Crop Atlas links to the exact biological crop/disease context, with postharvest evidence separate from preharvest disease.
+
 ## Version 3.6.0 — Crop disease directory and fungicide evidence, audit batch 1
 
 - 143 organism profiles (63 pathogen / disease-associated profiles), 54 condition records across 18 crops, 153 chemical observations covering 107 exact ingredient–pathogen pairs across 29 pathogen profiles, 49 ingredients and 221 reference entries.
