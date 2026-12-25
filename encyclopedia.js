@@ -112,10 +112,13 @@ const shapeTraits={rod:"Schematic rod-shaped cells",curved:"Curved or rod-like c
 for(const [id,name,type,role,shape,habitat,crops,func,desc,mechanism,ref,zh] of catalogRows){
  microbes.push({id,name,type,role,shape,habitat,crops,function:func,desc,mechanism,ref,zh:zh||name,ms:name,trait:shapeTraits[shape]||shape,referenceLevel:"Educational taxon/group profile — not a strain-level recommendation"});
 }
-sections.splice(sections.findIndex(x=>x[0]==="microscope")+1,0,["model3d","◈","3D microbe viewer","Model mikrob 3D","微生物三维模型"]);
 sections.splice(sections.findIndex(x=>x[0]==="biocontrol")+1,0,["infection","⚔","Infection & defence","Jangkitan & pertahanan","侵染与生防"],["fungicides","⬡","Fungicide mechanisms","Mekanisme fungisid","杀菌剂作用机制"]);
-modules.unshift(["model3d","◈","3D microbe viewer","Rotate and explore animated three-dimensional microbial structures."],["infection","⚔","Infection and biological defence","See how pathogens interact with plants and how beneficial microbes can intervene."],["fungicides","⬡","Fungicide mode of action","Explore molecular targets, resistance and the evidence needed to assess efficacy."]);
+modules.unshift(["infection","⚔","Infection and biological defence","See how pathogens interact with plants and how beneficial microbes can intervene."],["fungicides","⬡","Fungicide mode of action","Explore molecular targets, resistance and the evidence needed to assess efficacy."]);
+const microscopyModule=modules.find(x=>x[0]==="microscope");
+microscopyModule[2]="Virtual microscopy & 3D";
+microscopyModule[3]="Inspect the same specimen in illustrative optical and interactive 3D views.";
 Object.assign(uiTranslations,{
+ "Inspect the same specimen in illustrative optical and interactive 3D views.":["Periksa spesimen yang sama dalam pandangan optik ilustratif dan 3D interaktif.","在光学示意图与交互式三维模型中观察同一微生物。"],
  "Protist":["Protista","原生生物"],
  "Open 3D model":["Buka model 3D","打开三维模型"],
  "Rotate and explore animated three-dimensional microbial structures.":["Putar dan terokai struktur mikrob tiga dimensi.","旋转并探索动态三维微生物结构。"],

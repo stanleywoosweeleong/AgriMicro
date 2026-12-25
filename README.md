@@ -4,6 +4,12 @@ A dependency-free, mobile-responsive educational web app for tropical agricultur
 
 **Live:** https://stanleywoosweeleong.github.io/AgriMicro/
 
+## Version 3.5.3 — unified Virtual Microscopy
+
+- One shared A–Z specimen selector for 122 organism profiles. Virtual microscopy includes optical illustration, interactive 3D model and side-by-side/stacked comparison modes. Retains zoom, focus, teaching colours, drag and keyboard rotation, tilt, 3D zoom, automatic rotation (honours reduced motion), reset and labels.
+- One sidebar and overview entry; existing profile links open the correct specimen and mode. Legacy `#model3d` deep links still open the 3D workspace; new direct URLs include `#microscope/3d` and `#microscope/compare` with optional `?microbe=rhizoctonia`. Virus views retain explicit optical limitations and no optical control sliders.
+- Related greenhouse mixture research for azoxystrobin + oxathiapiprolin against durian root rot is shown separately from single-ingredient evidence and does not change efficacy grades or counts.
+
 ## Version 3.5.2 — reverse fungicide spectrum explorer
 
 - Two lookup directions: pathogen → active ingredient, or active ingredient → documented pathogens. Exact ingredient names only; no FRAC extrapolation. A–Z ingredient selector includes per-ingredient pathogen counts. Crop/disease and study type filters preserve species-level caution; results distinguish field, plant, laboratory and guidance observations from warning-only records. Individual findings and sources expand in place. Inspect a pathogen/context to open its original rotation/evidence view. Direct link: `?ingredient=Azoxystrobin#fungicides`. Coverage remains the existing curated 91 observations, not an exhaustive global treatment list.

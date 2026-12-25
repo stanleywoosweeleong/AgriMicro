@@ -16,7 +16,7 @@ run('lang="en";page="lab";labTab="cfu";render()');assert.match(el('#calc-result'
 run('lang="zh";page="crops";atlasKey="Durian";render()');assert.match(el('#main').innerHTML,/疫霉根腐/);
 run('lang="en";page="encyclopedia";filter="All";crop="Durian";functionalFilter="All functions";query="";render()');assert.ok(el('#microresults').innerHTML.includes('data-detail="phytophthora"'));
 run('query="zzqqnonexistent";updateResults()');assert.match(el('#count').textContent,/^0 /);
-console.log('PASS: all 19 page renderers in 3 languages; 122 profiles and atlas links; glossary and reference counts; sample calculator and filtering checks.');
+console.log('PASS: all 18 page renderers in 3 languages; 122 profiles and atlas links; glossary and reference counts; sample calculator and filtering checks.');
 assert.equal(run("conditions.length"),32);
 run('lang="en";page="conditions";conditionCrop="Papaya";conditionPart="Leaf";render()');assert.match(el('#condition-results').innerHTML,/Papaya ringspot/);assert.match(el('#condition-results').innerHTML,/Bacterial dieback/);
 run('conditionPart="Root";conditionResults()');assert.match(el('#condition-results').innerHTML,/No matching conditions/);
@@ -32,8 +32,8 @@ for (let bad of ['Taxon,A\nx,-1','Taxon,A\nx,0','Taxon,A,A\nx,1,2','Taxon,A\nx,1
 assert.equal(run('validCounts("25","5")'),true);assert.equal(run('validCounts("25","26")'),false);assert.equal(run('validCounts("","2")'),false);assert.match(run('noteMetadata({status:"Follow-up",inspected:"20",affected:"5"})'),/25.0%/);
 assert.equal(run('conditions.every(c=>profileById(c.organism)&&c.sources.every(k=>refs[k])&&cropAtlas.some(x=>x.key===c.crop))'),true);
 console.log('PASS: crop conditions, virus safety/illustration, CSV parser and diversity math, counts and metadata validation.');
-assert.equal(run('fungicideGroups.length'),22);assert.equal(run('infectionRoutes.length'),6);assert.equal(run('defences.length'),4);assert.equal(run('sections.length'),19);
-run('lang="en";for(let m of microbes){modelId=m.id;modelGeometry=makeGeometry(m);if(!modelGeometry.length)throw Error(m.id);drawModel();for(let x of modelGeometry){if(x.kind==="sphere"&&!Number.isFinite(x.p.x+x.p.y+x.p.z+x.r))throw Error("bad sphere "+m.id);if(x.kind==="tube"&&!Number.isFinite(x.a.x+x.a.y+x.a.z+x.b.x+x.b.y+x.b.z+x.r))throw Error("bad tube "+m.id)}}');
+assert.equal(run('fungicideGroups.length'),22);assert.equal(run('infectionRoutes.length'),6);assert.equal(run('defences.length'),4);assert.equal(run('sections.length'),18);
+run('lang="en";for(let m of microbes){selected=m.id;modelGeometry=makeGeometry(m);if(!modelGeometry.length)throw Error(m.id);drawModel();for(let x of modelGeometry){if(x.kind==="sphere"&&!Number.isFinite(x.p.x+x.p.y+x.p.z+x.r))throw Error("bad sphere "+m.id);if(x.kind==="tube"&&!Number.isFinite(x.a.x+x.a.y+x.a.z+x.b.x+x.b.y+x.b.z+x.r))throw Error("bad tube "+m.id)}}');
 run('page="infection";for(let i=0;i<infectionRoutes.length;i++){infectionIndex=i;for(let j of infectionRoutes[i].allowed){defenceIndex=j;render();for(let p of [0,1,2,3]){infectionPhase=p;drawInfection()}}}');
 run('page="fungicides";for(let g of fungicideGroups){setEvidenceIngredient(ingredientCatalog().find(a=>a.group.code===g.code).name);render();drawMoa(500)}');
 assert.match(run('targetCompatibility(fungicideGroups.find(g=>g.code==="3"),profileById("phytophthora"))'),/not the primary organism group/);
@@ -180,3 +180,38 @@ for(const lang of ['en','ms','zh']){
 }
 run('lang="en";fungicideMode="ingredient";bioClick({bioChemical:"rhizoctonia",bioScope:"Rice · sheath blight"})');assert.equal(run('fungicideMode'),'pathogen');
 console.log('PASS: reverse exact ingredient coverage (91 records / 70 pairs), crop and evidence filters, warning-only matches, no FRAC extrapolation, all 46 ingredients in 3 languages, preserving the chosen ingredient and crop in the rotation view.');
+
+// Unified virtual microscopy: same specimen, three modes, intact profile links and virus guardrails.
+assert.equal(run('sections.filter(s=>s[0]==="microscope").length'),1);
+assert.equal(run('sections.some(s=>s[0]==="model3d")'),false);
+assert.equal(run('modules.some(s=>s[0]==="model3d")'),false);
+assert.equal(run('resolveAppRoute("model3d").page'),'microscope');
+assert.equal(run('resolveAppRoute("model3d").mode'),'3d');
+assert.equal(run('resolveAppRoute("microscope/compare").mode'),'compare');
+assert.equal(run('resolveAppRoute("bad-route")'),null);
+run('lang="en";selected="rhizoctonia";go("microscope")');
+assert.match(el('#main').innerHTML,/value="rhizoctonia" selected/);
+assert.match(el('#main').innerHTML,/id="scope"/);assert.doesNotMatch(el('#main').innerHTML,/id="model-canvas"/);
+run('zoom=2.1;focus=72;stain="gram";switchMicroscopyMode("3d")');
+assert.equal(run('selected'),'rhizoctonia');assert.equal(run('page'),'microscope');
+assert.match(el('#main').innerHTML,/id="model-canvas"/);assert.doesNotMatch(el('#main').innerHTML,/id="scope"/);
+assert.equal(run('modelLastId'),'rhizoctonia');
+run('modelYaw=45;modelPitch=18;modelZoom=1.25;modelSpin=false;switchMicroscopyMode("compare")');
+assert.match(el('#main').innerHTML,/id="scope"/);assert.match(el('#main').innerHTML,/id="model-canvas"/);
+assert.equal((el('#main').innerHTML.match(/id="organism"/g)||[]).length,1);
+assert.equal((el('#main').innerHTML.match(/data-microscopy-mode="[^"]+" aria-pressed="true"/g)||[]).length,1);
+assert.equal(run('zoom'),2.1);assert.equal(run('focus'),72);assert.equal(run('stain'),'gram');assert.equal(run('modelYaw'),45);
+run('selected="bbtv";render()');assert.match(el('#main').innerHTML,/not visible in a conventional light microscope/);assert.match(el('#main').innerHTML,/id="scope"/);assert.match(el('#main').innerHTML,/id="model-canvas"/);assert.doesNotMatch(el('#main').innerHTML,/id="zoom"|id="stain"|id="focus"/);
+run('visualClick({model:"phytophthora"})');assert.equal(run('page'),'microscope');assert.equal(run('selected'),'phytophthora');assert.equal(run('microscopyMode'),'3d');assert.equal(run('modelLastId'),'phytophthora');
+run('visualClick({action:"model-reset"})');assert.equal(run('modelYaw'),35);assert.equal(run('modelPitch'),-15);assert.equal(run('modelZoom'),1);
+run('go("model3d")');assert.equal(run('page'),'microscope');assert.equal(run('microscopyMode'),'3d');
+run(String.raw`for(const l of ["en","ms","zh"]){lang=l;for(const m of microbes){selected=m.id;for(const mode of ["optical","3d","compare"]){microscopyMode=mode;const html=microscope();if(!html.includes('value="'+m.id+'" selected')||html.includes("undefined")||((html.match(/id="organism"/g)||[]).length!==1))throw Error(m.id+" "+l+" "+mode);if(m.type==="Virus"&&html.includes('id="zoom"'))throw Error("Virus optical controls "+m.id)}}}`);
+console.log("PASS: 122 specimens × 3 modes × 3 languages, one selector and navigation, view continuity, old links, controls, and virus limitations.");
+run('lang="en";page="fungicides";fungicideMode="pathogen";moaPathogen="phytophthora";setEvidenceIngredient("Azoxystrobin");render()');
+assert.equal(run('pairState(profileById("phytophthora"),ingredientEntry("Azoxystrobin")).kind'),'lab');
+assert.match(el('#main').innerHTML,/88.89% disease control/);
+assert.match(el('#main').innerHTML,/not either ingredient alone/);
+assert.equal(run('efficacyRows.length'),91);
+run('reverseClick({fungicideMode:"ingredient"})');assert.match(el('#main').innerHTML,/Related greenhouse evidence/);
+assert.equal(run('reverseMatches("Azoxystrobin").length'),7);
+console.log("PASS: separate related greenhouse mixture context without elevating single-ingredient grade or counts.");

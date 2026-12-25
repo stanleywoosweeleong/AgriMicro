@@ -1,7 +1,7 @@
 /* 3D teaching geometry and animated mechanism scenes.
  * Original conceptual models: not measured micrographs, growth models or efficacy predictions.
  */
-let modelId="bacillus",modelYaw=35,modelPitch=-15,modelZoom=1,modelSpin=true,modelLabels=true;
+let microscopyMode="optical",modelYaw=35,modelPitch=-15,modelZoom=1,modelSpin=true,modelLabels=true;
 let infectionIndex=0,defenceIndex=0,infectionPhase=0,infectionPlay=true,moaCode="40",moaPathogen="phytophthora",moaQuery="",moaPlay=true;
 const motionReduced=()=>window.matchMedia?window.matchMedia("(prefers-reduced-motion: reduce)").matches:false;
 const V=(x,y,z)=>({x,y,z});
@@ -40,7 +40,7 @@ function projectPoint(p,w,h,yaw,pitch,z){
 }
 let modelGeometry=[],modelLastId="";
 function drawModel(){
- const cv=$("#model-canvas");if(!cv)return;const c=cv.getContext("2d"),w=cv.width,h=cv.height,m=profileById(modelId)||microbes[0];
+ const cv=$("#model-canvas");if(!cv)return;const c=cv.getContext("2d"),w=cv.width,h=cv.height,m=profileById(selected)||microbes[0];
  if(modelLastId!==m.id){modelGeometry=makeGeometry(m);modelLastId=m.id}
  const g=c.createRadialGradient(w*.5,h*.35,15,w*.5,h*.5,w*.7);g.addColorStop(0,"#36564b");g.addColorStop(1,"#102820");c.fillStyle=g;c.fillRect(0,0,w,h);
  // Reference orbit, deliberately no unit scale.
@@ -53,9 +53,36 @@ function drawModel(){
  else{const r=o.r*(o.a.s+o.b.s)/2;c.lineCap="round";c.strokeStyle="#183d34";c.lineWidth=r*2.22;c.beginPath();c.moveTo(o.a.x,o.a.y);c.lineTo(o.b.x,o.b.y);c.stroke();c.strokeStyle=o.color;c.lineWidth=r*2;c.stroke();c.strokeStyle="#efffed44";c.lineWidth=Math.max(1,r*.34);c.beginPath();c.moveTo(o.a.x-r*.2,o.a.y-r*.25);c.lineTo(o.b.x-r*.2,o.b.y-r*.25);c.stroke()}}
  if(modelLabels){c.fillStyle="#e7f1e6";c.font="600 22px sans-serif";c.textAlign="left";c.fillText("Representative geometry • not to scale",18,32,w-36);c.fillStyle="#b0d6bd";c.font="500 20px sans-serif";c.fillText(m.type==="Virus"?"Conceptual virion, not an optical specimen":(m.trait||shapeTraits[m.shape]||"Schematic morphology").slice(0,84),18,h-20,w-36)}
 }
-function modelPage(){
- const m=profileById(modelId)||microbes[0];return heading(sectionName("model3d"),t("Explore a rotating, zoomable 3D teaching model for every encyclopedia entry. Morphologies are representative, not measured specimens.","Terokai model 3D yang boleh diputar dan dizum untuk setiap entri ensiklopedia. Morfologi adalah ilustrasi.","旋转和缩放百科每个条目的三维教学模型。形态为代表性示意，并非实测标本。"))+
- '<div class="labgrid"><div class="visual scene-visual"><canvas id="model-canvas" width="800" height="560" tabindex="0" aria-label="Interactive rotatable three-dimensional microbe model"></canvas><div class="caption">'+t("Drag the model to orbit. Use sliders to rotate or zoom. The model is schematic and not to scale.","Seret model untuk putar. Gunakan peluncur untuk putaran dan zum.","拖动模型旋转，或用滑块调节视角与缩放。模型为示意，非比例图。")+'</div></div><div class="card sim-controls"><label for="model-select">'+t("Encyclopedia organism","Organisma ensiklopedia","百科微生物")+'</label><select id="model-select">'+microbes.map(x=>'<option value="'+x.id+'" '+(x.id===m.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select><span class="badge '+m.role+'">'+L(m.role)+' · '+L(m.type)+'</span><h2><i>'+esc(m.name)+'</i></h2><p>'+esc(P(m,"desc"))+'</p><div class="control"><label for="model-yaw">Orbit / yaw</label><input id="model-yaw" type="range" min="-180" max="180" value="'+modelYaw+'"></div><div class="control"><label for="model-pitch">Tilt / pitch</label><input id="model-pitch" type="range" min="-80" max="80" value="'+modelPitch+'"></div><div class="control"><label for="model-zoom">Zoom</label><input id="model-zoom" type="range" min=".65" max="1.5" step=".05" value="'+modelZoom+'"></div><div class="steps"><button class="btn secondary" id="model-spin-button" data-action="model-spin">'+(modelSpin?L("Pause"):L("Rotate"))+'</button><button class="btn ghost" data-action="model-reset">'+t("Reset view","Tetap semula","重置视图")+'</button><button class="btn ghost" data-action="model-labels">'+(modelLabels?t("Hide labels","Sorok label","隐藏标签"):t("Show labels","Papar label","显示标签"))+'</button></div><button class="btn ghost" data-detail="'+m.id+'">'+L("View profile")+'</button></div></div>'+note(t("Teaching shapes exaggerate visual features. Most bacteria are much smaller than fungal structures; viruses require different imaging techniques. Movement here is animated rotation, not a live specimen.","Model membesarkan ciri visual; virus memerlukan teknik pengimejan lain. Putaran ialah animasi, bukan spesimen hidup.","教学模型夸大形态特征。细菌、真菌和病毒实际尺度差异很大；旋转动画并非活体显微观察。"));
+function modelPane(m){
+ const title=t("Interactive 3D model","Model 3D interaktif","交互式三维模型");
+ return '<section class="micro-pane model-pane"><h2>'+title+'</h2><div class="visual micro-view scene-visual"><canvas id="model-canvas" width="800" height="560" tabindex="0" aria-label="'+esc(title+" · "+m.name)+'"></canvas><div class="caption">'+t("Drag to orbit. Arrow keys or sliders rotate the model. Teaching geometry, not to scale.","Seret untuk putar. Kekunci anak panah atau peluncur memutar model. Geometri pengajaran, bukan berskala.","拖动旋转。也可用方向键或滑块旋转。教学几何模型，非比例图。")+'</div></div><div class="card micro-controls"><h3>'+t("3D controls","Kawalan 3D","三维控制")+'</h3><div class="control"><label for="model-yaw">'+t("Orbit / yaw","Putaran / yaw","水平旋转")+' <span id="model-yaw-value">'+Math.round(modelYaw)+'°</span></label><input id="model-yaw" type="range" min="-180" max="180" value="'+modelYaw+'"></div><div class="control"><label for="model-pitch">'+t("Tilt / pitch","Condong / pitch","垂直倾斜")+' <span id="model-pitch-value">'+Math.round(modelPitch)+'°</span></label><input id="model-pitch" type="range" min="-80" max="80" value="'+modelPitch+'"></div><div class="control"><label for="model-zoom">'+t("Model zoom","Zum model","模型缩放")+' <span id="model-zoom-value">'+Math.round(modelZoom*100)+'%</span></label><input id="model-zoom" type="range" min=".65" max="1.5" step=".05" value="'+modelZoom+'"></div><div class="micro-model-actions"><button class="btn secondary" id="model-spin-button" data-action="model-spin" aria-pressed="'+modelSpin+'">'+modelSpinLabel()+'</button><button class="btn ghost" id="model-reset-button" data-action="model-reset">'+t("Reset view","Tetap semula","重置视图")+'</button><button class="btn ghost" id="model-labels-button" data-action="model-labels" aria-pressed="'+modelLabels+'">'+modelLabelsLabel()+'</button></div></div></section>';
+}
+function modelSpinLabel(){return modelSpin?t("Pause rotation","Jeda putaran","暂停旋转"):t("Auto rotate","Putar automatik","自动旋转")}
+function modelLabelsLabel(){return modelLabels?t("Hide labels","Sorok label","隐藏标签"):t("Show labels","Papar label","显示标签")}
+function syncModelControls(){
+ const values=[["model-yaw",modelYaw,"°"],["model-pitch",modelPitch,"°"],["model-zoom",modelZoom,"%"]];
+ for(const [id,value,unit] of values){
+  const range=$("#"+id),text=$("#"+id+"-value");if(!range||!text)continue;
+  range.value=value;const shown=Math.round(id==="model-zoom"?value*100:value)+unit;
+  if(text.textContent!==shown)text.textContent=shown;
+ }
+ const spin=$("#model-spin-button"),labels=$("#model-labels-button");
+ if(spin){const label=modelSpinLabel();if(spin.textContent!==label)spin.textContent=label;spin.setAttribute("aria-pressed",String(modelSpin))}
+ if(labels){const label=modelLabelsLabel();if(labels.textContent!==label)labels.textContent=label;labels.setAttribute("aria-pressed",String(modelLabels))}
+}
+function updateModelView(){syncModelControls();drawModel()}
+function bindModelPane(){
+ const elem=$("#model-canvas");if(!elem)return;let drag=null;
+ $("#model-yaw").addEventListener("input",e=>{modelYaw=+e.target.value;modelSpin=false;updateModelView()});
+ $("#model-pitch").addEventListener("input",e=>{modelPitch=+e.target.value;modelSpin=false;updateModelView()});
+ $("#model-zoom").addEventListener("input",e=>{modelZoom=+e.target.value;updateModelView()});
+ const orbit=(dx,dy)=>{modelSpin=false;modelYaw=((modelYaw+dx+540)%360)-180;modelPitch=Math.max(-80,Math.min(80,modelPitch+dy));updateModelView()};
+ elem.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY};modelSpin=false;syncModelControls();elem.setPointerCapture?.(e.pointerId)});
+ elem.addEventListener("pointermove",e=>{if(!drag)return;orbit((e.clientX-drag.x)*.6,(e.clientY-drag.y)*.5);drag={x:e.clientX,y:e.clientY}});
+ for(const evt of ["pointerup","pointercancel","lostpointercapture"])elem.addEventListener(evt,()=>{drag=null});
+ elem.addEventListener("keydown",e=>{const delta={ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,-8],ArrowDown:[0,8]}[e.key];if(delta){e.preventDefault();orbit(...delta)}});
+ let last=performance.now();function frame(now){if(page!=="microscope"||microscopyMode==="optical")return;if(modelSpin&&!motionReduced()){modelYaw=((modelYaw+Math.min(65,now-last)*.016+540)%360)-180;const range=$("#model-yaw"),text=$("#model-yaw-value");if(range)range.value=modelYaw;if(text)text.textContent=Math.round(modelYaw)+"°";drawModel()}last=now;raf=requestAnimationFrame(frame)}
+ updateModelView();raf=requestAnimationFrame(frame);
 }
 const infectionRoutes=[
  {title:["Root invasion","Jangkitan akar","根部侵染"],plant:"root",p:"fusarium",examples:["fusarium","rigidoporus","rhizoctonia"],stages:["Pathogen near roots","Root surface interaction","Tissue colonization","Possible root damage"],desc:["Soil-associated microbes encounter susceptible root surfaces; disease depends on host, pathogen and environment.","Mikrob tanah berinteraksi dengan akar yang rentan; penyakit bergantung pada perumah, patogen dan persekitaran.","土壤微生物接触易感根表；病害取决于宿主、病原与环境。"],allowed:[0,1,2,3]},
@@ -206,10 +233,11 @@ function visualClick(d){
  if(reverseClick(d))return true;
  if(d.finderProfile){chooseFinderProfile(d.finderProfile);return true}
  if(d.fungicideprofile){resetPathogenFinder(d.fungicideprofile);selectEfficacyPathogen(d.fungicideprofile);$('#detail').close();go('fungicides');return true}
- if(d.model){modelId=d.model;$("#detail").close();go("model3d");return true}
- if(d.action==="model-spin"){modelSpin=!modelSpin;render();return true}
- if(d.action==="model-reset"){modelYaw=35;modelPitch=-15;modelZoom=1;render();return true}
- if(d.action==="model-labels"){modelLabels=!modelLabels;render();return true}
+ if(d.microscopyMode){switchMicroscopyMode(d.microscopyMode);return true}
+ if(d.model){if(profileById(d.model))selected=d.model;$("#detail").close();go("microscope/3d");return true}
+ if(d.action==="model-spin"){modelSpin=!modelSpin;updateModelView();return true}
+ if(d.action==="model-reset"){modelYaw=35;modelPitch=-15;modelZoom=1;modelSpin=false;updateModelView();return true}
+ if(d.action==="model-labels"){modelLabels=!modelLabels;updateModelView();return true}
  if(d.action==="infection-play"){infectionPlay=!infectionPlay;syncInfectionTimeline();return true}
  if(d.phase!==undefined){infectionPhase=+d.phase;infectionPlay=false;drawInfection();return true}
  if(d.action==="moa-play"){moaPlay=!moaPlay;render();return true}
@@ -219,17 +247,7 @@ function visualClick(d){
  return false;
 }
 function visualBind(){
- if(page==="model3d"){
-  const elem=$("#model-canvas");let drag=null;
-  $("#model-select").addEventListener("change",e=>{modelId=e.target.value;render()});
-  $("#model-yaw").addEventListener("input",e=>{modelYaw=+e.target.value;modelSpin=false;$('#model-spin-button').textContent=L('Rotate');drawModel()});
-  $("#model-pitch").addEventListener("input",e=>{modelPitch=+e.target.value;drawModel()});
-  $("#model-zoom").addEventListener("input",e=>{modelZoom=+e.target.value;drawModel()});
-  elem.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY};modelSpin=false;$('#model-spin-button').textContent=L('Rotate');elem.setPointerCapture?.(e.pointerId)});
-  elem.addEventListener("pointermove",e=>{if(!drag)return;modelYaw=((modelYaw+(e.clientX-drag.x)*.6+540)%360)-180;modelPitch=Math.max(-80,Math.min(80,modelPitch+(e.clientY-drag.y)*.5));drag={x:e.clientX,y:e.clientY};$("#model-yaw").value=modelYaw;$("#model-pitch").value=modelPitch;drawModel()});
-  for(const evt of ["pointerup","pointercancel","lostpointercapture"])elem.addEventListener(evt,()=>{drag=null});
-  let last=performance.now();function frame(now){if(page!=="model3d")return;if(modelSpin&&!motionReduced()){modelYaw=((modelYaw+Math.min(65,now-last)*.016+540)%360)-180;$("#model-yaw").value=modelYaw;drawModel()}last=now;raf=requestAnimationFrame(frame)}drawModel();raf=requestAnimationFrame(frame);
- }
+ if(page==="microscope"&&microscopyMode!=="optical")bindModelPane();
  if(page==="infection"){
   $("#infection-route").addEventListener("change",e=>{infectionIndex=+e.target.value;let allowed=infectionRoutes[infectionIndex].allowed;if(!allowed.includes(defenceIndex))defenceIndex=allowed[0];infectionPhase=0;render()});
   $("#defence-mode").addEventListener("change",e=>{defenceIndex=+e.target.value;infectionPhase=0;render()});

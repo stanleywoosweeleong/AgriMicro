@@ -248,3 +248,45 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px
 @media (forced-colors: active) {
   .timeline-panel .phase-pill[aria-pressed="true"] { border: 3px solid Highlight; }
 }
+
+/* Unified microscopy workspace: one specimen, three clearly selected views. */
+.microscopy-toolbar{margin-bottom:20px}
+.micro-selection{display:flex;gap:14px 20px;align-items:flex-end;flex-wrap:wrap}
+.micro-selector{flex:1 1 min(100%,400px);min-width:0}
+.micro-selector label{display:block;font-weight:700;margin-bottom:6px}
+.micro-selector select{width:100%;max-width:100%;min-height:48px}
+.micro-profile-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px;min-width:0}
+.micro-mode-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:18px}
+.micro-mode-btn{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:10px 12px;border:1px solid #bdcdc1;border-radius:12px;background:#f8faf6;color:#274639;font:inherit;font-weight:650;line-height:1.4;overflow-wrap:anywhere;cursor:pointer}
+.micro-mode-btn:hover{background:#e7f2e3;border-color:#488168}
+.micro-mode-btn[aria-pressed="true"]{background:#195d49;border-color:#195d49;color:white;font-weight:750}
+.micro-mode-mark{display:inline-grid;place-items:center;flex:0 0 23px;width:23px;height:23px;border-radius:50%;border:1px solid #a1b8aa;background:white;color:#195d49;font-weight:800;line-height:1}
+.microscopy-workspace{display:grid;gap:18px;min-width:0;margin:0 0 20px}
+.microscopy-workspace.micro-compare{grid-template-columns:repeat(2,minmax(0,1fr))}
+.micro-pane{display:grid;min-width:0;gap:12px;align-items:start;grid-template-columns:minmax(0,1.6fr) minmax(230px,1fr)}
+.micro-pane>h2{grid-column:1/-1;font-size:clamp(1.25rem,2vw,1.55rem);margin:0;line-height:1.3}
+.micro-compare .micro-pane{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr}
+.micro-view{min-width:0;overflow:hidden;align-self:start}
+.micro-view canvas{width:100%;height:auto;aspect-ratio:800 / 560;display:block}
+.micro-view .caption{min-height:3.5em;line-height:1.5}
+.micro-controls{min-width:0;align-self:stretch}
+.micro-controls h3{font-size:1.1rem;margin:0 0 8px}
+.micro-controls .control{margin:12px 0 16px}
+.micro-controls .control label{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.micro-controls .control label span{font-weight:700;color:#195d49;font-variant-numeric:tabular-nums}
+.micro-controls #stain{width:100%;max-width:100%;min-width:0}
+.micro-controls input[type="range"]{padding:0}
+.micro-model-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.micro-model-actions button{min-height:44px;white-space:normal}
+.micro-model-actions button[aria-pressed="true"]{background:#e1eedb;border-color:#69946d;color:#174b37}
+.micro-specimen{margin-bottom:20px}
+.micro-specimen-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.micro-specimen-head h2{margin:0;overflow-wrap:anywhere}
+.micro-specimen-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px 18px}
+.micro-specimen-fields .field{min-width:0;overflow-wrap:anywhere;margin:0}
+.micro-specimen .note{margin-bottom:0}
+.micro-viral-alert{border-left:4px solid #b08b43;background:#f8f1e1;color:#654812;border-radius:9px;padding:12px 15px;margin:0 0 16px;font-weight:650}
+.micro-virus-note{color:#486056;line-height:1.6}
+@media(max-width:1100px){.microscopy-workspace.micro-compare{grid-template-columns:minmax(0,1fr)}.micro-pane,.micro-compare .micro-pane{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}}
+@media(max-width:600px){.micro-selection{gap:12px}.micro-profile-actions{justify-content:flex-start}.micro-mode-switch{gap:6px}.micro-mode-btn{flex-direction:column;gap:5px;padding:8px 5px;line-height:1.3;font-size:.9rem;min-height:64px}.micro-view .caption{min-height:0}.micro-model-actions button{flex:1 1 auto}}
+@media(forced-colors:active){.micro-mode-btn[aria-pressed="true"]{border:3px solid Highlight}}
