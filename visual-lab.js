@@ -51,7 +51,7 @@ function drawModel(){
  }).sort((a,b)=>a.depth-b.depth);
  for(const o of items){if(o.kind==="sphere"){const r=Math.max(1,o.r*o.p.s),light=c.createRadialGradient(o.p.x-r*.35,o.p.y-r*.4,r*.04,o.p.x,o.p.y,r);light.addColorStop(0,"#eef7dd");light.addColorStop(.38,o.color);light.addColorStop(1,"#385c50");c.fillStyle=light;c.beginPath();c.arc(o.p.x,o.p.y,r,0,Math.PI*2);c.fill();c.strokeStyle="#081e2444";c.lineWidth=1;c.stroke()}
  else{const r=o.r*(o.a.s+o.b.s)/2;c.lineCap="round";c.strokeStyle="#183d34";c.lineWidth=r*2.22;c.beginPath();c.moveTo(o.a.x,o.a.y);c.lineTo(o.b.x,o.b.y);c.stroke();c.strokeStyle=o.color;c.lineWidth=r*2;c.stroke();c.strokeStyle="#efffed44";c.lineWidth=Math.max(1,r*.34);c.beginPath();c.moveTo(o.a.x-r*.2,o.a.y-r*.25);c.lineTo(o.b.x-r*.2,o.b.y-r*.25);c.stroke()}}
- if(modelLabels){c.fillStyle="#e7f1e6";c.font="600 16px sans-serif";c.textAlign="left";c.fillText("Representative geometry • not to scale",18,28);c.fillStyle="#b0d6bd";c.font="14px sans-serif";c.fillText(m.type==="Virus"?"Conceptual virion, not an optical specimen":(m.trait||shapeTraits[m.shape]||"Schematic morphology").slice(0,84),18,h-20,w-36)}
+ if(modelLabels){c.fillStyle="#e7f1e6";c.font="600 22px sans-serif";c.textAlign="left";c.fillText("Representative geometry • not to scale",18,32,w-36);c.fillStyle="#b0d6bd";c.font="500 20px sans-serif";c.fillText(m.type==="Virus"?"Conceptual virion, not an optical specimen":(m.trait||shapeTraits[m.shape]||"Schematic morphology").slice(0,84),18,h-20,w-36)}
 }
 function modelPage(){
  const m=profileById(modelId)||microbes[0];return heading(sectionName("model3d"),t("Explore a rotating, zoomable 3D teaching model for every encyclopedia entry. Morphologies are representative, not measured specimens.","Terokai model 3D yang boleh diputar dan dizum untuk setiap entri ensiklopedia. Morfologi adalah ilustrasi.","旋转和缩放百科每个条目的三维教学模型。形态为代表性示意，并非实测标本。"))+
@@ -102,7 +102,7 @@ function drawInfection(){
    else if(defenceIndex===2){for(let i=0;i<7;i++){let y=h*.27+i*h*.083;c.lineWidth=4;c.beginPath();c.moveTo(w*.82,y);c.bezierCurveTo(w*.65,y-28,w*.52,y+23,w*.44,y+4);c.stroke();c.beginPath();c.moveTo(w*.59,y+5);c.lineTo(w*.5,y+17);c.stroke()}}
    else{for(let i=0;i<23;i++){let y=h*.17+(i%11)*h*.065,x=w*(.36+(i%3)*.067)+Math.sin(i*2)*9;c.save();c.translate(x,y);c.rotate(i*.78);c.fillStyle="#287e69";c.beginPath();c.ellipse(0,0,7,4,0,0,7);c.fill();c.restore();if(defenceIndex===1){c.strokeStyle="#75a889";c.globalAlpha=.4; c.beginPath();c.arc(x,y,10+Math.sin(p*4+i)*5,0,7);c.stroke();c.globalAlpha=1}}}
   }
-  c.fillStyle="#304538";c.font="600 14px sans-serif";c.textAlign="left";c.fillText(withDef?tr3(d.action):"Conceptual pathogen interaction",12,h-12,w-24);
+  c.fillStyle="#304538";c.font="600 20px sans-serif";c.textAlign="left";c.fillText(withDef?tr3(d.action):"Conceptual pathogen interaction",12,h-12,w-24);
  }
  const step=Math.min(3,Math.floor(phase+.18));$("#infection-stage").textContent=route.stages[step];$("#infection-range").value=phase;
 }
@@ -175,8 +175,8 @@ function drawMoa(now=0){
  let targets=[];
  switch(g.targetType){case"wall":targets=[V(cx+rx-3,cy,0),V(cx,cy-ry+3,0)];break;case"membrane":targets=[V(cx-rx+15,cy,0),V(cx,cy+ry-15,0)];break;case"rna":targets=[V(cx-61,cy-19,0)];break;case"respiration":targets=[V(mx,my,0)];break;case"division":targets=[V(cx-12,cy-9,0)];break;case"entry":targets=[V(cx,cy+ry,0)];break;case"signal":targets=[V(cx+rx*.47,cy-ry*.46,0),V(cx-80,cy+65,0)];break;case"multi":targets=[V(cx-61,cy-19,0),V(mx,my,0),V(cx-rx+15,cy,0),V(cx+rx*.4,cy-ry*.55,0)];break;default:targets=[V(cx+15,cy-45,0),V(cx-45,cy+73,0)]}
  for(let i=0;i<targets.length;i++){const {x,y}=targets[i];c.strokeStyle="#e74e41";c.lineWidth=4;c.beginPath();c.arc(x,y,23+p*11,0,7);c.stroke();c.globalAlpha=.38*(1-p);c.fillStyle="#ed5c45";c.beginPath();c.arc(x,y,36,0,7);c.fill();c.globalAlpha=1;c.strokeStyle="#ce4a3e";c.lineWidth=3;c.beginPath();c.moveTo(x-8,y-8);c.lineTo(x+8,y+8);c.moveTo(x+8,y-8);c.lineTo(x-8,y+8);c.stroke()}
- c.fillStyle="#f1f6e5";c.font="bold 17px sans-serif";c.textAlign="center";c.fillText("FRAC "+g.code+" · "+g.target,cx,32,w-25);
- c.fillStyle="#d0e3ce";c.font="14px sans-serif";c.fillText("Cell schematic  •  highlighted target  •  not to scale",cx,h-17,w-20);
+ c.fillStyle="#f1f6e5";c.font="600 24px sans-serif";c.textAlign="center";c.fillText("FRAC "+g.code+" · "+g.target,cx,32,w-25);
+ c.fillStyle="#d0e3ce";c.font="500 20px sans-serif";c.fillText("Cell schematic  •  highlighted target  •  not to scale",cx,h-17,w-20);
 }
 function visualClick(d){
  if(d.fungicideprofile){moaPathogen=d.fungicideprofile;$('#detail').close();go('fungicides');return true}

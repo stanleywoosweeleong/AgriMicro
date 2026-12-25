@@ -4,6 +4,10 @@ A dependency-free, mobile-responsive educational web app for tropical agricultur
 
 **Live:** https://stanleywoosweeleong.github.io/AgriMicro/
 
+## Version 3.1 — readability update
+
+Larger, higher-contrast body copy and form controls; clearer heading weights; readable footnotes, reference text, labels and tables; wider navigation; single-column cards and stacked infection diagrams on small screens. Text is sized in relative units and respects browser zoom. Content, simulations and saved notebook data remain unchanged.
+
 ## Version 3.0
 
 - **114 organism and functional-group profiles**: bacteria, fungi, oomycetes, archaea, cyanobacteria, protists and plant viruses. Entries include descriptions, mechanisms, agricultural context, morphology and linked references. These are not 114 verified individual species; some are genera, species complexes or functional groups.
