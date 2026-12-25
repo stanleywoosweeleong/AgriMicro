@@ -4,6 +4,11 @@ A dependency-free, mobile-responsive educational web app for tropical agricultur
 
 **Live:** https://stanleywoosweeleong.github.io/AgriMicro/
 
+## Version 3.5.13 — FRAC 4 evidence and visible resistance cautions
+- Metalaxyl-M (mefenoxam) is a documented biological match for *Phytophthora palmivora*, with both sensitivity and resistance in the 2025 Thai durian isolate survey. Counts follow Table 4.
+- Distinguishes papaya field evidence for metalaxyl-M from historical Malaysian durian field evidence for metalaxyl. Both are FRAC 4; cross-resistance prevents treating them as a rotation.
+- Adds dimethomorph reduced-sensitivity observation and shows all scoped caution ingredients without expanding a disclosure. Selected-pair observations appear before the rotation panel. No field efficacy is inferred from laboratory findings and Malaysian label approval remains unverified.
+
 ## Version 3.5.12 — editorial localization and scientific typography
 
 - Complete Bahasa Melayu and Chinese descriptions and mechanisms for all 122 organism profiles, including localized habitat, morphology, function, crop contexts and condition look-alikes.

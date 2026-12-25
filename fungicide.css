@@ -56,7 +56,12 @@
 .rotation-result.lab {background:#e1ebf5;color:#27496b}
 .rotation-result.positive {background:#dcebd5;color:#1b4e29}
 .rotation-cautions {margin:1rem 0;border:1px solid #d5b779;border-radius:10px;overflow:hidden;background:#fcf4dd}
-.rotation-cautions summary {padding:.85rem;cursor:pointer;font-weight:700;color:#704c10}
+.rotation-cautions-heading {padding:.85rem;color:#704c10}
+.rotation-cautions-heading h3 {font-size:1.12rem;margin:0 0 .35rem}
+.rotation-cautions-heading p {font-size:.92rem;line-height:1.5;margin:0}
+.rotation-caution-badges {display:flex;flex-wrap:wrap;gap:.35rem;justify-content:flex-start}
+.rotation-option .rotation-caution-badges {flex:0 1 auto;min-width:0}
+.rotation-cautions .rotation-option {border-color:#e5d6ac}
 .rotation-management article+article {margin-top:.8rem;padding-top:.8rem;border-top:1px solid #dce5d8}
 .rotation-management p,.rotation-empty p {margin:.35rem 0;line-height:1.55}
 .rotation-rule {margin:.95rem 0 0;font-size:.92rem;line-height:1.55;color:#3f584a}

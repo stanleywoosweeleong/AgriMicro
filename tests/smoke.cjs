@@ -44,8 +44,8 @@ assert.ok(run('microbes.every(m=>refsFor(m).every(r=>refs[r]))'));
 console.log('PASS: 122 geometry models, all infection/defence scene combinations, all FRAC target animations and compatibility checks.');
 assert.ok(run('efficacyRows.every(r=>profileById(r.pathogen)&&ingredientEntry(r.ingredient)&&refs[r.source]&&evidenceKinds[r.kind])'));
 assert.equal(run('pairState(profileById("phytophthora"),ingredientEntry("Difenoconazole")).kind'),'mismatch');
-assert.equal(run('pairState(profileById("phytophthora"),ingredientEntry("Dimethomorph")).kind'),'lab');
-assert.equal(run('pairState(profileById("phytophthora"),ingredientEntry("Metalaxyl-M (mefenoxam)")).kind'),'resistance');
+assert.equal(run('pairState(profileById("phytophthora"),ingredientEntry("Dimethomorph")).kind'),'mixed');
+assert.equal(run('pairState(profileById("phytophthora"),ingredientEntry("Metalaxyl-M (mefenoxam)")).kind'),'mixed');
 assert.equal(run('pairState(profileById("pnicotianae"),ingredientEntry("Fosetyl-Al")).kind'),'mixed');
 assert.equal(run('pairState(profileById("rhizoctonia"),ingredientEntry("Azoxystrobin")).kind'),'field');
 assert.equal(run('pairState(profileById("phytophthora"),ingredientEntry("Boscalid")).kind'),'unknown');
@@ -58,7 +58,7 @@ console.log('PASS: exact ingredient/pathogen lookup, no evidence inheritance acr
 console.log(run('JSON.stringify({observations:efficacyRows.length,pairs:new Set(efficacyRows.map(r=>r.pathogen+"|"+r.ingredient)).size,pathogens:new Set(efficacyRows.map(r=>r.pathogen)).size,ingredients:ingredientCatalog().length,references:Object.keys(refs).length})'));
 assert.equal(run('efficacyRows.filter(r=>studyScope(r)==="Unclassified study context").map(r=>r.pathogen+"|"+r.source+"|"+r.ingredient).join(";")'),'');
 assert.equal(run('compareRotation(profileById("phytophthora"),"Durian · root rot","Dimethomorph","mandipropamid").kind'),'same');
-assert.equal(run('compareRotation(profileById("phytophthora"),"Durian · root rot","Dimethomorph","Oxathiapiprolin").kind'),'research');
+assert.equal(run('compareRotation(profileById("phytophthora"),"Durian · root rot","Dimethomorph","Oxathiapiprolin").kind'),'caution');
 assert.equal(run('scopedCandidates(profileById("phytophthora"),"Durian · patch / stem canker").map(x=>x.a.name).join(",")'),'Potassium phosphonate');
 assert.equal(run('compareRotation(profileById("rhizoctonia"),"Rice · sheath blight","Azoxystrobin","Flutolanil").kind'),'field');
 assert.equal(run('compareRotation(profileById("rhizoctonia"),"Rice · sheath blight","Thifluzamide","Flutolanil").kind'),'same');
@@ -93,7 +93,7 @@ assert.match(el('#main').innerHTML,/Select a matching organism/);
 run('chooseFinderProfile("rhizoctonia")');
 assert.match(el('#main').innerHTML,/value="rhizoctonia" selected/);
 assert.match(el('#main').innerHTML,/Rice · sheath blight/);
-assert.match(el('#main').innerHTML,/7<\/b> activity records/);
+assert.match(el('#main').innerHTML,/7<\/b> unflagged activity candidates/);
 run('resetPathogenFinder("bacillus");selectEfficacyPathogen("bacillus");render()');
 assert.match(el('#main').innerHTML,/value="all" selected/);assert.match(el('#main').innerHTML,/value="bacillus" selected/);
 run('for(let l of ["en","ms","zh"]){lang=l;for(let scope of ["pathogens","all"]){pathogenFinder.scope=scope;pathogenFinder.query="rice";pathogenFinder.crop="";render();if(!document.querySelector("#main").innerHTML.includes("pathogen-search"))throw Error(l)}}');
@@ -152,7 +152,7 @@ assert.equal(run('infectionPlay'),false);assert.equal(phaseButtons[3].pressed,'t
 console.log('PASS: infection stage pills, accessible pressed state, slider description, stage counter and click-to-pause synchronization.');
 
 // Reverse lookup, exact chemical spectrum with scoped evidence and persistent warnings.
-assert.equal(run('ingredientCatalog().reduce((n,a)=>n+reverseMatches(a.name).reduce((i,x)=>i+x.state.rows.length,0),0)'),91);
+assert.equal(run('ingredientCatalog().reduce((n,a)=>n+reverseMatches(a.name).reduce((i,x)=>i+x.state.rows.length,0),0)'),97);
 assert.equal(run('ingredientCatalog().reduce((n,a)=>n+reverseMatches(a.name).length,0)'),70);
 assert.equal(run('reverseMatches("Azoxystrobin").length'),7);
 assert.equal(run('reverseRows("Azoxystrobin","","field").map(x=>x.m.id).sort().join(",")'),'pyricularia,rhizoctonia');
@@ -179,7 +179,7 @@ for(const lang of ['en','ms','zh']){
  c.testLang=lang;run('lang=testLang;for(const a of ingredientCatalog()){setEvidenceIngredient(a.name);reverseScope="";reverseFilter="all";reverseFungicideHTML()}');
 }
 run('lang="en";fungicideMode="ingredient";bioClick({bioChemical:"rhizoctonia",bioScope:"Rice · sheath blight"})');assert.equal(run('fungicideMode'),'pathogen');
-console.log('PASS: reverse exact ingredient coverage (91 records / 70 pairs), crop and evidence filters, warning-only matches, no FRAC extrapolation, all 46 ingredients in 3 languages, preserving the chosen ingredient and crop in the rotation view.');
+console.log('PASS: reverse exact ingredient coverage (97 records / 70 pairs), crop and evidence filters, warning-only matches, no FRAC extrapolation, all 46 ingredients in 3 languages, preserving the chosen ingredient and crop in the rotation view.');
 
 // Unified virtual microscopy: same specimen, three modes, intact profile links and virus guardrails.
 assert.equal(run('sections.filter(s=>s[0]==="microscope").length'),1);
@@ -215,7 +215,7 @@ run('lang="en";page="fungicides";fungicideMode="pathogen";moaPathogen="phytophth
 assert.equal(run('pairState(profileById("phytophthora"),ingredientEntry("Azoxystrobin")).kind'),'lab');
 assert.match(el('#main').innerHTML,/88.89% disease control/);
 assert.match(el('#main').innerHTML,/not either ingredient alone/);
-assert.equal(run('efficacyRows.length'),91);
+assert.equal(run('efficacyRows.length'),97);
 run('reverseClick({fungicideMode:"ingredient"})');assert.match(el('#main').innerHTML,/Related greenhouse evidence/);
 assert.equal(run('reverseMatches("Azoxystrobin").length'),7);
 console.log("PASS: separate related greenhouse mixture context without elevating single-ingredient grade or counts.");
@@ -373,3 +373,23 @@ assert.match(run('scientificHTML(profileById("streptomyces"))'),/<\/i> spp\./);
 assert.match(run('scientificHTML(profileById("fusarium"))'),/<\/i> species complex/);
 assert.match(run('scientificHTML(profileById("xoo"))'),/<\/i> pv\. <i/);
 console.log("PASS: all 122 profiles have bilingual descriptions/mechanisms and localized morphology, habitat, function, crop context; all condition alternatives translated; Latin-only italics.");
+
+// FRAC 4: distinct ingredient identity, positive and caution observations, no crop extrapolation.
+assert.equal(run('pairState(profileById("phytophthora"),ingredientEntry("Metalaxyl")).kind'),'mixed');
+assert.equal(run('pairState(profileById("phytophthora"),ingredientEntry("Metalaxyl-M (mefenoxam)")).kind'),'mixed');
+assert.equal(run('evidenceFor("phytophthora","Metalaxyl-M (mefenoxam)").filter(r=>r.kind==="field").map(studyScope).join()'),'Papaya · root rot');
+assert.equal(run('evidenceFor("phytophthora","Metalaxyl").filter(r=>r.kind==="field").map(studyScope).join()'),'Durian · root rot');
+assert.equal(run('scopedCandidates(profileById("phytophthora"),"Durian · root rot").find(x=>x.a.name==="Metalaxyl-M (mefenoxam)").support'),'');
+assert.equal(run('scopedCandidates(profileById("phytophthora"),"Durian · fruit / stem / branch rot").find(x=>x.a.name==="Metalaxyl-M (mefenoxam)").support'),'lab');
+assert.equal(run('scopedCandidates(profileById("phytophthora"),"Papaya · root rot").find(x=>x.a.name==="Metalaxyl-M (mefenoxam)").caution'),true);
+assert.equal(run('compareRotation(profileById("phytophthora"),"Durian · root rot","Metalaxyl","Metalaxyl-M (mefenoxam)").kind'),'same');
+assert.equal(run('compareRotation(profileById("phytophthora"),"Papaya · root rot","Metalaxyl-M (mefenoxam)","Potassium phosphonate").kind'),'caution');
+run('lang="en";page="fungicides";fungicideMode="pathogen";moaPathogen="phytophthora";setEvidenceIngredient("Metalaxyl-M (mefenoxam)");rotationState.pathogen="phytophthora";rotationState.scope="Durian · root rot";render()');
+assert.match(el('#main').innerHTML,/Biological target match/);
+assert.match(el('#main').innerHTML,/47 resistant, 1 moderately resistant, 33 sensitive/);
+assert.match(el('#main').innerHTML,/97.9–99.4%/);
+assert.match(el('#main').innerHTML,/<section class="rotation-cautions"/);
+assert.match(el('#main').innerHTML,/<section class="rotation-cautions"[\s\S]*?data-eff-ingredient="Metalaxyl-M \(mefenoxam\)"/);
+assert.ok(el('#main').innerHTML.indexOf('Evidence observations')<el('#main').innerHTML.indexOf('id="rotation-panel"'));
+assert.equal(run('reverseRows("Metalaxyl-M (mefenoxam)","Papaya · root rot","field")[0].flag'),true);
+console.log("PASS: FRAC 4 exact ingredient evidence, visible cautions, Thai isolate counts, distinct papaya/durian field context and cross-resistance.");
