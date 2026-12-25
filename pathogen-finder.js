@@ -11,7 +11,7 @@ function finderCropLabel(value){
  const atlas=cropAtlas.find(c=>finderCropKey(c.key)===finderCropKey(value));
  if(atlas)return cropName(atlas);
  const title=value.replace(/\b\w/g,c=>c.toUpperCase()).replace(/\bAnd\b/g,"and");
- return L(title);
+ return cropContextWords[value.toLowerCase()]?.[lang==="ms"?0:1]&&lang!=="en"?localizedCropContext(value):L(title);
 }
 function finderProfileCrops(m){
  const values=[...String(m.crops||"").split(","),...conditions.filter(c=>c.organism===m.id).map(c=>c.crop),...rotationContexts(m).flatMap(s=>s.split(" · ")[0].split("/"))];
@@ -60,7 +60,7 @@ function finderStatusHTML(m,matches){
  const total=finderBase().length,filtering=Boolean(pathogenFinder.query.trim()||pathogenFinder.crop);
  const count=matches.length+' / '+total+' '+t("organisms · A–Z","organisma · A–Z","种生物 · A–Z");
  const outside=!matches.some(x=>x.id===m.id);
- return '<span>'+esc(count)+'</span>'+(outside?'<span class="finder-current">'+t("Current assessment:","Penilaian semasa:","当前评估：")+' <b>'+esc(m.name)+'</b>. '+t("Choose a result to change it.","Pilih hasil untuk menukarnya.","选择结果以更改。")+'</span>':filtering?'<span>'+t("Select a result to view ingredient evidence.","Pilih hasil untuk melihat bukti perawis.","选择结果查看成分证据。")+'</span>':'');
+ return '<span>'+esc(count)+'</span>'+(outside?'<span class="finder-current">'+t("Current assessment:","Penilaian semasa:","当前评估：")+' <b>'+organismHTML(m)+'</b>. '+t("Choose a result to change it.","Pilih hasil untuk menukarnya.","选择结果以更改。")+'</span>':filtering?'<span>'+t("Select a result to view ingredient evidence.","Pilih hasil untuk melihat bukti perawis.","选择结果查看成分证据。")+'</span>':'');
 }
 function finderResultsHTML(m,matches){
  if(!pathogenFinder.query.trim()&&!pathogenFinder.crop)return "";
@@ -68,7 +68,7 @@ function finderResultsHTML(m,matches){
  const list=matches.slice(0,8).map(x=>{
   const n=finderRecordCount(x), disease=conditions.find(c=>c.organism===x.id&&(!pathogenFinder.crop||finderCropKey(c.crop)===pathogenFinder.crop));
   const context=disease?tr3(disease.title):(x.function||L(x.type));
-  return '<button type="button" class="finder-result'+(x.id===m.id?' active':'')+'" data-finder-profile="'+esc(x.id)+'" aria-pressed="'+(x.id===m.id)+'"><span class="finder-result-main"><b>'+esc(x.name)+'</b><small>'+esc(context)+' · '+esc(L(x.type))+'</small></span><span class="finder-evidence">'+n+' '+(isBeneficialTarget(x)?t("compatibility records","rekod keserasian","相容性记录"):t("recorded ingredients","perawis direkodkan","有记录的成分"))+'</span><span aria-hidden="true" class="finder-chevron">›</span></button>';
+  return '<button type="button" class="finder-result'+(x.id===m.id?' active':'')+'" data-finder-profile="'+esc(x.id)+'" aria-pressed="'+(x.id===m.id)+'"><span class="finder-result-main"><b>'+organismHTML(x)+'</b><small>'+esc(context)+' · '+esc(L(x.type))+'</small></span><span class="finder-evidence">'+n+' '+(isBeneficialTarget(x)?t("compatibility records","rekod keserasian","相容性记录"):t("recorded ingredients","perawis direkodkan","有记录的成分"))+'</span><span aria-hidden="true" class="finder-chevron">›</span></button>';
  }).join("");
  return '<div class="finder-results">'+list+'</div>'+(matches.length>8?'<p class="finder-more">'+t("First 8 results shown. The alphabetical dropdown includes every match.","8 hasil pertama. Senarai abjad mengandungi semua padanan.","显示前 8 项；下拉列表包含所有匹配项。")+'</p>':'');
 }

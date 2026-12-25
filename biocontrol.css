@@ -16,7 +16,7 @@
 .bio-critical p{margin:.3rem 0}
 .bio-results{margin-bottom:1.6rem}
 .bio-results-heading{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:.6rem;margin:1rem 0 .5rem}
-.bio-results-heading h2{font-style:italic;margin:0 0 .2rem}
+.bio-results-heading h2{font-style:normal;margin:0 0 .2rem}
 .bio-results-heading p{margin:0}
 .bio-stats{display:flex;flex-wrap:wrap;gap:.5rem;margin:.85rem 0}
 .bio-stats span{background:#e1ecd8;color:#214c36;font-size:.94rem;padding:.45rem .65rem;border-radius:8px}

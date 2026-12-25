@@ -3,7 +3,7 @@ let elements=new Map(),storage=new Map(); const noop=()=>{},ctx=new Proxy({creat
 const el=(selector)=>{if(!elements.has(selector))elements.set(selector,{innerHTML:'',textContent:'',value:({"#colonies":"85","#dilution":"0.00001","#volume":"1","#abundance":"40,30,20,10","#pop":"5","#rate":"3"})[selector]||'',dataset:{},attrs:{},getAttribute(k){return this.attrs[k]??null},setAttribute(k,v){this.attrs[k]=String(v)},width:700,height:490,getContext:()=>ctx,classList:{add:noop,remove:noop,toggle:noop},querySelectorAll:()=>[],addEventListener:noop,showModal:noop,close:noop,hasAttribute:()=>false});return elements.get(selector)};
 const document={querySelector:el,querySelectorAll:()=>[],addEventListener:noop,documentElement:{lang:'en'},createTreeWalker:()=>({nextNode:()=>null})};
 let c=vm.createContext({console,document,window:{addEventListener:noop,scrollTo:noop},navigator:{onLine:true},URLSearchParams,location:{hash:'#fungicides',search:'?pathogen=rhizoctonia',protocol:'file:'},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},performance,requestAnimationFrame:()=>1,cancelAnimationFrame:noop,matchMedia:()=>({matches:true}),NodeFilter:{SHOW_TEXT:4},setTimeout:noop});
-for(let file of ['data.js','expansion.js','i18n.js','v3-data.js','encyclopedia.js','v2.js','v3.js','fungicide-evidence.js','visual-lab.js','rotation.js','pathogen-finder.js','biocontrol-data.js','biocontrol-match.js','beneficial-protection.js','thumbnail-images.js','virus-images.js','virus-morphology.js','app.js'])vm.runInContext(fs.readFileSync(require('path').join(__dirname,'..',file),'utf8'),c,{filename:file});
+for(let file of ['data.js','expansion.js','i18n.js','v3-data.js','encyclopedia.js','v2.js','v3.js','fungicide-evidence.js','visual-lab.js','rotation.js','pathogen-finder.js','biocontrol-data.js','biocontrol-match.js','beneficial-protection.js','thumbnail-images.js','virus-images.js','virus-morphology.js','profile-localization.js','app.js'])vm.runInContext(fs.readFileSync(require('path').join(__dirname,'..',file),'utf8'),c,{filename:file});
 function run(s){return vm.runInContext(s,c)}
 assert.equal(run('moaPathogen'),'rhizoctonia');
 assert.equal(run('page'),'fungicides');
@@ -88,7 +88,7 @@ assert.equal(run('finderMatches("","rice","pathogens").every(m=>finderProfileCro
 assert.equal(run('finderMatches("ZQZZNONEXISTENT","","pathogens").length'),0);
 run('lang="en";page="fungicides";moaPathogen="dsolani";pathogenFinder.query="Rhiozoctonia";pathogenFinder.crop="";pathogenFinder.scope="pathogens";render()');
 assert.match(el('#main').innerHTML,/data-finder-profile="rhizoctonia"/);
-assert.match(el('#main').innerHTML,/Current assessment:<\/span>|Current assessment: <b>Dickeya solani/);
+assert.match(el('#main').innerHTML,/Current assessment:<\/span>|Current assessment: <b>(?:<i class="scientific-name">)?Dickeya solani/);
 assert.match(el('#main').innerHTML,/Select a matching organism/);
 run('chooseFinderProfile("rhizoctonia")');
 assert.match(el('#main').innerHTML,/value="rhizoctonia" selected/);
@@ -356,3 +356,20 @@ assert.ok(compareHTML.indexOf('data-compare-controls="optical"')<compareHTML.ind
 assert.equal((compareHTML.match(/<details class="card micro-controls micro-compare-control"/g)||[]).length,2);
 assert.match(compareHTML,/micro-title-compact">Compare</);
 console.log('PASS: both comparison canvases precede separate expandable controls; compact localized mode labels.');
+
+// Every profile now has both localized prose fields, morphology, function, habitat and crop context.
+for(const language of ["ms","zh"]){
+ c.locale=language;
+ assert.ok(run('lang=locale;microbes.every(m=>["desc","mechanism"].every(k=>profileTranslations[m.id]?.[lang]?.[k]&&P(m,k)!==m[k]))'));
+ assert.ok(run('microbes.every(m=>["function","habitat","trait"].every(k=>uiTranslations[m[k]]?.[lang==="ms"?0:1]))'));
+ assert.ok(run('microbes.every(m=>P(m,"crops").length>0)'));
+ assert.ok(run('conditions.every(x=>conditionAlternativeTranslations[x.id]?.[lang])'));
+}
+run('lang="en"');
+assert.equal(run('scientificHTML(profileById("bacillus"))'),'<i class="scientific-name">Bacillus subtilis</i>');
+assert.equal(run('scientificHTML(profileById("prsv"))'),'Papaya ringspot virus (PRSV)');
+assert.equal(run('scientificHTML(profileById("protflag"))'),'Bacterivorous soil flagellates (functional group)');
+assert.match(run('scientificHTML(profileById("streptomyces"))'),/<\/i> spp\./);
+assert.match(run('scientificHTML(profileById("fusarium"))'),/<\/i> species complex/);
+assert.match(run('scientificHTML(profileById("xoo"))'),/<\/i> pv\. <i/);
+console.log("PASS: all 122 profiles have bilingual descriptions/mechanisms and localized morphology, habitat, function, crop context; all condition alternatives translated; Latin-only italics.");

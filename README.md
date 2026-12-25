@@ -4,6 +4,12 @@ A dependency-free, mobile-responsive educational web app for tropical agricultur
 
 **Live:** https://stanleywoosweeleong.github.io/AgriMicro/
 
+## Version 3.5.12 — editorial localization and scientific typography
+
+- Complete Bahasa Melayu and Chinese descriptions and mechanisms for all 122 organism profiles, including localized habitat, morphology, function, crop contexts and condition look-alikes.
+- Scientific genus/species names remain intact and italicized; ordinary translated names, virus names, rank qualifiers and functional-group labels remain upright.
+- Translated educational controls, quiz content, infection stages, biological input descriptions, and FRAC mode-of-action titles, targets and limitations. Original research citations, standardized active-ingredient identifiers and evidence values are retained.
+
 ## Version 3.5.11 — one-tap microscopy colour modes
 
 - Two directly accessible Brightfield and Teaching contrast buttons replace the optical colour-mode dropdown in both Microscope and Compare views.

@@ -92,7 +92,7 @@ input::placeholder,textarea::placeholder { color: #52655b; opacity: 1; }
 }
 .module .open { font-weight: 650; }
 .microbody { padding: 18px; gap: 10px; }
-.microbody h3 { font-style: italic; }
+.microbody h3 { font-style: normal; }
 .microbody .row { row-gap: 8px; }
 .microbody .row:first-child { justify-content: space-between; }
 .microbody p,.entry-text,.condition-card p,.refline,.reference { overflow-wrap: anywhere; }
@@ -308,7 +308,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px
 .micro-thumbnail figcaption{padding:5px 10px 7px;background:#19332d;color:#e0eee2;font-size:.8125rem;font-weight:500;line-height:1.35;text-align:center;overflow-wrap:anywhere}
 .micro-name-block{display:flex;flex-direction:column;gap:4px;min-width:0}
 .microbody h3.micro-name{margin:0;overflow-wrap:anywhere;font-style:normal;line-height:1.35}
-.micro-name.scientific-name,.micro-alternate.scientific-name{font-style:italic!important}
+.scientific-name{font-style:italic!important}
 .micro-name.localized-name,.micro-name.virus-name,.micro-alternate.localized-name,.micro-alternate.virus-name{font-style:normal}
 .microbody h3.localized-name{font-weight:700;line-height:1.4;letter-spacing:0}
 .micro-alternate{font-size:var(--small-size);line-height:1.45;color:var(--muted);font-weight:500;overflow-wrap:anywhere}
