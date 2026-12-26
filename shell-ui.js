@@ -104,6 +104,8 @@
   const ts=$('#textsize');
   if(ts)ts.addEventListener('click',()=>{
    fs=STEPS[(STEPS.indexOf(fs)+1)%STEPS.length];save('agrimicro-textsize',fs);applyTextSize();
+   /* The words drawn inside a picture are not page text, so the pictures are drawn again to follow this setting. */
+   window.redrawCanvases?.();
   });
   const lb=$('#language');
   if(lb)lb.addEventListener('click',()=>{

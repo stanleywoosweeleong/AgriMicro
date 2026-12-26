@@ -51,7 +51,15 @@ function drawModel(){
  }).sort((a,b)=>a.depth-b.depth);
  for(const o of items){if(o.kind==="sphere"){const r=Math.max(1,o.r*o.p.s),light=c.createRadialGradient(o.p.x-r*.35,o.p.y-r*.4,r*.04,o.p.x,o.p.y,r);light.addColorStop(0,"#eef7dd");light.addColorStop(.38,o.color);light.addColorStop(1,"#385c50");c.fillStyle=light;c.beginPath();c.arc(o.p.x,o.p.y,r,0,Math.PI*2);c.fill();c.strokeStyle="#081e2444";c.lineWidth=1;c.stroke()}
  else{const r=o.r*(o.a.s+o.b.s)/2;c.lineCap="round";c.strokeStyle="#183d34";c.lineWidth=r*2.22;c.beginPath();c.moveTo(o.a.x,o.a.y);c.lineTo(o.b.x,o.b.y);c.stroke();c.strokeStyle=o.color;c.lineWidth=r*2;c.stroke();c.strokeStyle="#efffed44";c.lineWidth=Math.max(1,r*.34);c.beginPath();c.moveTo(o.a.x-r*.2,o.a.y-r*.25);c.lineTo(o.b.x-r*.2,o.b.y-r*.25);c.stroke()}}
- if(modelLabels){c.fillStyle="#e7f1e6";c.font="600 22px sans-serif";c.textAlign="left";c.fillText(L("Representative geometry • not to scale"),18,32,w-36);c.fillStyle="#b0d6bd";c.font="500 20px sans-serif";c.fillText(m.type==="Virus"?L("Conceptual virion, not an optical specimen"):(P(m,"trait")||L(shapeTraits[m.shape]||"Schematic morphology")).slice(0,84),18,h-20,w-36)}
+ if(modelLabels){
+  /* Both lines follow the reader's text size, so each is broken to the width it has. */
+  const titleF=canvasUnits(cv,17),noteF=canvasUnits(cv,17);
+  c.textAlign="left";c.fillStyle="#e7f1e6";c.font="600 "+titleF+"px sans-serif";
+  canvasLines(c,L("Representative geometry • not to scale"),w-36).forEach((line,i)=>c.fillText(line,18,Math.round(titleF*1.35)+i*Math.round(titleF*1.25),w-36));
+  c.fillStyle="#b0d6bd";c.font="500 "+noteF+"px sans-serif";
+  const noteLines=canvasLines(c,m.type==="Virus"?L("Conceptual virion, not an optical specimen"):(P(m,"trait")||L(shapeTraits[m.shape]||"Schematic morphology")).slice(0,84),w-36);
+  noteLines.forEach((line,i)=>c.fillText(line,18,h-Math.round(noteF*.7)-(noteLines.length-1-i)*Math.round(noteF*1.25),w-36));
+ }
 }
 function modelPane(m,part="all"){
  const title=t("Interactive 3D model","Model 3D interaktif","交互式三维模型");
@@ -154,7 +162,9 @@ function drawInfection(){
    else if(defenceIndex===2){for(let i=0;i<7;i++){let y=h*.27+i*h*.083;c.lineWidth=4;c.beginPath();c.moveTo(w*.82,y);c.bezierCurveTo(w*.65,y-28,w*.52,y+23,w*.44,y+4);c.stroke();c.beginPath();c.moveTo(w*.59,y+5);c.lineTo(w*.5,y+17);c.stroke()}}
    else{for(let i=0;i<23;i++){let y=h*.17+(i%11)*h*.065,x=w*(.36+(i%3)*.067)+Math.sin(i*2)*9;c.save();c.translate(x,y);c.rotate(i*.78);c.fillStyle="#287e69";c.beginPath();c.ellipse(0,0,7,4,0,0,7);c.fill();c.restore();if(defenceIndex===1){c.strokeStyle="#75a889";c.globalAlpha=.4; c.beginPath();c.arc(x,y,10+Math.sin(p*4+i)*5,0,7);c.stroke();c.globalAlpha=1}}}
   }
-  c.fillStyle="#304538";c.font="600 20px sans-serif";c.textAlign="left";c.fillText(withDef?tr3(d.action):t("Conceptual pathogen interaction","Interaksi konsep patogen","病原互作概念图"),12,h-12,w-24);
+  c.fillStyle="#304538";const sceneF=canvasUnits(cv,17);c.font="600 "+sceneF+"px sans-serif";c.textAlign="left";
+  const sceneLines=canvasLines(c,withDef?tr3(d.action):t("Conceptual pathogen interaction","Interaksi konsep patogen","病原互作概念图"),w-24);
+  sceneLines.forEach((line,i)=>c.fillText(line,12,h-Math.round(sceneF*.55)-(sceneLines.length-1-i)*Math.round(sceneF*1.25),w-24));
  }
  syncInfectionTimeline();
 }
@@ -229,7 +239,16 @@ function moaResults(){
 function drawMoa(now=0){
  const cv=$("#moa-canvas");if(!cv)return;const c=cv.getContext("2d"),w=cv.width,h=cv.height,g=fungicideGroups.find(x=>x.code===moaCode)||fungicideGroups[0],p=motionReduced()?0:Math.sin(now/500)*.5+.5;
  const grad=c.createRadialGradient(w*.45,h*.4,20,w*.5,h*.5,w*.6);grad.addColorStop(0,"#355b4c");grad.addColorStop(1,"#142a27");c.fillStyle=grad;c.fillRect(0,0,w,h);
- const cx=w*.5,cy=h*.48,rx=w*.29,ry=h*.32;
+ /* The cell is drawn between its two pieces of wording, which are as tall as the reader
+    asked for and may each run to two lines. */
+ const moaTitleF=canvasUnits(cv,17),moaNoteF=canvasUnits(cv,17);
+ c.font="600 "+moaTitleF+"px sans-serif";
+ const moaTitle=canvasLines(c,"FRAC "+g.code+" · "+L(g.target),w-28);
+ c.font="500 "+moaNoteF+"px sans-serif";
+ const moaNote=canvasLines(c,t("Cell schematic  •  highlighted target  •  not to scale","Skema sel  •  sasaran ditandakan  •  bukan skala","细胞示意图  •  已标出靶点  •  非比例图"),w-24);
+ const topBand=moaTitle.length*Math.round(moaTitleF*1.25)+Math.round(moaTitleF*.5),
+       footBand=moaNote.length*Math.round(moaNoteF*1.25)+Math.round(moaNoteF*.5);
+ const cx=w*.5,cy=topBand+(h-topBand-footBand)/2,rx=w*.29,ry=Math.min(h*.32,(h-topBand-footBand)/2-6);
  c.fillStyle="#9fb887";c.strokeStyle="#cadfa9";c.lineWidth=7;c.beginPath();c.ellipse(cx,cy,rx,ry,0,0,7);c.fill();c.stroke();c.strokeStyle="#506c50";c.lineWidth=8;c.beginPath();c.ellipse(cx,cy,rx-13,ry-13,0,0,7);c.stroke();c.fillStyle="#c4d6a7";c.beginPath();c.ellipse(cx,cy,rx-22,ry-22,0,0,7);c.fill();
  // Generic eukaryotic cell cutaway, not the selected organism's measured anatomy.
  c.fillStyle="#839cc2";c.strokeStyle="#4b6e9b";c.lineWidth=3;c.beginPath();c.ellipse(cx-61,cy-19,56,44,0,0,7);c.fill();c.stroke();
@@ -239,8 +258,10 @@ function drawMoa(now=0){
  let targets=[];
  switch(g.targetType){case"wall":targets=[V(cx+rx-3,cy,0),V(cx,cy-ry+3,0)];break;case"membrane":targets=[V(cx-rx+15,cy,0),V(cx,cy+ry-15,0)];break;case"rna":targets=[V(cx-61,cy-19,0)];break;case"respiration":targets=[V(mx,my,0)];break;case"division":targets=[V(cx-12,cy-9,0)];break;case"entry":targets=[V(cx,cy+ry,0)];break;case"signal":targets=[V(cx+rx*.47,cy-ry*.46,0),V(cx-80,cy+65,0)];break;case"multi":targets=[V(cx-61,cy-19,0),V(mx,my,0),V(cx-rx+15,cy,0),V(cx+rx*.4,cy-ry*.55,0)];break;default:targets=[V(cx+15,cy-45,0),V(cx-45,cy+73,0)]}
  for(let i=0;i<targets.length;i++){const {x,y}=targets[i];c.strokeStyle="#e74e41";c.lineWidth=4;c.beginPath();c.arc(x,y,23+p*11,0,7);c.stroke();c.globalAlpha=.38*(1-p);c.fillStyle="#ed5c45";c.beginPath();c.arc(x,y,36,0,7);c.fill();c.globalAlpha=1;c.strokeStyle="#ce4a3e";c.lineWidth=3;c.beginPath();c.moveTo(x-8,y-8);c.lineTo(x+8,y+8);c.moveTo(x+8,y-8);c.lineTo(x-8,y+8);c.stroke()}
- c.fillStyle="#f1f6e5";c.font="600 24px sans-serif";c.textAlign="center";c.fillText("FRAC "+g.code+" · "+L(g.target),cx,32,w-25);
- c.fillStyle="#d0e3ce";c.font="500 20px sans-serif";c.fillText(t("Cell schematic  •  highlighted target  •  not to scale","Skema sel  •  sasaran ditandakan  •  bukan skala","细胞示意图  •  已标出靶点  •  非比例图"),cx,h-17,w-20);
+ c.fillStyle="#f1f6e5";c.font="600 "+moaTitleF+"px sans-serif";c.textAlign="center";
+ moaTitle.forEach((line,i)=>c.fillText(line,cx,Math.round(moaTitleF*1.25)+i*Math.round(moaTitleF*1.25),w-28));
+ c.fillStyle="#d0e3ce";c.font="500 "+moaNoteF+"px sans-serif";
+ moaNote.forEach((line,i)=>c.fillText(line,cx,h-Math.round(moaNoteF*.6)-(moaNote.length-1-i)*Math.round(moaNoteF*1.25),w-24));
 }
 function visualClick(d){
  if(reverseClick(d))return true;

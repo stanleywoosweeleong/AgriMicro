@@ -169,7 +169,7 @@ function paintVirus(canvas,m,showLabel=true){
  const r=Math.min(w,h)*.23;c.strokeStyle="#cbe4bc";c.fillStyle="#6baa87";c.lineWidth=2;
  const polygon=(cx,cy,size)=>{c.beginPath();for(let i=0;i<6;i++){const a=Math.PI/3*i;const x=cx+Math.cos(a)*size,y=cy+Math.sin(a)*size;if(!i)c.moveTo(x,y);else c.lineTo(x,y)}c.closePath();c.fill();c.stroke();c.beginPath();c.arc(cx,cy,size*.4,0,Math.PI*2);c.stroke()};
  if(m.shape==="virus-flex"||m.shape==="virus-rod"){c.beginPath();for(let i=0;i<80;i++){const x=-r*1.9+i*r*3.8/79,y=m.shape==="virus-flex"?Math.sin(i/9)*r*.5:0;if(i)c.lineTo(x,y);else c.moveTo(x,y)}c.lineWidth=r*.18;c.strokeStyle="#6baa87";c.stroke();c.lineWidth=1;c.strokeStyle="#e0f0d2";c.stroke()}else if(m.shape==="virus-twin"){polygon(-r*.62,0,r*.85);polygon(r*.62,0,r*.85)}else{polygon(0,0,r);polygon(-r*1.7,-r*.4,r*.4);polygon(r*1.62,r*.6,r*.4)}
- c.restore();if(showLabel){c.fillStyle="#d7e9d6";c.font="600 "+Math.min(15,h/10)+"px sans-serif";c.textAlign="center";c.fillText(t("VIRAL PARTICLE SCHEMATIC","SKEMA ZARAH VIRUS","病毒颗粒示意图"),w/2,h-12,w-12)}
+ c.restore();if(showLabel){c.fillStyle="#d7e9d6";const vf=Math.min(canvasUnits(canvas,17),Math.round(h/7));c.font="600 "+vf+"px sans-serif";c.textAlign="center";c.fillText(t("VIRAL PARTICLE SCHEMATIC","SKEMA ZARAH VIRUS","病毒颗粒示意图"),w/2,h-Math.round(vf*.55),w-14)}
 }
 const noteStatuses=["Recorded","Follow-up","Reviewed"];
 function validCounts(inspected,affected){if(inspected===""&&affected==="")return true;return /^\d+$/.test(String(inspected))&&/^\d+$/.test(String(affected))&&Number.isSafeInteger(+inspected)&&Number.isSafeInteger(+affected)&&+inspected>0&&+affected>=0&&+affected<=+inspected}
