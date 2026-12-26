@@ -60,7 +60,7 @@
   next.setAttribute('aria-label',k<n-1?T('Next: ','Seterusnya: ','下一页：')+nameOf(ORDER[k+1]):T('Next','Seterusnya','下一页'));
   $('#screens-title').textContent=T('All screens','Semua skrin','全部页面');
   $('#screens-close').setAttribute('aria-label',T('Close','Tutup','关闭'));
-  const home=$('#phone-brand');if(home)home.setAttribute('aria-label','AgriMicro · '+nameOf('home'));
+  const home=$('#phone-brand');if(home)home.setAttribute('aria-label',T('AgriMicro','AgriMicro','探索微生物')+' · '+nameOf('home'));
   let i=0;
   $('#screens-body').innerHTML=GROUPS.map(g=>{
    const title=T(g[0],g[1],g[2]);

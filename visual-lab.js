@@ -154,7 +154,7 @@ function drawInfection(){
    else if(defenceIndex===2){for(let i=0;i<7;i++){let y=h*.27+i*h*.083;c.lineWidth=4;c.beginPath();c.moveTo(w*.82,y);c.bezierCurveTo(w*.65,y-28,w*.52,y+23,w*.44,y+4);c.stroke();c.beginPath();c.moveTo(w*.59,y+5);c.lineTo(w*.5,y+17);c.stroke()}}
    else{for(let i=0;i<23;i++){let y=h*.17+(i%11)*h*.065,x=w*(.36+(i%3)*.067)+Math.sin(i*2)*9;c.save();c.translate(x,y);c.rotate(i*.78);c.fillStyle="#287e69";c.beginPath();c.ellipse(0,0,7,4,0,0,7);c.fill();c.restore();if(defenceIndex===1){c.strokeStyle="#75a889";c.globalAlpha=.4; c.beginPath();c.arc(x,y,10+Math.sin(p*4+i)*5,0,7);c.stroke();c.globalAlpha=1}}}
   }
-  c.fillStyle="#304538";c.font="600 20px sans-serif";c.textAlign="left";c.fillText(withDef?tr3(d.action):"Conceptual pathogen interaction",12,h-12,w-24);
+  c.fillStyle="#304538";c.font="600 20px sans-serif";c.textAlign="left";c.fillText(withDef?tr3(d.action):t("Conceptual pathogen interaction","Interaksi konsep patogen","病原互作概念图"),12,h-12,w-24);
  }
  syncInfectionTimeline();
 }

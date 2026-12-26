@@ -39,6 +39,11 @@
  window.localizeShell=function(){
   applyLanguageButton();applyTextSize();
   const set=(sel,txt)=>{const n=$(sel);if(n)n.textContent=txt;};
+  /* The app is called 探索微生物 in Chinese and AgriMicro in English and Malay. The installed
+     icon keeps AgriMicro: one manifest serves all three languages. */
+  const app=T('AgriMicro','AgriMicro','探索微生物');
+  set('#phone-brand span',app);set('#brand-name',app);
+  document.title=app+' — '+T('Agricultural Microbiology Laboratory','Makmal Mikrobiologi Pertanian','农业微生物学');
   set('#share-title',T('Share this app','Kongsi aplikasi ini','分享这个软件'));
   set('#share-hint',T('Scan this code with a phone camera to open the app.','Imbas kod ini dengan kamera telefon untuk membuka aplikasi.','用手机相机扫描这个二维码，就能打开软件。'));
   set('#share-apps',T('More apps:','Lagi aplikasi:','更多软件：'));
@@ -52,7 +57,7 @@
   if(wa)wa.href='https://wa.me/?text='+encodeURIComponent(
    T('AgriMicro — see what lives in your soil. Free, works offline: ',
      'AgriMicro — lihat apa yang hidup dalam tanah anda. Percuma, berfungsi luar talian: ',
-     'AgriMicro — 看看你土壤里有什么。免费，离线也能用：')+SITE);
+     '探索微生物 — 看看你土壤里有什么。免费，离线也能用：')+SITE);
  };
 
  /* ---- Share box ---- */
@@ -116,7 +121,7 @@
   const more=$('#share-more');
   if(more&&navigator.share){
    more.hidden=false;
-   more.addEventListener('click',()=>{navigator.share({title:'AgriMicro',url:SITE}).catch(()=>{})});
+   more.addEventListener('click',()=>{navigator.share({title:T('AgriMicro','AgriMicro','探索微生物'),url:SITE}).catch(()=>{})});
   }
   const pk=$('#langpick');
   if(pk)pk.addEventListener('click',e=>{
