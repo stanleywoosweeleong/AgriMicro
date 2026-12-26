@@ -42,6 +42,8 @@ async function check(width){
   const cur=R(d.querySelector('.screen-row[aria-current]'));say(cur.top>=R(body).top&&cur.bottom<=R(body).bottom,at+': current row not in view');
   body.scrollTop=1e7;await tick(w);say(R(rows.at(-1)).bottom<=w.innerHeight+1,at+': last row out of reach');
   w.history.back();for(let i=0;i<40&&!$('#screens').hidden;i++)await new Promise(r=>setTimeout(r,25));say($('#screens').hidden,at+': Back closes the list');
+  /* Chrome ignores history steps past 200 in 10 seconds; no person gets there, but this loop would. */
+  await new Promise(r=>setTimeout(r,1000));
  }
  const v=$('#edition-label').textContent;f.remove();
  return width+'px (inner '+width+'): '+n+' checks, '+bad.length+' failed; bar up to '+tallest+'px'+(cut?'; app name shortened in '+cut+' of 9':'')+' · '+v+(bad.length?'\n  '+bad.slice(0,14).join('\n  '):'');

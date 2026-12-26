@@ -45,6 +45,10 @@
 .bnav .bnav-step svg { width: 26px; height: 26px; }
 .bnav .bnav-next { background: #195d49; border-color: #195d49; color: #ffffff; }
 .bnav .bnav-step:disabled { opacity: .35; cursor: default; }
+@media (max-width: 340px) {
+  .bnav .bnav-list { gap: 7px; padding: 4px 7px; }
+  .bnav .bnav-step { width: 48px; }
+}
 .bnav button:focus-visible { outline: 3px solid #1d6b4f; outline-offset: 2px; }
 
 /* ---- The list of screens, rising from the bottom where the thumb already is. ---- */
