@@ -12,7 +12,7 @@ const base=process.env.APP_TEST_URL||'http://127.0.0.1:4179/';
    const errors=[];tab.on('pageerror',e=>errors.push(e.message));
    for(const lang of ['en','ms','zh']){
     await tab.goto(base+'?microbe=bacillus#microscope/compare');
-    await tab.locator('#language').selectOption(lang);
+    await tab.evaluate(l=>setLanguage(l),lang);
     await tab.locator('#model-canvas').waitFor();
     const state=await tab.evaluate(()=>{
      const a=document.querySelector('#scope').getBoundingClientRect(),b=document.querySelector('#model-canvas').getBoundingClientRect(),controls=[...document.querySelectorAll('.micro-compare-control')],modes=[...document.querySelectorAll('.micro-mode-btn')];
@@ -48,7 +48,7 @@ const base=process.env.APP_TEST_URL||'http://127.0.0.1:4179/';
     if(lang==='en'&&width===393&&process.env.APP_TEST_SCREENSHOTS)await tab.screenshot({path:process.env.APP_TEST_SCREENSHOTS+'/microscopy-mobile.png',fullPage:true});
     if(lang==='en'&&width===1440&&process.env.APP_TEST_SCREENSHOTS)await tab.screenshot({path:process.env.APP_TEST_SCREENSHOTS+'/microscopy-desktop.png',fullPage:true});
    }
-   await tab.locator('#language').selectOption('en');
+   await tab.evaluate(()=>setLanguage('en'));
    if(mobile){await tab.locator('[data-compare-controls="optical"] summary').click();await tab.locator('[data-compare-controls="model"] summary').click();}
    await tab.locator('#zoom').fill('2');
    assert.equal(await tab.locator('#zoomval').textContent(),'200');

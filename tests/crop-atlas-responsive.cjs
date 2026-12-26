@@ -9,7 +9,7 @@ const base=process.env.APP_TEST_URL||'http://127.0.0.1:4179/';
    const tab=await ctx.newPage(),errors=[];tab.on('pageerror',e=>errors.push(e.message));
    for(const locale of ['en','ms','zh']){
     await tab.goto(base+'#crops');
-    await tab.locator('#language').selectOption(locale);
+    await tab.evaluate(l=>setLanguage(l),locale);
     await tab.locator('.crop-options [data-atlas="Durian"]').click();
     const dir=tab.locator('.atlas-disease-register');await dir.waitFor();
     assert.equal(await dir.locator('.atlas-disease-card').count(),10);

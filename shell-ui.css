@@ -1,0 +1,107 @@
+/* App chrome: text-size steps, the one header row, the share box and the
+   first-launch language picker. Content styling stays in the other sheets. */
+
+/* ---- Text size (Aa). The layout grid is in px, so only the type moves. ---- */
+html.fs-l { font-size: 112.5%; }
+html.fs-xl { font-size: 125%; }
+
+/* ---- One header row: title, then text size, language and share. ---- */
+header .topright { display: flex; align-items: center; gap: 6px; flex: none; }
+.hbtn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+  min-width: 44px; min-height: 44px; padding: 0 10px;
+  border: 1px solid #9fbcab; border-radius: 10px;
+  background: #ffffff; color: #163f32;
+  font-size: 1rem; font-weight: 700; line-height: 1; white-space: nowrap; cursor: pointer;
+}
+.hbtn:hover { background: #eaf2ea; }
+.hbtn:focus-visible { outline: 3px solid #1d6b4f; outline-offset: 2px; }
+.hbtn svg { width: 21px; height: 21px; }
+#textsize .fsref { font-size: .72em; opacity: .55; }
+#textsize .fscur { font-weight: 800; }
+#textsize.fs-m .fscur { font-size: 1em; }
+#textsize.fs-l .fscur { font-size: 1.28em; }
+#textsize.fs-xl .fscur { font-size: 1.6em; }
+@media (max-width: 760px) { header .region { display: none; } }
+@media (max-width: 400px) { header .topright { gap: 4px; } .hbtn { padding: 0 6px; } }
+
+/* ---- Share box (Woo Brothers standard). The QR is drawn here, so it works offline. ---- */
+.sheet {
+  position: fixed; inset: 0; z-index: 1000; display: flex; overflow-y: auto;
+  overscroll-behavior: contain; background: rgba(12, 32, 25, .66);
+  padding: calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
+}
+.sheet[hidden] { display: none; }
+.sheet-card {
+  position: relative; box-sizing: border-box; width: min(27rem, 100%); margin: auto;
+  padding: 18px 18px 16px; background: #f8faf5; border: 1px solid #c3d6c8;
+  border-radius: 18px; text-align: center; line-height: 1.5;
+  box-shadow: 0 14px 44px rgba(10, 30, 22, .38);
+}
+.sheet-card h2 { font-size: 1.35rem; margin: 2px 46px 14px; }
+.sheet-x {
+  position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; padding: 0;
+  border: 1px solid #c3d6c8; border-radius: 50%; background: #ffffff;
+  display: flex; align-items: center; justify-content: center; color: #1d4738; cursor: pointer;
+}
+.sheet-x svg { width: 20px; height: 20px; }
+.qr-box {
+  box-sizing: border-box; width: min(200px, 56vw); margin: 0 auto; padding: 8px;
+  background: #fff; border-radius: 12px; box-shadow: 0 0 0 1px #c3d6c8;
+}
+.qr-box svg { display: block; width: 100%; height: auto; }
+.sheet-card p { margin: 12px 0 0; font-size: 1.0625rem; font-weight: 500; color: #1d4738; }
+.wb-link { font-weight: 700; white-space: nowrap; }
+.share-url {
+  padding: 9px 11px; border-radius: 10px; background: #eaf2ea; font-weight: 600;
+  overflow-wrap: anywhere; -webkit-user-select: all; user-select: all;
+}
+.share-actions { display: flex; flex-direction: column; gap: 9px; margin-top: 14px; }
+.share-actions [hidden] { display: none; }
+.share-actions .btn, .share-actions a.btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; font-size: 1.0625rem; font-weight: 700; text-decoration: none;
+}
+.btn.whatsapp { background: #1f7a4d; border-color: #1f7a4d; color: #fff; border-radius: 10px; }
+.btn.whatsapp svg { width: 22px; height: 22px; }
+.share-status { min-height: 1.5em; font-size: 1rem; color: #2c5a49; }
+
+/* ---- First launch: choose a language, and keep the choice. ---- */
+#langpick {
+  position: fixed; inset: 0; z-index: 2000; background: #10302a;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px;
+  padding: calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+}
+#langpick[hidden] { display: none; }
+#langpick img { width: 84px; height: 84px; border-radius: 22px; }
+#langpick .lp-title {
+  font-size: 1.4rem; font-weight: 700; color: #f4f6f0; text-align: center;
+  line-height: 1.4; margin-bottom: 6px;
+}
+#langpick button {
+  width: min(18rem, 84vw); min-height: 58px; border: 2px solid #4b7d67; border-radius: 16px;
+  background: #19463c; color: #f4f6f0; font-size: 1.2rem; font-weight: 800; cursor: pointer;
+}
+#langpick button:hover { background: #1f5649; }
+#langpick button:focus-visible { outline: 3px solid #e5c15c; outline-offset: 3px; }
+
+/* ---- Anything you tap is at least 44px tall. ---- */
+.btn, button.btn, .crop-option, .atlas-audit-crop, .micro-mode-btn, .quizoption,
+.eff-profile-link, .finder-clear, .thumbnail-pagination button, nav button, summary {
+  min-height: 44px;
+}
+.eff-source {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 2px 0;
+}
+input[type="range"] { min-height: 44px; }
+
+/* A reference list is a column of links, not links inside a sentence, so each
+   one is a row you can hit with a thumb. */
+.refline a, .reference a, .sources a, .eff-source,
+.rotation-registration a, .eff-reg a, .bio-reg a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 4px 0;
+}
+.textbtn, .atlas-disease-organism .textbtn { min-height: 44px; }
+/* Helper text is read, not decoration: keep it at the reading size. */
+small, .subtle, .scientific-name, .atlas-picker-count, .atlas-gap,
+.crop-option small, .micro-link small, .reference small { font-size: 1.0625rem; }
