@@ -11,8 +11,16 @@ function cropAtlasPage(){
  const mini=ids=>ids.map(id=>{const m=profileById(id);return m?'<button class="micro-link" data-detail="'+id+'"><span>'+organismHTML(m)+'<small>'+L(m.role)+' · '+esc(P(m,'function')||L(m.type))+'</small></span><span>›</span></button>':''}).join('');
  return heading(sectionName('crops'),L('Browse crops of tropical agriculture and evidence-linked microbial associations.'))+
  '<div class="atlas-layout"><div class="card crop-picker"><h2>'+L('Select a crop')+'</h2><div class="crop-options">'+cropAtlas.map(x=>'<button class="crop-option '+(x.key===atlasKey?'active':'')+'" data-atlas="'+esc(x.key)+'"><span>'+x.icon+'</span><div><strong>'+esc(cropName(x))+'</strong><small>'+cropLatinHTML(x)+'</small><small class="atlas-picker-count">'+atlasDiseaseSummary(x).rows.length+' '+t('conditions','keadaan','项病害')+'</small></div></button>').join('')+'</div></div>'+
- '<div class="atlas-main"><section class="crop-title"><div class="crop-emoji">'+c.icon+'</div><div><h2>'+esc(cropName(c))+'</h2><p>'+cropLatinHTML(c)+'</p><p>'+esc(C("description"))+'</p></div></section><div class="card"><span class="badge Pathogen">'+L('Crop health')+'</span><h2 style="margin:10px 0">'+esc(C("disease"))+'</h2>'+field('What to observe',esc(C("clues")))+field('Look-alike possibilities',esc(C("different")))+note(L('This is an educational crop guide, not a diagnosis. Consult an agricultural specialist and appropriate local diagnostic services.'))+'<div class="steps"><button class="btn secondary" data-detail="'+c.microbe+'">'+L('Open linked profile')+'</button><button class="btn ghost" data-cropsearch="'+esc(c.key)+'">'+L('Search encyclopedia')+'</button><button class="btn ghost" data-conditioncrop="'+esc(c.key)+'">'+L('Open condition explorer')+'</button></div></div>'+
+ '<div class="atlas-main"><section class="crop-title" tabindex="-1"><div class="crop-emoji">'+c.icon+'</div><div><h2>'+esc(cropName(c))+'</h2><p>'+cropLatinHTML(c)+'</p><p>'+esc(C("description"))+'</p></div></section><div class="card"><span class="badge Pathogen">'+L('Crop health')+'</span><h2 style="margin:10px 0">'+esc(C("disease"))+'</h2>'+field('What to observe',esc(C("clues")))+field('Look-alike possibilities',esc(C("different")))+note(L('This is an educational crop guide, not a diagnosis. Consult an agricultural specialist and appropriate local diagnostic services.'))+'<div class="steps"><button class="btn secondary" data-detail="'+c.microbe+'">'+L('Open linked profile')+'</button><button class="btn ghost" data-cropsearch="'+esc(c.key)+'">'+L('Search encyclopedia')+'</button><button class="btn ghost" data-conditioncrop="'+esc(c.key)+'">'+L('Open condition explorer')+'</button></div></div>'+
  atlasCoverageAudit()+atlasDiseaseRegister(c)+'<div class="atlas-pairs"><div class="card"><h2>'+L('Microbes associated with crop health')+'</h2><p class="subtle">'+L('Research contexts, not recommended treatments.')+'</p>'+mini(c.related)+'</div><div class="card"><h2>'+L('Beneficial associations to explore')+'</h2><p class="subtle">'+L('Context and strain determine effects.')+'</p>'+mini(c.beneficial)+'</div></div><div class="card"><h2>'+L('Evidence and reading')+'</h2>'+refList(c.sources)+'</div></div></div>';
+}
+/* Tapping a crop shows that crop. Where the list of crops is stacked above the guide the page moves to the
+   crop's heading; side by side it moves only when the heading is out of view. */
+function showCropTitle(){
+ const title=$('.crop-title'),list=$('.crop-picker');if(!title?.getBoundingClientRect||!list?.getBoundingClientRect)return;
+ const at=title.getBoundingClientRect(),stacked=list.getBoundingClientRect().bottom<=at.top;
+ if(stacked||at.top<80||at.bottom>window.innerHeight)title.scrollIntoView({block:'start'});
+ title.focus({preventScroll:true});
 }
 function comparePage(){
  const selected=compareIds.map(profileById).filter(Boolean);
@@ -48,7 +56,7 @@ function v2Click(d){
  if(d.protectProfile)return openCollateralProfile(d.protectProfile,d.protectIngredient);
  if(d.atlasFungicide)return openAtlasEvidence(d.atlasFungicide,d.atlasScope);
  if(d.atlasBio)return openAtlasBio(d.atlasBio,d.atlasBioScope);
- if(d.atlas){atlasKey=d.atlas;render();return true}
+ if(d.atlas){atlasKey=d.atlas;render();showCropTitle();return true}
  if(d.cropsearch){crop=d.cropsearch;filter='All';query='';functionalFilter='All functions';go('encyclopedia');return true}
  if(d.action==='compare-reset'){compareIds=["bacillus","tricho","ganoderma"];render();return true}
  if(d.action?.startsWith('compare:')){let id=d.action.split(':')[1];compareIds[0]=id;$('#detail').close();go('compare');return true}
