@@ -36,7 +36,9 @@
 .bnav .bnav-list { flex: 1 1 0; min-width: 0; gap: 10px; padding: 4px 10px; text-align: left; }
 .bnav .bnav-list svg { width: 24px; height: 24px; flex: none; }
 .bnav .bnav-list > span { min-width: 0; }
-.bnav-list small, .bnav-list b { display: block; line-height: 1.22; font-size: 1.0625rem; }
+/* Follows the Aa setting, but on a narrow phone it stops growing before a long name needs a third line.
+   17px at 315px wide, so it never drops below the reading size. */
+.bnav-list small, .bnav-list b { display: block; line-height: 1.22; font-size: min(1.0625rem, max(17px, 5.4vw)); }
 .bnav-list small { font-weight: 550; color: #354c42; }
 .bnav-list b { font-weight: 800; overflow-wrap: anywhere; }
 .bnav .bnav-step { flex: none; width: 52px; justify-content: center; padding: 0; }

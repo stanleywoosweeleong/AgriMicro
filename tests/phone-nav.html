@@ -54,8 +54,8 @@ async function check(width){
    if(list==='list')f.contentDocument.querySelector('#bnav-list').click();if(list==='end')w.scrollTo(0,1e7);
    out.textContent='Shown: '+P.get('shot');
   }else{
-   /* Side by side: each frame is its own window, but they share the clock, so keep it to a few widths a run. */
-   const all=await Promise.all((P.get('widths')||'320,360,412').split(',').map(x=>check(+x).catch(e=>x+'px: ERROR '+e.message)));
+   /* One width at a time: frames on one page share the browser's Back history, so a Back in one would move another. */
+   const all=[];for(const x of (P.get('widths')||'320,360').split(',')){out.textContent='Running '+x+'px…';all.push(await check(+x).catch(e=>x+'px: ERROR '+e.message))}
    out.textContent='DONE\n'+all.join('\n');
   }
  }catch(e){out.textContent='ERROR '+e.message}finally{restore()}
