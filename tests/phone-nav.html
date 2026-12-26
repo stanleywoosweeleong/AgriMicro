@@ -29,11 +29,12 @@ async function check(width){
    say(bar.bottom>=w.innerHeight+15&&bar.left===0&&w.innerHeight-next.bottom>=7.5&&w.innerHeight-next.bottom<=12,at+': bar place');
    say(name.scrollWidth<=name.clientWidth+1&&R(name).right<=list.right&&$('#bnav-count').scrollWidth<=list.width,at+': name cut');
    say(next.right<=d.documentElement.clientWidth&&prev.width>=44&&next.height>=44&&Math.abs(prev.top-next.top)<1,at+': buttons');
-   say($('#bnav-top').hidden,at+': top button before scrolling');
+   say($('#page-top').hidden,at+': top button before scrolling');
    w.scrollTo(0,1e7);await tick(w);
-   /* Jump to top sits inside the bar, and the bar keeps its height when it appears. */
+   /* Jump to top sits at the lower right above the bar, clear of the last line. */
    if(w.scrollY>Math.max(240,w.innerHeight*.5)){
-    const top=R($('#bnav-top')),l2=R($('#bnav-list')),p2=R($('#bnav-prev'));say(top.width>=44&&top.height>=44&&top.left>=l2.right&&top.right<=p2.left,at+': top button place');
+    const top=R($('#page-top')),l2=R($('#bnav-list')),g=d.createRange();g.selectNodeContents($('#app-footer'));say(top.width>=44&&top.height>=44&&top.bottom<=R($('#bnav')).top-8&&top.right<=d.documentElement.clientWidth-8&&top.left>d.documentElement.clientWidth/2,at+': top button place');
+    say(top.top>=R($('#main')).bottom&&[...g.getClientRects()].every(r=>r.right<=top.left||r.bottom<=top.top),at+': top button on the last line');
     say(Math.abs(R($('#bnav')).height-bar.height)<1&&R($('#bnav-next')).right<=d.documentElement.clientWidth,at+': bar changes height by '+(R($('#bnav')).height-bar.height));
     say(name.scrollWidth<=name.clientWidth+1&&R(name).right<=l2.right+1&&$('#bnav-count').scrollWidth<=l2.width,at+': name cut beside top button');n3=Math.max(n3,Math.round(R(name).height/parseFloat(w.getComputedStyle(name).lineHeight)));
    }

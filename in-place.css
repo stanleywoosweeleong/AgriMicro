@@ -52,11 +52,10 @@
   position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: flex-end; gap: 8px;
   margin: 0 -28px 10px; padding: 8px 14px; min-height: 60px; background: #fff; border-bottom: 1px solid #d3dfd3;
 }
-.detailbar .close, .detailbar .detailtop {
+.detailbar .close {
   position: static; display: grid; place-items: center; flex: none; width: 46px; height: 44px; padding: 0;
   border: 1.5px solid #b9cdbd; border-radius: 8px; background: #f4f6f0; color: #14382d; line-height: 1;
 }
-.detailbar .detailtop svg { width: 26px; height: 26px; }
 .detailbar [hidden] { display: none; }
 .detailback {
   display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; margin-right: auto; padding: 5px 12px 5px 9px;
@@ -76,37 +75,21 @@
   .detailbar { margin: 0 -14px 10px; padding: 8px 10px 8px 14px; }
 }
 
-/* ---- Jump to top. ---- */
-.header-top { display: none; }
-@media (min-width: 901px) {
-  .header-top:not([hidden]) {
-    display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 6px 12px;
-    border: 1.5px solid #b9cdbd; border-radius: 8px; background: #195d49; color: #fff; font-size: 1.0625rem; font-weight: 700; line-height: 1.2;
-  }
-  .header-top svg { width: 24px; height: 24px; flex: none; }
-  .header-top:focus-visible { outline: 3px solid #1d6b4f; outline-offset: 2px; }
+/* ---- Jump to top, at the lower right. ---- */
+.to-top {
+  display: grid; place-items: center; width: 50px; height: 50px; padding: 0;
+  border: 2px solid #195d49; border-radius: 10px; background: #fff; color: #14382d; box-shadow: 0 3px 12px rgba(12, 32, 25, .28);
 }
-@media (max-width: 900px) {
-  .bnav-in { --step: 52px; --gap: 8px; gap: var(--gap); container-type: inline-size; }
-  .bnav .bnav-step { width: var(--step); }
-  .bnav .bnav-step[hidden] { display: none; }
-  /* The name keeps the same width with and without the button, so the bar never changes height
-     while the reader is scrolling. */
-  .bnav .bnav-list > span { max-width: calc(100vw - 20px - 3 * var(--step) - 3 * var(--gap) - 57px); max-width: calc(100cqw - 3 * var(--step) - 3 * var(--gap) - 57px); }
-}
-@media (max-width: 430px) {
-  .bnav-in { --step: 46px; --gap: 6px; }
-  /* The small list sign moves up beside the page count, which leaves its width to the name. */
-  .bnav .bnav-list { padding: 4px 8px; }
-  .bnav .bnav-list svg { display: none; }
-  .bnav-list small::before {
-    content: ""; display: inline-block; width: .95em; height: .62em; margin-right: .4em;
-    border-top: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor;
-    background: linear-gradient(currentColor, currentColor) center / 100% 2.5px no-repeat;
-  }
-  .bnav .bnav-list > span { max-width: calc(100vw - 20px - 3 * var(--step) - 3 * var(--gap) - 19px); max-width: calc(100cqw - 3 * var(--step) - 3 * var(--gap) - 19px); }
-}
-@media (max-width: 340px) { .bnav-in { --step: 44px; } }
+.to-top[hidden] { display: none; }
+.to-top svg { width: 28px; height: 28px; }
+.to-top:focus-visible { outline: 3px solid #1d6b4f; outline-offset: 2px; }
+.page-top { position: fixed; right: calc(10px + env(safe-area-inset-right, 0px)); bottom: calc(var(--bnav-h, 70px) + 12px); z-index: 20; }
+/* The end of the page leaves the button's corner free, so it never lies on the last line. */
+footer { min-height: 74px; padding-right: 76px; }
+@media (min-width: 901px) { .page-top { right: 24px; bottom: 12px; } footer { padding-right: 92px; } }
+/* In a profile it is the panel's last row: it rides at the lower right while there is more below,
+   and at the end it stands under the last line instead of on it. */
+.detailtop { position: sticky; bottom: 12px; z-index: 2; margin: 10px 0 0 auto; }
 
 /* ---- The overview: a cover page. ---- */
 .cover-about { margin-top: 20px; }
@@ -126,7 +109,7 @@
 .cover-key svg { width: 24px; height: 24px; }
 @media (max-width: 900px) { .cover-guide .on-wide { display: none; } }
 @media (min-width: 901px) { .cover-guide .on-phone { display: none; } }
-@media print { .bnav-top, .header-top { display: none !important; } }
+@media print { .to-top { display: none !important; } }
 
 /* ---- The older unfolding lines carry the same + and − as the new ones. ---- */
 main details:not(.fold):not(.micro-compare-control) > summary, #detail details:not(.fold) > summary {

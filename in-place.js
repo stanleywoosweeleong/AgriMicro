@@ -255,7 +255,7 @@ function leaveProfile(steps){
  history.go(-Math.min(n,steps));
  clearTimeout(profileTimer);profileTimer=setTimeout(()=>{if(profileDepth()>want){if(want)profileBack();else shutProfile()}},500);
 }
-/* Further down, the bar shows the way up and whose profile this is. */
+/* Further down, the panel shows the way up and, in its bar, whose profile this is. */
 const profileScrolled=()=>{
  const far=$("#detail").scrollTop>300,b=$("#detailtop"),n=$("#detailname");if(!b||!n)return;
  b.hidden=!far;n.hidden=!far||profileStack.length>0;
@@ -280,19 +280,18 @@ function wireProfile(){
  });
 }
 
-/* ---- Jump to top. On a phone the button is part of the bottom bar and on a computer it is in
-   the header, so it never lies on top of the text. It shows once the page is scrolled down. ---- */
+/* ---- Jump to top: a button at the lower right, on every screen above the bottom bar and in a
+   profile at the panel's lower right. It shows once the reader has scrolled down. ---- */
 function updateTopButtons(){
- const far=(window.scrollY||0)>Math.max(240,(window.innerHeight||0)*.5);
- for(const id of ["#bnav-top","#header-top"]){const b=$(id);if(b&&b.hidden===far)b.hidden=!far}
+ const far=(window.scrollY||0)>Math.max(240,(window.innerHeight||0)*.5),b=$("#page-top");
+ if(b&&b.hidden===far)b.hidden=!far;
 }
 function labelTopButtons(){
  const label=t("Jump to top","Ke atas halaman","回到顶部");
- for(const id of ["#bnav-top","#header-top","#detailtop"]){const b=$(id);if(b){b.setAttribute("aria-label",label);b.title=label}}
- const word=$("#header-top span");if(word)word.textContent=label;
+ for(const id of ["#page-top","#detailtop"]){const b=$(id);if(b){b.setAttribute("aria-label",label);b.title=label}}
  updateTopButtons();
 }
 function wireTop(){
- for(const id of ["#bnav-top","#header-top"])$(id).addEventListener("click",()=>{window.scrollTo(0,0);updateTopButtons();$("#main").focus({preventScroll:true})});
+ $("#page-top").addEventListener("click",()=>{window.scrollTo(0,0);updateTopButtons();$("#main").focus({preventScroll:true})});
  window.addEventListener("scroll",updateTopButtons,{passive:true});window.addEventListener("resize",updateTopButtons);
 }

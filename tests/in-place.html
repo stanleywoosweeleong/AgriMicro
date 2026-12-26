@@ -40,6 +40,8 @@ async function folds(size){
    if(p.scrollWidth>p.clientWidth)bad.push(at+' sideways');faults(w,p,at,bad);
    p.scrollTop=1e7;await tick(w);const x=$('#closedetail').getBoundingClientRect(),r=p.getBoundingClientRect();
    if(x.top<r.top||x.bottom>w.innerHeight||x.height<44||$('#detailtop').hidden)bad.push(at+' close or top button out of reach at the end');
+   const low=()=>{const b=$('#detailtop').getBoundingClientRect();return b.height>=44&&r.bottom-b.bottom<=22&&r.bottom>=b.bottom&&r.right-b.right<=32&&r.right>b.right};
+   if(!low()||$('#detailtop').getBoundingClientRect().top<$('#detailbody').getBoundingClientRect().bottom)bad.push(at+' top button on the last line');p.scrollTop=(p.scrollHeight-p.clientHeight)/2;await tick(w);if(!low())bad.push(at+' top button not at the lower right half way');
    $('#closedetail').click();for(let i=0;i<40&&p.open;i++)await sleep(25);if(p.open)bad.push(at+' did not close');
   }
   await sleep(1500);
@@ -60,9 +62,9 @@ async function profile(size){
    w.history.back();await settle(()=>$('#detailbody h2')?.textContent===first);say(p.open&&$('#detailbody h2').textContent===first,at+': Back to the first');
    w.detail(b.dataset.detail==='bacillus'?'tricho':'bacillus');await tick(w);$('#closedetail').click();await settle(()=>!p.open);await sleep(60);
    say(!p.open,at+': closes');say(Math.abs(w.scrollY-y)<=1&&Math.abs(b.getBoundingClientRect().top-place)<=1,at+': page moved by '+Math.round(w.scrollY-y));say(w.location.hash==='#'+id,at+': screen');
-   w.scrollTo(0,1e7);await tick(w);const phone=w.innerWidth<=900,top=$(phone?'#bnav-top':'#header-top'),t=top.getBoundingClientRect();
-   if(w.scrollY>Math.max(240,w.innerHeight*.5)){const bar=$('#bnav').getBoundingClientRect(),h=$('header').getBoundingClientRect();
-    say(t.height>=44&&(phone?t.top>=bar.top:t.top>=0&&t.bottom<=h.bottom&&t.right<=w.innerWidth),at+': top button in the bar');top.click();await tick(w);say(w.scrollY===0&&top.hidden,at+': top')}
+   w.scrollTo(0,1e7);await tick(w);const top=$('#page-top'),t=top.getBoundingClientRect();
+   if(w.scrollY>Math.max(240,w.innerHeight*.5)){const bar=$('#bnav').getBoundingClientRect(),floor=bar.height?bar.top:w.innerHeight;
+    say(t.height>=44&&t.bottom<=floor-8&&floor-t.bottom<=20&&t.right<=w.innerWidth-8&&w.innerWidth-t.right<=45&&t.top>=$('#main').getBoundingClientRect().bottom,at+': top button at the lower right');top.click();await tick(w);say(w.scrollY===0&&top.hidden,at+': top')}
   }
   await sleep(2500);
  }
