@@ -87,12 +87,12 @@
   .header-top:focus-visible { outline: 3px solid #1d6b4f; outline-offset: 2px; }
 }
 @media (max-width: 900px) {
-  .bnav-in { --step: 52px; --gap: 8px; gap: var(--gap); }
+  .bnav-in { --step: 52px; --gap: 8px; gap: var(--gap); container-type: inline-size; }
   .bnav .bnav-step { width: var(--step); }
   .bnav .bnav-step[hidden] { display: none; }
   /* The name keeps the same width with and without the button, so the bar never changes height
      while the reader is scrolling. */
-  .bnav .bnav-list > span { max-width: calc(100vw - 20px - 3 * var(--step) - 3 * var(--gap) - 57px); }
+  .bnav .bnav-list > span { max-width: calc(100vw - 20px - 3 * var(--step) - 3 * var(--gap) - 57px); max-width: calc(100cqw - 3 * var(--step) - 3 * var(--gap) - 57px); }
 }
 @media (max-width: 430px) {
   .bnav-in { --step: 46px; --gap: 6px; }
@@ -104,7 +104,7 @@
     border-top: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor;
     background: linear-gradient(currentColor, currentColor) center / 100% 2.5px no-repeat;
   }
-  .bnav .bnav-list > span { max-width: calc(100vw - 20px - 3 * var(--step) - 3 * var(--gap) - 19px); }
+  .bnav .bnav-list > span { max-width: calc(100vw - 20px - 3 * var(--step) - 3 * var(--gap) - 19px); max-width: calc(100cqw - 3 * var(--step) - 3 * var(--gap) - 19px); }
 }
 @media (max-width: 340px) { .bnav-in { --step: 44px; } }
 

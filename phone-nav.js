@@ -49,7 +49,7 @@
   const k=ORDER.indexOf(current),n=ORDER.length,name=nameOf(current),bar=$('#bnav');
   if(!bar)return;
   $('#bnav-name').textContent=name;
-  $('#bnav-count').textContent=T('Screen ','Skrin ','第')+(k+1)+' / '+n+T('','','页');
+  $('#bnav-count').textContent=(k+1)+' / '+n;
   $('#bnav-progress').style.width=k/(n-1)*100+'%';
   const label=T('Screens','Skrin','页面');
   bar.setAttribute('aria-label',label);
