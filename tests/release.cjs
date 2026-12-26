@@ -43,7 +43,7 @@ async function main(){
  assert.match(el('#data-feedback').textContent,/Reading CSV/);
  run('v3Click({action:"demo-data"})');
  finish('Taxon,Custom\nBacillus,12');await pending;
- assert.equal(el('#abundance-csv').value,run('demoCSV'));
+ assert.equal(el('#abundance-csv').value,run('demoCSV()'));
  assert.equal(run('abundanceResult.samples.length'),3);
  c.valid={size:24,text:async()=> 'Taxon,Actual\nBacillus,12'};
  await run('importAbundanceFile(valid,$("#csv-file"))');

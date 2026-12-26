@@ -51,8 +51,17 @@ function conditionResults(){
  return '<article class="card condition-card"><div class="condition-head"><span class="crop-symbol">'+cr.icon+'</span><div><span class="subtle">'+esc(cropDisplay(c.crop))+' · '+L(m.type)+'</span><h2>'+esc(cTitle(c))+'</h2></div></div><div class="part-tags">'+c.parts.map(p=>'<span>'+esc(partDisplay(p))+'</span>').join('')+'</div><p>'+conditionOrganisms(c).map(id=>organismHTML(profileById(id))).join(' · ')+'</p>'+field(L("Observations to look for"),esc(cClue(c))) +field(L("Similar appearances"),esc(conditionAlternative(c)))+cropFieldNoteHTML(c)+conditionEvidenceHTML(c)+'<div class="field"><b>'+L("Evidence and reading")+'</b>'+refList(c.sources)+'</div><div class="steps">'+conditionOrganisms(c).map(id=>'<button class="btn secondary" data-detail="'+esc(id)+'">'+(conditionOrganisms(c).length===1?L("Open linked profile"):organismHTML(profileById(id)))+'</button>').join("")+'<button class="btn ghost" data-conditionnote="'+c.id+'">'+L("Record an observation")+'</button></div></article>';
  }).join('')+'</div>'+pager+(found.length?'':'<div class="empty">'+L("No matching conditions.")+'</div>');
 }
-const demoCSV="Taxon,Orchard A,Orchard B,Orchard C\nBacillus,180,70,120\nPseudomonas,140,120,60\nStreptomyces,90,210,90\nNitrospira,35,40,110\nRhizobium,100,80,140\nTrichoderma,30,60,50\nUnclassified,25,20,30";
-let abundanceText=demoCSV, abundanceDemo=true, abundanceResult=null, abundanceError="", abundanceImportToken=0;
+const demoCSVEnglish="Taxon,Orchard A,Orchard B,Orchard C\nBacillus,180,70,120\nPseudomonas,140,120,60\nStreptomyces,90,210,90\nNitrospira,35,40,110\nRhizobium,100,80,140\nTrichoderma,30,60,50\nUnclassified,25,20,30";
+/* The example table is the reader's own data once it is in the box, and the app never
+   translates what the reader typed, so the example arrives in their language instead.
+   i18n.js is loaded before this file, but app.js, which declares lang, is loaded after it. */
+function demoCSV(which){
+ const code=which||(typeof lang==="undefined"?"en":lang);
+ const tr=s=>code==="en"||typeof uiTranslations==="undefined"?s:(uiTranslations[s]?.[code==="ms"?0:1]||s);
+ return demoCSVEnglish.split("\n").map((line,row)=>{const cells=line.split(",");return row?[tr(cells[0]),...cells.slice(1)].join(","):cells.map(tr).join(",")}).join("\n");
+}
+function isDemoCSV(text){return ["en","ms","zh"].some(l=>demoCSV(l)===text);}
+let abundanceText=demoCSVEnglish, abundanceDemo=true, abundanceResult=null, abundanceError="", abundanceImportToken=0;
 /* RFC-4180-style fields, CRLF, quoted commas/newlines and escaped double quotes.
  * For this educational tool we intentionally limit data to small positive-depth integer matrices.
  */
@@ -105,9 +114,11 @@ function analyzeAbundance(text){
 const fmt=(x,d=3)=>x===null?"N/A":Math.abs(x)<1e-12?(0).toFixed(d):x.toFixed(d);
 const compositionColors=["#23664c","#8eae54","#e2b66b","#548d97","#b281a7","#c56d51","#6274ad","#afd0be","#cbd1cb"];
 function microbiomePage(){
+ /* Until the reader edits it, the example follows the language they are reading in. */
+ if(abundanceDemo&&abundanceText!==demoCSV()){abundanceText=demoCSV();abundanceResult=null;abundanceError="";}
  if(!abundanceResult&&!abundanceError){try{abundanceResult=analyzeAbundance(abundanceText)}catch(e){abundanceError=e.message}}
  return heading(sectionName("microbiome"),t("Explore sample-level diversity and composition from a small count matrix. Your table is processed in this browser and is not uploaded or saved automatically.","Terokai kepelbagaian dan komposisi sampel daripada matriks kiraan kecil. Jadual tidak dimuat naik atau disimpan secara automatik.","使用小型计数矩阵探索样品多样性与组成。数据仅在浏览器中处理，不上传或自动保存。"))+
- '<div class="card data-entry"><div class="sectionhead"><h2>'+t("Abundance table (CSV)","Jadual kelimpahan (CSV)","丰度表 (CSV)")+'</h2><span class="badge" id="data-label">'+(abundanceDemo?L("Fictional example data"):t("User table","Jadual pengguna","用户表格"))+'</span></div><p class="subtle">'+t("First column = feature or taxon; remaining columns = samples. Use unique labels, whole nonnegative counts, and positive sample totals. Up to 20 samples and 1,000 features.","Lajur pertama ialah takson atau ciri; lajur lain ialah sampel. Gunakan label unik, kiraan bulat bukan negatif dan jumlah sampel positif.","首列为分类单元或特征，其他列为样品。使用唯一名称、非负整数及正样品总数。")+'</p><textarea class="data-csv" id="abundance-csv" spellcheck="false" aria-label="CSV abundance table" rows="10">'+esc(abundanceText)+'</textarea><div class="steps"><button class="btn" data-action="analyze-data">'+L("Analyse table")+'</button><button class="btn ghost" type="button" data-action="import-data">'+L("Import CSV")+'</button><input id="csv-file" type="file" accept=".csv,text/csv,text/plain" hidden><button class="btn ghost" data-action="demo-data">'+L("Use sample data")+'</button></div><p id="data-error" role="status" class="data-error">'+esc(abundanceError)+'</p></div><p id="data-feedback" class="data-feedback" role="status" tabindex="-1"></p><div id="data-results">'+abundanceResults()+'</div>';
+ '<div class="card data-entry"><div class="sectionhead"><h2>'+t("Abundance table (CSV)","Jadual kelimpahan (CSV)","丰度表 (CSV)")+'</h2><span class="badge" id="data-label">'+(abundanceDemo?L("Fictional example data"):t("User table","Jadual pengguna","用户表格"))+'</span></div><p class="subtle">'+t("First column = feature or taxon; remaining columns = samples. Use unique labels, whole nonnegative counts, and positive sample totals. Up to 20 samples and 1,000 features.","Lajur pertama ialah takson atau ciri; lajur lain ialah sampel. Gunakan label unik, kiraan bulat bukan negatif dan jumlah sampel positif.","首列为分类单元或特征，其他列为样品。使用唯一名称、非负整数及正样品总数。")+'</p><textarea class="data-csv" id="abundance-csv" spellcheck="false" aria-label="'+esc(t("CSV abundance table","Jadual kelimpahan CSV","CSV 丰度表"))+'" rows="10">'+esc(abundanceText)+'</textarea><div class="steps"><button class="btn" data-action="analyze-data">'+L("Analyse table")+'</button><button class="btn ghost" type="button" data-action="import-data">'+L("Import CSV")+'</button><input id="csv-file" type="file" accept=".csv,text/csv,text/plain" hidden><button class="btn ghost" data-action="demo-data">'+L("Use sample data")+'</button></div><p id="data-error" role="status" class="data-error">'+esc(abundanceError)+'</p></div><p id="data-feedback" class="data-feedback" role="status" tabindex="-1"></p><div id="data-results">'+abundanceResults()+'</div>';
 }
 function abundanceResults(){
  const r=abundanceResult;if(!r||abundanceError)return "";
@@ -122,7 +133,7 @@ function abundanceResults(){
 }
 function runAbundance(source="table"){
  abundanceImportToken++;
- abundanceText=$('#abundance-csv').value;abundanceDemo=abundanceText===demoCSV;
+ abundanceText=$('#abundance-csv').value;abundanceDemo=isDemoCSV(abundanceText);
  try{abundanceResult=analyzeAbundance(abundanceText);abundanceError=""}catch(e){abundanceResult=null;abundanceError=e.message}
  $('#data-label').textContent=abundanceDemo?L("Fictional example data"):t("User table","Jadual pengguna","用户表格");
  $('#data-error').textContent=abundanceError;$('#data-results').innerHTML=abundanceResults();
@@ -173,7 +184,7 @@ function v3Click(d){
  if(d.conditionnote){const c=conditions.find(x=>x.id===d.conditionnote);if(c){notebookDraft={...blankNote(),crop:c.crop,organism:c.organism,observation:"",status:"Recorded"};notebookMessage=t("Reference crop and organism selected; record your own observations, not a diagnosis.","Tanaman dan organisma rujukan dipilih; rekod pemerhatian sendiri, bukan diagnosis.","已选择参考作物和微生物；请记录您的实际观察，不作诊断。");go("notebook")}return true}
  if(d.action==="import-data"){$("#csv-file").click();return true}
  if(d.action==="analyze-data"){runAbundance();return true}
- if(d.action==="demo-data"){$("#abundance-csv").value=demoCSV;$("#csv-file").value="";runAbundance("demo");return true}
+ if(d.action==="demo-data"){$("#abundance-csv").value=demoCSV();$("#csv-file").value="";runAbundance("demo");return true}
  if(d.action==="export-alpha"||d.action==="export-beta"){exportAbundance(d.action==="export-alpha"?"alpha":"beta");return true}
  return false
 }
@@ -182,7 +193,7 @@ function v3Bind(){
   conditionResults();$("#condition-crop").addEventListener("change",e=>{conditionCrop=e.target.value;conditionResults()});$("#condition-part").addEventListener("change",e=>{conditionPart=e.target.value;conditionResults()});$("#condition-query").addEventListener("input",e=>{conditionQuery=e.target.value;conditionResults()});
  }
  if(page==="microbiome"){
-  $("#abundance-csv").addEventListener("input",e=>{abundanceImportToken++;abundanceText=e.target.value;abundanceDemo=abundanceText===demoCSV;abundanceResult=null;abundanceError="";$("#data-results").innerHTML="";$("#data-label").textContent=abundanceDemo?L("Fictional example data"):t("User table","Jadual pengguna","用户表格");$("#data-error").textContent="";$("#data-feedback").textContent=""});
+  $("#abundance-csv").addEventListener("input",e=>{abundanceImportToken++;abundanceText=e.target.value;abundanceDemo=isDemoCSV(abundanceText);abundanceResult=null;abundanceError="";$("#data-results").innerHTML="";$("#data-label").textContent=abundanceDemo?L("Fictional example data"):t("User table","Jadual pengguna","用户表格");$("#data-error").textContent="";$("#data-feedback").textContent=""});
   $("#csv-file").addEventListener("change",e=>{const f=e.target.files?.[0];if(!f)return;e.target.value="";importAbundanceFile(f,e.target)});
  }
  if(page==="notebook"){filterNotes();$("#notes-search").addEventListener("input",e=>{noteQuery=e.target.value;filterNotes()});$("#notes-status").addEventListener("change",e=>{noteStatusFilter=e.target.value;filterNotes()})}

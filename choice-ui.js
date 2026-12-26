@@ -67,6 +67,7 @@
   const search=s.querySelector('.choice-search');
   search.placeholder=T('Search','Cari','搜索');
   search.setAttribute('aria-label',T('Search the list','Cari dalam senarai','在列表中搜索'));
+  s.querySelector('.sheet-x').setAttribute('aria-label',T('Close','Tutup','关闭'));
   search.value='';
   const list=s.querySelector('.choice-list'),count=s.querySelector('.choice-count');
   const render=q=>{

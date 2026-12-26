@@ -65,3 +65,20 @@ const atlasTranslations={
 "Citrus":[["Tanaman dusun dengan penyakit vaskular dan mikrobiom akar yang kompleks.","Huanglongbing (penyakit penghijauan sitrus)","Warna daun tidak sekata dan buah tidak normal mungkin merupakan tanda.","Kekurangan nutrien dan gangguan sitrus lain boleh menyerupai HLB."],["具有维管束病害与复杂根部微生物组的果园作物。","黄龙病","叶片不规则变色和果实异常可能是迹象。","缺素及其他柑橘病害可能与黄龙病相似。"]],
 "Legumes":[["Simbiosis pengikat nitrogen merupakan proses mikrob utama dalam kekacang yang serasi.","Penyakit akar dan kehilangan nodulasi","Nodul akar, pertumbuhan dan status nutrien berguna untuk pemerhatian, bukan ukuran kadar pengikatan.","Keserasian perumah, kekangan tanah dan penyakit akar boleh mempengaruhi nodulasi."],["固氮共生是相容豆科作物的重要微生物过程。","根部病害和结瘤减少","根瘤、植株生长与营养状态可供观察，但不能直接测量固氮速率。","宿主相容性、土壤限制及根病都可能影响结瘤。"]]
 };
+
+/* Words drawn inside the pictures or read out by a screen reader. */
+Object.assign(uiTranslations,{
+ "Conceptual rod-like virion; not visible in normal optical microscopy":["Zarah virus bentuk rod (konsep); tidak kelihatan dengan mikroskop cahaya biasa","杆状病毒颗粒示意图；普通光学显微镜下看不到"],
+ "Conceptual flexible virion; not visible in normal optical microscopy":["Zarah virus lentur (konsep); tidak kelihatan dengan mikroskop cahaya biasa","弯曲丝状病毒颗粒示意图；普通光学显微镜下看不到"],
+ "Conceptual rounded virion; not visible in normal optical microscopy":["Zarah virus bulat (konsep); tidak kelihatan dengan mikroskop cahaya biasa","近球形病毒颗粒示意图；普通光学显微镜下看不到"],
+ "Disease severity index (0–100)":["Indeks keterukan penyakit (0–100)","病情指数（0–100）"],
+ "Disease incidence (%) · same field study":["Kadar kejadian penyakit (%) · kajian ladang yang sama","发病率（%）· 同一田间试验"],
+ "Infected untreated":["Dijangkiti, tiada rawatan","接种未处理"],
+ "Untreated":["Tiada rawatan","未处理"],
+ "Orchard A":["Kebun A","果园 A"],
+ "Orchard B":["Kebun B","果园 B"],
+ "Orchard C":["Kebun C","果园 C"],
+ "Unclassified":["Tidak dikelaskan","未分类"],
+ "Taxon":["Takson","类群"],
+ "Search scientific references...":["Cari rujukan saintifik...","搜索科学文献……"]
+});

@@ -39,7 +39,10 @@ assert.equal(run('abundanceResult'),null);
 assert.ok(el('#data-error').textContent);
 assert.equal(el('#data-feedback').textContent,'');
 run('v3Click({action:"demo-data"})');
-assert.equal(el('#abundance-csv').value,run('demoCSV'));
+assert.equal(el('#abundance-csv').value,run('demoCSV()'));
+// The example table is written in the language being read, and is still recognised as the example.
+assert.equal(run('lang'),'en');assert.ok(run('demoCSV("zh")').includes('果园 A')&&run('demoCSV("ms")').includes('Kebun A'));
+assert.ok(run('isDemoCSV(demoCSV("zh"))')&&run('isDemoCSV(demoCSV("ms"))')&&!run('isDemoCSV("Taxon,A\\n x,1")'));
 assert.equal(el('#data-error').textContent,'');
 assert.equal(run('abundanceDemo'),true);
 assert.match(el('#data-feedback').textContent,/Sample data loaded/);
