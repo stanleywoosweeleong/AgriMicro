@@ -3,11 +3,12 @@
 /* ---- Folds. The whole line is the button; + opens, − folds up. ---- */
 .fold { min-width: 0; margin: 8px 0; border: 1.5px solid #b9cdbd; border-radius: 8px; background: #fff; }
 .fold > summary {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 9px 12px;
+  display: flex; align-items: center; justify-content: flex-start; gap: 8px; min-height: 48px; padding: 9px 12px;
   color: #14503d; line-height: 1.35; cursor: pointer; list-style: none; border-radius: 7px;
 }
 .fold > summary::-webkit-details-marker { display: none; }
-.fold > summary::after { content: "+"; flex: none; width: 1.1em; text-align: center; font-size: 1.5rem; font-weight: 600; line-height: 1; color: #195d49; }
+/* The sign stands before the words, out of the way of the jump to top button at the lower right. */
+.fold > summary::after { content: "+"; order: -1; flex: none; width: 1.1em; text-align: center; font-size: 1.5rem; font-weight: 600; line-height: 1; color: #195d49; }
 .fold[open] > summary::after { content: "−"; }
 .fold > summary:hover { background: #eef5ec; }
 .fold > summary:focus-visible { outline: 3px solid #1d6b4f; outline-offset: 2px; }
@@ -113,11 +114,11 @@ footer { min-height: 74px; padding-right: 76px; }
 
 /* ---- The older unfolding lines carry the same + and − as the new ones. ---- */
 main details:not(.fold):not(.micro-compare-control) > summary, #detail details:not(.fold) > summary {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px; list-style: none;
+  display: flex; align-items: center; justify-content: flex-start; gap: 8px; list-style: none;
 }
 main details:not(.fold):not(.micro-compare-control) > summary::-webkit-details-marker, #detail details:not(.fold) > summary::-webkit-details-marker { display: none; }
 main details:not(.fold):not(.micro-compare-control) > summary::after, #detail details:not(.fold) > summary::after {
-  content: "+"; flex: none; width: 1.1em; text-align: center; font-size: 1.5rem; font-weight: 600; line-height: 1; color: #195d49;
+  content: "+"; order: -1; flex: none; width: 1.1em; text-align: center; font-size: 1.5rem; font-weight: 600; line-height: 1; color: #195d49;
 }
 main details:not(.fold):not(.micro-compare-control)[open] > summary::after, #detail details:not(.fold)[open] > summary::after { content: "−"; }
 
