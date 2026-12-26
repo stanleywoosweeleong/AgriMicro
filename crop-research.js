@@ -316,6 +316,12 @@ function atlasDiseaseRegister(c){
  '<p class="subtle">'+t("Evidence links are research references, not spray recommendations. Verify the current local product label and protect beneficial microorganisms.","Pautan bukti ialah rujukan penyelidikan, bukan syor semburan. Semak label produk tempatan semasa dan lindungi mikroorganisma bermanfaat.","证据链接为研究参考，并非施药建议。核实当前当地产品标签，保护有益微生物。")+'</p></section>';
 }
 const studyScopeLabels={
+ "Apple · anthracnose":["Epal · antraknos","苹果 · 炭疽病"],
+ "Cucurbits · powdery mildew":["Kukurbit · kulapuk berdebu","瓜类 · 白粉病"],
+ "Durian · rot (site unspecified)":["Durian · reput (bahagian tidak dinyatakan)","榴莲 · 腐病（部位未说明）"],
+ "Peach · anthracnose":["Pic · antraknos","桃 · 炭疽病"],
+ "Rapeseed · stem rot":["Sawi minyak · reput batang","油菜 · 菌核病"],
+ "Tomato/strawberry · grey mould (mixed hosts)":["Tomato/strawberi · kulapuk kelabu (perumah bercampur)","番茄／草莓 · 灰霉病（混合寄主）"],
  "Durian · root / stem rot":["Durian · reput akar / batang","榴莲 · 根／茎腐病"],
  "Rice · bacterial panicle blight":["Padi · hawar malai bakteria","水稻 · 细菌性穗枯病"],
  "Rice · bacterial leaf blight":["Padi · hawar daun bakteria","水稻 · 白叶枯病"],

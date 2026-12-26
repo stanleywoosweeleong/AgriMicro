@@ -104,7 +104,7 @@ function rotationManagement(m){
  else if(m.type==="Bacterium")info=[["Bacterial disease, not a fungal target","No exact supported chemical rotation is curated here. Confirm the diagnosis and consult crop-specific local guidance on disease prevention, clean planting material and any approved bactericide. Do not use copper or antibiotics by default.",""]];
  else if(m.role==="Beneficial"||m.role==="Variable")info=[["Non-target organism","Avoid choosing a pesticide just to inhibit a beneficial or variable-role microbe. Confirm the actual disease-causing organism and the impact on beneficial microbes.",""]];
  else info=[["Integrated disease management","When evidence is missing or limited, confirm the crop and diagnosis, and seek local disease management advice before applying chemicals. Use appropriate cultural measures to reduce disease pressure.",""]];
- return '<div class="rotation-management"><h3>'+t("Other management options","Pilihan pengurusan lain","其他病害管理方法")+'</h3>'+info.map(([title,body,source])=>'<article><b>'+esc(title)+'</b><p>'+esc(body)+'</p>'+(source?evidenceSource({source}):'')+'</article>').join('')+'</div>';
+ return '<div class="rotation-management"><h3>'+t("Other management options","Pilihan pengurusan lain","其他病害管理方法")+'</h3>'+info.map(([title,body,source])=>'<article><b>'+esc(trText(title))+'</b><p>'+esc(trText(body))+'</p>'+(source?evidenceSource({source}):'')+'</article>').join('')+'</div>';
 }
 function rotationOptionHTML(x){return '<option value="'+esc(x.a.name)+'">'+esc(x.a.name)+' · FRAC '+esc(x.a.group.code)+' · '+esc(evidenceLabel(x.caution?"mixed":x.support||"limited"))+'</option>';}
 function rotationComparisonHTML(m,options){

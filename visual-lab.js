@@ -216,7 +216,7 @@ function moaPage(){
 }
 function moaResults(){
  const q=moaQuery.trim().toLowerCase(),found=fungicideGroups.filter(x=>[x.code,x.name,x.ingredients,x.target,x.scope].join(" ").toLowerCase().includes(q));
- $("#moa-results").innerHTML='<p class="subtle">'+found.length+' FRAC groups</p><div class="moa-group-grid">'+found.map(g=>'<button class="moa-group '+(g.code===moaCode?'active':'')+'" data-moa="'+g.code+'"><span>FRAC '+g.code+'</span><b>'+esc(L(g.name))+'</b><small>'+esc(L(g.target))+'</small><small>'+esc(g.ingredients)+'</small></button>').join('')+'</div>'+(found.length?'':'<p class="empty">No matching group.</p>');
+ $("#moa-results").innerHTML='<p class="subtle">'+found.length+' '+t("FRAC groups","kumpulan FRAC","\u4e2a FRAC \u7ec4")+'</p><div class="moa-group-grid">'+found.map(g=>'<button class="moa-group '+(g.code===moaCode?'active':'')+'" data-moa="'+g.code+'"><span>FRAC '+g.code+'</span><b>'+esc(L(g.name))+'</b><small>'+esc(L(g.target))+'</small><small>'+esc(g.ingredients)+'</small></button>').join('')+'</div>'+(found.length?'':'<p class="empty">No matching group.</p>');
 }
 function drawMoa(now=0){
  const cv=$("#moa-canvas");if(!cv)return;const c=cv.getContext("2d"),w=cv.width,h=cv.height,g=fungicideGroups.find(x=>x.code===moaCode)||fungicideGroups[0],p=motionReduced()?0:Math.sin(now/500)*.5+.5;
