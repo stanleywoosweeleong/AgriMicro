@@ -22,7 +22,7 @@
    ["bioinputs","Biofertilisers and biopesticides","Baja bio dan racun perosak bio","生物肥料与生物农药"]]],
   ["Microbes","Mikrob","认识微生物",[
    ["encyclopedia","Every microbe, with pictures","Semua mikrob, dengan gambar","全部微生物，附图片"],
-   ["microscope","See a microbe up close, also in 3D","Lihat mikrob dari dekat, juga 3D","放大看微生物，也有3D"],
+   ["microscope","A microbe up close, also in 3D","Lihat mikrob dari dekat, juga 3D","放大看微生物，也有3D"],
    ["compare","Put microbes side by side","Letak mikrob sebelah-menyebelah","把微生物放在一起比较"]]],
   ["Soil and roots","Tanah dan akar","土壤与根系",[
    ["rhizosphere","Life around the roots","Kehidupan di sekeliling akar","根周围的微生物"],
@@ -49,7 +49,7 @@
   const k=ORDER.indexOf(current),n=ORDER.length,name=nameOf(current),bar=$('#bnav');
   if(!bar)return;
   $('#bnav-name').textContent=name;
-  $('#bnav-count').textContent=T('Screen '+(k+1)+' of '+n,'Skrin '+(k+1)+' / '+n,'第'+(k+1)+'页，共'+n+'页');
+  $('#bnav-count').textContent=T('Screen ','Skrin ','第')+(k+1)+' / '+n+T('','','页');
   $('#bnav-progress').style.width=k/(n-1)*100+'%';
   const label=T('Screens','Skrin','页面');
   bar.setAttribute('aria-label',label);
