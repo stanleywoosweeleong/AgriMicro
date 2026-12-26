@@ -423,11 +423,12 @@ assert.equal(run('compareRotation(profileById("phytophthora"),"Durian · root ro
 assert.equal(run('compareRotation(profileById("phytophthora"),"Papaya · root rot","Metalaxyl-M (mefenoxam)","Potassium phosphonate").kind'),'caution');
 run('lang="en";page="fungicides";fungicideMode="pathogen";moaPathogen="phytophthora";setEvidenceIngredient("Metalaxyl-M (mefenoxam)");rotationState.pathogen="phytophthora";rotationState.scope="Durian · root rot";render()');
 assert.match(el('#main').innerHTML,/Biological target match/);
-// The abstract classes these isolates as moderately resistant, not resistant.
-assert.match(el('#main').innerHTML,/58% of the 81 southern isolates and 36.67% of the 60 eastern isolates in the moderately resistant class/);
-assert.ok(!el('#main').innerHTML.includes('47 resistant'));
-assert.equal(run('evidenceFor("phytophthora","Metalaxyl-M (mefenoxam)").filter(r=>r.source==="durianres25").map(r=>r.kind).join()'),'lab,limited');
-assert.equal(run('evidenceFor("phytophthora","Metalaxyl-M (mefenoxam)").filter(r=>r.source==="durianres25"&&r.kind==="limited").every(r=>r.findingI18n&&r.findingI18n.length===3&&r.findingI18n.every(Boolean))'),true);
+// Table 4 of the study itself: most of the southern isolates were resistant, not moderately resistant.
+assert.match(el('#main').innerHTML,/47 of 81 isolates were resistant to metalaxyl-M, with EC₅₀ above 100 mg\/L/);
+assert.match(el('#main').innerHTML,/33 of the 81 southern isolates and 28 of the 60 eastern isolates as sensitive/);
+assert.ok(!el('#main').innerHTML.includes('moderately resistant, not resistant'),'the abstract-only reading is gone');
+assert.equal(run('evidenceFor("phytophthora","Metalaxyl-M (mefenoxam)").filter(r=>r.source==="durianres25").map(r=>r.kind).join()'),'lab,resistance');
+assert.equal(run('evidenceFor("phytophthora","Metalaxyl-M (mefenoxam)").filter(r=>r.source==="durianres25").every(r=>r.findingI18n&&r.findingI18n.length===3&&r.findingI18n.every(Boolean))'),true);
 assert.match(el('#main').innerHTML,/97.9–99.4%/);
 assert.match(el('#main').innerHTML,/<section class="rotation-cautions"/);
 assert.match(el('#main').innerHTML,/<section class="rotation-cautions"[\s\S]*?data-eff-ingredient="Metalaxyl-M \(mefenoxam\)"/);

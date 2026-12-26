@@ -7,7 +7,7 @@
   --secondary-ink: #3e554b;
   --read-size: 1.125rem;
   --small-size: 1.0625rem;
-  --label-size: 1rem;
+  --label-size: 1.0625rem;   /* 17px, like the rest of the text: a form label is not helper text */
   --body-leading: 1.65;
   --medium-weight: 600;
   --strong-weight: 700;

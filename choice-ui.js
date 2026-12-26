@@ -56,13 +56,22 @@
   return sheet;
  }
  let sheetReturn=null;
- function closeSheet(){
+ /* The open list takes one history step, so Back, or a swipe back, closes the list
+    instead of changing the screen under it and leaving it over the next one. */
+ const canStep=typeof history!=='undefined'&&Boolean(history.pushState);
+ function closeSheet(fromHistory){
   if(!sheet||sheet.hidden)return;
   sheet.hidden=true;
+  if(!fromHistory&&canStep&&history.state&&history.state.choiceSheet)history.back();
   if(sheetReturn&&sheetReturn.focus)sheetReturn.focus();
  }
+ if(canStep){
+  window.addEventListener('popstate',()=>{if(sheet&&!sheet.hidden)closeSheet(true)});
+  window.addEventListener('hashchange',()=>{if(sheet&&!sheet.hidden)closeSheet(true)});
+ }
+ let sheetFor=null;
  function openSheet(sel,opener){
-  const s=ensureSheet();sheetReturn=opener;
+  const s=ensureSheet();sheetReturn=opener;sheetFor=sel;
   s.querySelector('.choice-title').textContent=labelFor(sel)||T('Choose','Pilih','请选择');
   const search=s.querySelector('.choice-search');
   search.placeholder=T('Search','Cari','搜索');
@@ -88,6 +97,7 @@
   render('');
   search.oninput=()=>render(search.value);
   s.hidden=false;
+  if(canStep&&!(history.state&&history.state.choiceSheet))history.pushState(Object.assign({},history.state,{choiceSheet:1}),'');
   search.focus();
  }
 
@@ -106,13 +116,28 @@
   return b;
  }
 
+ /* What the buttons are showing. The app rebuilds a list's options in place (the crops
+    change with the scope, for one), and that fires no event, so without this check the
+    buttons would go on showing a choice the list no longer holds. */
+ const shape=sel=>sel.options.length+'|'+sel.selectedIndex+'|'+(sel.options[sel.selectedIndex]?sel.options[sel.selectedIndex].textContent:'');
  function enhance(root){
   (root||document).querySelectorAll('select:not([data-choice])').forEach(sel=>{
    if(!sel.options.length)return;
    sel.dataset.choice='1';
+   sel.dataset.choiceShape=shape(sel);
    sel.hidden=true;sel.setAttribute('aria-hidden','true');sel.tabIndex=-1;
    const ui=sel.options.length<=SHORT?buildGroup(sel):buildOpener(sel);
    sel.insertAdjacentElement('afterend',ui);
+  });
+ }
+ function refresh(root){
+  (root||document).querySelectorAll('select[data-choice]').forEach(sel=>{
+   if(!sel.options.length||sel.dataset.choiceShape===shape(sel))return;
+   if(sheet&&!sheet.hidden&&sheetFor===sel)closeSheet();
+   const ui=sel.nextElementSibling;
+   if(ui&&(ui.classList.contains('choiceset')||ui.classList.contains('choice-open')))ui.remove();
+   delete sel.dataset.choice;delete sel.dataset.choiceShape;
+   enhance(sel.parentElement||document);
   });
  }
 
@@ -123,7 +148,7 @@
   let queued=false;
   new MutationObserver(()=>{
    if(queued)return;queued=true;
-   requestAnimationFrame(()=>{queued=false;try{enhance(main)}catch(e){}});
+   requestAnimationFrame(()=>{queued=false;try{refresh(main);enhance(main)}catch(e){}});
   }).observe(main,{childList:true,subtree:true});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);

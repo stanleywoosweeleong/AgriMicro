@@ -160,17 +160,17 @@ function chooseFinderProfile(id){
  $("#moa-profile")?.focus?.({preventScroll:true});
 }
 function bindPathogenFinder(){
- $("#pathogen-search").addEventListener("input",e=>{pathogenFinder.query=e.target.value;refreshPathogenFinder()});
- $("#pathogen-search").addEventListener("keydown",e=>{
+ bindOnce($("#pathogen-search"),"input",e=>{pathogenFinder.query=e.target.value;refreshPathogenFinder()});
+ bindOnce($("#pathogen-search"),"keydown",e=>{
   if(e.key==="Enter"){const matches=finderCurrentMatches();if(matches.length===1){e.preventDefault();if(matches[0].id!==moaPathogen)chooseFinderProfile(matches[0].id);else e.target.blur?.()}}
  });
- $("#pathogen-crop").addEventListener("change",e=>{pathogenFinder.crop=e.target.value;refreshPathogenFinder()});
- $("#pathogen-scope").addEventListener("change",e=>{
+ bindOnce($("#pathogen-crop"),"change",e=>{pathogenFinder.crop=e.target.value;refreshPathogenFinder()});
+ bindOnce($("#pathogen-scope"),"change",e=>{
   pathogenFinder.scope=e.target.value;
   if(pathogenFinder.crop&&!finderCropChoices().includes(pathogenFinder.crop))pathogenFinder.crop="";
   $("#pathogen-crop").innerHTML=finderCropOptions();refreshPathogenFinder();
  });
- $("#pathogen-clear").addEventListener("click",()=>{
+ bindOnce($("#pathogen-clear"),"click",()=>{
   resetPathogenFinder(moaPathogen);
   $("#pathogen-search").value="";$("#pathogen-scope").value=pathogenFinder.scope;$("#pathogen-crop").innerHTML=finderCropOptions();refreshPathogenFinder();$("#pathogen-search").focus?.();
  });

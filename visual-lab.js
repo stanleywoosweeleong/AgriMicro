@@ -289,7 +289,7 @@ function visualBind(){
  }
  if(page==="fungicides"){
   if(fungicideMode==="ingredient"){bindReverseFungicides();return;}
-  bindPathogenFinder();bindMoaDependent();
+  bindMoaDependent();  /* which binds the finder too */
  }
 }
 /* Bound on its own as well, because the search rebuilds this part of the screen when it
@@ -297,15 +297,15 @@ function visualBind(){
 function bindMoaDependent(){
  cancelAnimationFrame(raf);
  for(const [id,key] of [["eff-study-scope","scope"],["rot-context","scope"],["rot-first","first"],["rot-second","second"]]){
-  $("#"+id)?.addEventListener("change",e=>{
+  bindOnce($("#"+id),"change",e=>{
    rotationState[key]=e.target.value;
    if(key==="scope"){rotationState.first="";rotationState.second="";}
    render();$("#"+id)?.focus?.({preventScroll:true});
   });
  }
- $("#eff-ingredient")?.addEventListener("change",e=>{setEvidenceIngredient(e.target.value);render();$("#eff-ingredient")?.focus?.({preventScroll:true})});bindPathogenFinder();
- $("#moa-profile")?.addEventListener("change",e=>chooseFinderProfile(e.target.value));
+ bindOnce($("#eff-ingredient"),"change",e=>{setEvidenceIngredient(e.target.value);render();$("#eff-ingredient")?.focus?.({preventScroll:true})});bindPathogenFinder();
+ bindOnce($("#moa-profile"),"change",e=>chooseFinderProfile(e.target.value));
  if(!$("#moa-query")||isBeneficialTarget(profileById(moaPathogen)))return;
- moaResults();$("#moa-query").addEventListener("input",e=>{moaQuery=e.target.value;moaResults()});
+ moaResults();bindOnce($("#moa-query"),"input",e=>{moaQuery=e.target.value;moaResults()});
  function frame(now){if(page!=="fungicides")return;if(moaPlay&&!motionReduced())drawMoa(now);raf=requestAnimationFrame(frame)}drawMoa(0);raf=requestAnimationFrame(frame);
 }

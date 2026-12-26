@@ -1,4 +1,15 @@
 'use strict';
+/* Some controls outlive the part of the screen that is rebuilt as the reader types, so
+   binding them again would run the same handler twice, and then three times, for one
+   keystroke. A control keeps a mark saying it is already listening. */
+function bindOnce(el,type,fn){
+ if(!el)return el;
+ const mark='bound'+type;
+ if(el.dataset&&el.dataset[mark])return el;
+ if(el.dataset)el.dataset[mark]='1';
+ el.addEventListener(type,fn);
+ return el;
+}
 const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const get=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}},put=(key,v)=>{try{localStorage.setItem(key,JSON.stringify(v))}catch{}};
 let page='home',lang=get('agrimicro-lang','en'),saved=get('agrimicro-saved',[]),filter='All',crop='All crops',query='',selected='bacillus',zoom=1,focus=90,stain='natural',rootMode=0,cycleMode='Nitrogen',cycleStep=0,controlMode=0,controlPlay=!matchMedia("(prefers-reduced-motion: reduce)").matches,labTab='cfu',quizIndex=0,quizAnswers=[],raf=0;
@@ -8,7 +19,7 @@ const heading=(title,desc)=>'<div class="intro"><h1>'+title+'</h1><p>'+desc+'</p
 const btn=(label,action,cls='secondary')=>'<button class="btn '+cls+'" data-action="'+action+'">'+label+'</button>';
 const field=(label,value)=>'<div class="field"><b>'+label+'</b><p>'+value+'</p></div>';
 const note=s=>'<div class="note">'+s+'</div>';
-const nav=()=>{ $('#nav').innerHTML='<div class="navhead">'+t('Laboratory','Makmal','实验室')+'</div>'+sections.map(s=>'<button class="'+(page===s[0]?'active':'')+'" data-page="'+s[0]+'" '+(page===s[0]?'aria-current="page"':'')+'><span class="navicon">'+s[1]+'</span>'+s[names[lang]]+'</button>').join('');$('#breadcrumb').textContent=sectionName(page);$('#language').value=lang;$('#region-label').textContent=t('🌿 Tropical agriculture','🌿 Pertanian tropika','🌿 热带农业');$('#brand-subtitle').textContent=t('AGRICULTURAL MICROBIOLOGY','MIKROBIOLOGI PERTANIAN','农业微生物学');$('#edition-label').textContent=t('Educational reference','Rujukan pendidikan','教学参考')+' · v3.6.65';$('#app-footer').textContent=t('AgriMicro · Education and exploration, not a diagnostic or treatment service.','AgriMicro · Pendidikan dan penerokaan, bukan perkhidmatan diagnosis atau rawatan.','探索微生物 · 用于教学与探索，不提供诊断或治疗服务。');$('#sidebar').setAttribute('aria-label',t('Navigation','Navigasi','导航'));$('#skip-main').textContent=t('Skip to content','Langkau ke kandungan','跳至主要内容');$('#detail').setAttribute('aria-label',t('Organism details','Butiran organisma','微生物详情'));$('#language').setAttribute('aria-label',t('Language','Bahasa','语言'));if(window.localizeShell)window.localizeShell();if(window.updatePhoneNav)window.updatePhoneNav(page);$('#closedetail').setAttribute('aria-label',t('Close details','Tutup butiran','关闭详情'));labelTopButtons()};
+const nav=()=>{ $('#nav').innerHTML='<div class="navhead">'+t('Laboratory','Makmal','实验室')+'</div>'+sections.map(s=>'<button class="'+(page===s[0]?'active':'')+'" data-page="'+s[0]+'" '+(page===s[0]?'aria-current="page"':'')+'><span class="navicon">'+s[1]+'</span>'+s[names[lang]]+'</button>').join('');$('#breadcrumb').textContent=sectionName(page);$('#language').value=lang;$('#region-label').textContent=t('🌿 Tropical agriculture','🌿 Pertanian tropika','🌿 热带农业');$('#brand-subtitle').textContent=t('AGRICULTURAL MICROBIOLOGY','MIKROBIOLOGI PERTANIAN','农业微生物学');$('#edition-label').textContent=t('Educational reference','Rujukan pendidikan','教学参考')+' · v3.6.66';$('#app-footer').textContent=t('AgriMicro · Education and exploration, not a diagnostic or treatment service.','AgriMicro · Pendidikan dan penerokaan, bukan perkhidmatan diagnosis atau rawatan.','探索微生物 · 用于教学与探索，不提供诊断或治疗服务。');$('#sidebar').setAttribute('aria-label',t('Navigation','Navigasi','导航'));$('#skip-main').textContent=t('Skip to content','Langkau ke kandungan','跳至主要内容');$('#detail').setAttribute('aria-label',t('Organism details','Butiran organisma','微生物详情'));$('#language').setAttribute('aria-label',t('Language','Bahasa','语言'));if(window.localizeShell)window.localizeShell();if(window.updatePhoneNav)window.updatePhoneNav(page);$('#closedetail').setAttribute('aria-label',t('Close details','Tutup butiran','关闭详情'));labelTopButtons()};
 function resolveAppRoute(id){
  if(!id)return {page:'home',hash:'home'};
  const modes={"microscope":"optical","microscope/3d":"3d","microscope/compare":"compare","model3d":"3d"};
@@ -149,7 +160,7 @@ function configureOffline(){
   const {state,cached,total}=e.data;
   if(!Number.isInteger(cached)||!Number.isInteger(total)||cached<0||cached>total||total<1)return;
   imageCacheState={state,cached,total};if(page==="encyclopedia")updateImageCacheUI();
-  if(e.data.version&&e.data.version!=="3.6.65"){const panel=$("#app-update");if(panel){panel.hidden=false;$("#update-message").textContent=t("An update is ready. Save any unsaved work before reloading.","Kemas kini tersedia. Simpan kerja sebelum memuat semula.","新版本已就绪。请保存未完成的工作后重新加载。");$("#update-now").textContent=t("Reload app","Muat semula aplikasi","重新加载");$("#update-now").onclick=()=>location.reload()}}
+  if(e.data.version&&e.data.version!=="3.6.66"){const panel=$("#app-update");if(panel){panel.hidden=false;$("#update-message").textContent=t("An update is ready. Save any unsaved work before reloading.","Kemas kini tersedia. Simpan kerja sebelum memuat semula.","新版本已就绪。请保存未完成的工作后重新加载。");$("#update-now").textContent=t("Reload app","Muat semula aplikasi","重新加载");$("#update-now").onclick=()=>location.reload()}}
  });
  sw.addEventListener("controllerchange",()=>{
   requestImageCache(imageCacheState.state==="starting"?"cache-all-images":"image-cache-status");

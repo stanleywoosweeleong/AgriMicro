@@ -2,13 +2,18 @@
    Start a static server in the app directory, then supply its URL. */
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
+/* Every list in the app is a row of buttons over a hidden select, so a test picks a
+   value the way the buttons do. */
+const pick=(tab,sel,value)=>tab.evaluate(([s,v])=>{const el=document.querySelector(s);el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}))},[sel,value]);
 const base=process.env.APP_TEST_URL||'http://127.0.0.1:4179/';
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
  try {
   const widths=[320,375,393,430,768,1024,1440];
   for(const width of widths){
-   const mobile=width<=650,ctx=await browser.newContext({viewport:{width,height:width<=430?844:900},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1,reducedMotion:'reduce'}),tab=await ctx.newPage();
+   const mobile=width<=650,ctx=await browser.newContext({viewport:{width,height:width<=430?844:900},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1,reducedMotion:'reduce'})
+   /* The first launch asks for a language and covers the page, so the test arrives with one chosen. */
+   ;await ctx.addInitScript(()=>localStorage.setItem('agrimicro-lang',JSON.stringify('en'))),tab=await ctx.newPage();
    const errors=[];tab.on('pageerror',e=>errors.push(e.message));
    for(const lang of ['en','ms','zh']){
     await tab.goto(base+'?microbe=bacillus#microscope/compare');
@@ -60,7 +65,7 @@ const base=process.env.APP_TEST_URL||'http://127.0.0.1:4179/';
    assert.equal(await tab.locator('#model-yaw-value').textContent(),'58°');
    await tab.locator('[data-microscopy-mode="compare"]').click();assert.equal(await tab.locator('#zoomval').textContent(),'200');
    assert.equal(await tab.locator('[data-colour-mode="gram"]').getAttribute('aria-pressed'),'true');
-   await tab.locator('#organism').selectOption('prsv');
+   await pick(tab,'#organism','prsv');
    assert.equal(await tab.locator('#zoom').count(),0);assert.equal(await tab.locator('[data-colour-mode]').count(),0);
    assert.equal(await tab.locator('#scope').count(),1);assert.equal(await tab.locator('#model-canvas').count(),1);
    assert.equal(await tab.locator('.micro-viral-alert').count(),1);

@@ -6,6 +6,8 @@ const base=process.env.APP_TEST_URL||'http://127.0.0.1:4179/';
  try{
   for(const width of [320,393,768,1440]){
    const ctx=await browser.newContext({viewport:{width,height:900},isMobile:width<650,hasTouch:width<650,reducedMotion:'reduce'});
+   /* The first launch asks for a language and covers the page, so the test arrives with one chosen. */
+   await ctx.addInitScript(()=>localStorage.setItem('agrimicro-lang',JSON.stringify('en')));
    const tab=await ctx.newPage(),errors=[];tab.on('pageerror',e=>errors.push(e.message));
    for(const locale of ['en','ms','zh']){
     await tab.goto(base+'#crops');
@@ -18,24 +20,25 @@ const base=process.env.APP_TEST_URL||'http://127.0.0.1:4179/';
     assert.ok(dims.buttons.every(b=>b.height>=44&&b.scroll<=b.width+1),'Evidence buttons overflow '+width+' '+locale+' '+JSON.stringify(dims.buttons));
     await tab.locator('.atlas-audit summary').click();assert.equal(await tab.locator('.atlas-audit-crop').count(),18);await tab.locator('.atlas-audit summary').click();
     if(locale==='en'&&(width===393||width===1440)&&process.env.APP_TEST_SCREENSHOTS){await dir.scrollIntoViewIfNeeded();await tab.screenshot({path:process.env.APP_TEST_SCREENSHOTS+'/atlas-'+width+'.png'});}
-    await dir.locator('[data-atlas-fungicide="rhizoctonia"][data-atlas-scope="Durian · Rhizoctonia foliar blight"]').click();
-    await tab.locator('#eff-study-scope').waitFor();
-    assert.equal(await tab.locator('#eff-study-scope').inputValue(),'Durian · Rhizoctonia foliar blight');
-    assert.equal(await tab.locator('#moa-profile').inputValue(),'rhizoctonia');
-    await tab.locator('#eff-ingredient').selectOption('Azoxystrobin');
-    assert.match(await tab.locator('.eff-scope-context').textContent(),locale==='en'?/No evidence for this exact ingredient/:locale==='ms'?/Tiada bukti perawis ini/:/暂无证据/);
-    await tab.locator('#eff-study-scope').selectOption('Rice · sheath blight');
-    assert.equal(await tab.locator('#rot-context').inputValue(),'Rice · sheath blight');
-    await tab.goto(base+'#crops');await tab.locator('.crop-options [data-atlas="Durian"]').click();
-    await tab.locator('.atlas-disease-register [data-atlas-bio="phytophthora"]').click();
-    await tab.locator('#bio-context').waitFor();assert.equal(await tab.locator('#bio-context').inputValue(),'Durian · root / stem rot');
+    /* The evidence opens where the reader is, so the screen must not change under them. */
+    const chem=dir.locator('details.fold[data-fold="fungi"][data-fold-args*="rhizoctonia"]').first();
+    await chem.locator('summary').click();
+    const chemBody=chem.locator('.fold-body');await chemBody.locator('*').first().waitFor();
+    assert.match(await chemBody.textContent(),/Azoxystrobin|Difenoconazole|FRAC/,'chemical fold names its ingredients');
+    const bio=dir.locator('details.fold[data-fold="bio"][data-fold-args*="phytophthora"]').first();
+    await bio.locator('summary').click();
+    const bioBody=bio.locator('.fold-body');await bioBody.locator('*').first().waitFor();
+    assert.match(await bioBody.textContent(),/Trichoderma|Bacillus|Streptomyces/,'biological fold names its isolates');
+    assert.equal(await tab.evaluate(()=>location.hash),'#crops','the folds opened in place');
+    assert.ok(await tab.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'no overflow with the folds open '+width+' '+locale);
+    for(const fold of [chem,bio])await fold.locator('summary').click();
    }
    await tab.goto(base+'#encyclopedia');await tab.locator('#search').fill('Colletotrichum scovillei');
    const img=tab.locator('img[data-thumbnail="cscovillei"]');await img.waitFor();
    await img.evaluate(e=>e.decode());
    assert.equal(await img.evaluate(e=>e.naturalWidth),400);
    assert.equal(errors.length,0,errors.join('; '));
-   console.log('PASS: '+width+'px across EN/BM/ZH, crop directory, evidence scope, biological deep link, new image decoding & no horizontal overflow');
+   console.log('PASS: '+width+'px across EN/BM/ZH, crop directory, evidence folds opening in place, new image decoding & no horizontal overflow');
    await ctx.close();
   }
  }finally{await browser.close()}

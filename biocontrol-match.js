@@ -184,14 +184,14 @@ function bioSearchRefresh(){
  $("#bio-target-found").innerHTML=bioTargetFoundHTML();
 }
 function bioBindFilters(){
- $("#bio-target")?.addEventListener("change",e=>bioChoose(e.target.value));
- for(const [id,key] of [["bio-context","context"],["bio-stage","grade"],["bio-outcome","outcome"]])$("#"+id)?.addEventListener("change",e=>{bioState[key]=e.target.value;bioRefresh();showResult("#bio-results",240)});
- $("#bio-agent")?.addEventListener("input",e=>{bioState.agent=e.target.value;bioRefresh()});
- $("#bio-agent")?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.target.blur();showResult("#bio-results",240)}});
+ bindOnce($("#bio-target"),"change",e=>bioChoose(e.target.value));
+ for(const [id,key] of [["bio-context","context"],["bio-stage","grade"],["bio-outcome","outcome"]])bindOnce($("#"+id),"change",e=>{bioState[key]=e.target.value;bioRefresh();showResult("#bio-results",240)});
+ bindOnce($("#bio-agent"),"input",e=>{bioState.agent=e.target.value;bioRefresh()});
+ bindOnce($("#bio-agent"),"keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.target.blur();showResult("#bio-results",240)}});
 }
 function bioBind(){
- $("#bio-target-search").addEventListener("input",e=>{bioState.search=e.target.value;bioSearchRefresh()});
- $("#bio-target-search").addEventListener("keydown",e=>{if(e.key==="Enter"){const found=bioCurrentList();if(found.length===1){e.preventDefault();if(found[0].id!==bioState.target)bioChoose(found[0].id);else e.target.blur?.()}}});
+ bindOnce($("#bio-target-search"),"input",e=>{bioState.search=e.target.value;bioSearchRefresh()});
+ bindOnce($("#bio-target-search"),"keydown",e=>{if(e.key==="Enter"){const found=bioCurrentList();if(found.length===1){e.preventDefault();if(found[0].id!==bioState.target)bioChoose(found[0].id);else e.target.blur?.()}}});
  bioBindFilters();
 }
 function bioClick(d){
