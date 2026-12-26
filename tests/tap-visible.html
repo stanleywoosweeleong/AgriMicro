@@ -4,6 +4,7 @@
 <script>
 /* Does a tap change something the reader can see? Runs the real app in a phone-sized frame.
    ?atlas=360x740,1000x800   taps every crop in the crop atlas and checks that its heading is on show (all three languages)
+   ?jumps=360x740            taps every study filter in Biological control and every choice in Infection & defence and checks that the result is on show
    ?survey=360x740           on every screen, taps the first and last control of each kind and lists the taps whose only change is out of view */
 const P=new URLSearchParams(location.search),out=document.querySelector('#results'),box=document.querySelector('#frames');
 const kept=Object.keys(localStorage).filter(k=>k.startsWith('agrimicro')).map(k=>[k,localStorage.getItem(k)]);
@@ -27,6 +28,31 @@ async function atlas(size){
    if($('.crop-title h2').textContent!==name||h.top<a.top||h.bottom>a.bottom||t.top<a.top)bad.push([lang,fs||'m',sel,key,Math.round(h.top)].join(' '));
   }}
  return size+': '+n+' taps, '+bad.length+' failed; heading sits '+high+' to '+low+'px below the top edge · '+$('#edition-label').textContent+(bad.length?'\n  '+bad.slice(0,12).join('\n  '):'')}
+async function jumps(size){
+ const {w,d,$,area}=await open(size),bad=[];let n=0,moved=0,tall=0,room=0;
+ const settle=async()=>{for(let i=0;i<4;i++)await tick(w)};
+ const fits=(r,a)=>r.top>=a.top-1&&r.bottom<=a.bottom+1;
+ async function tap(where,find,check){
+  let el=find();if(!el){bad.push(where+' missing');return}
+  el.scrollIntoView({block:'center'});await settle();const y=w.scrollY;
+  el.click();await settle();
+  n++;if(Math.abs(w.scrollY-y)>2)moved++;const why=check(area());if(why)bad.push(where+' '+why)}
+ const results=a=>{const h=$('.bio-results-heading h2').getBoundingClientRect(),r=$('#bio-results').getBoundingClientRect();return fits(h,a)&&r.top+Math.min(240,r.height)<=a.bottom+1?'':'results at '+Math.round(r.top)};
+ const pictures=a=>{const g=$('.infection-grid').getBoundingClientRect();tall=Math.max(tall,Math.round(g.height));room=Math.round(a.bottom-a.top);return fits(g,a)||(g.height>room-14&&g.top>=a.top-1&&g.top<a.top+20)?'':'pictures at '+Math.round(g.top)+' to '+Math.round(g.bottom)};
+ const pick=async(id,i,where,check)=>{const s=$('#'+id),ui=s.nextElementSibling;
+  if(ui.classList.contains('choiceset')){if(ui.children[i].getAttribute('aria-pressed')==='true')return;return tap(where,()=>$('#'+id).nextElementSibling.children[i],check)}
+  ui.scrollIntoView({block:'center'});ui.click();await tick(w);return tap(where,()=>d.querySelectorAll('.choice-sheet .choice-row')[i],check)};
+ for(const lang of ['zh','en','ms'])for(const fs of ['','fs-xl']){
+  w.setLanguage(lang);d.documentElement.classList.remove('fs-l','fs-xl');if(fs)d.documentElement.classList.add(fs);const at=lang+' '+(fs||'m')+' ';
+  w.go('biocontrol');await settle();
+  for(const id of ['bio-context','bio-stage','bio-outcome'])for(let i=$('#'+id).options.length-1;i>=0;i--)await pick(id,i,at+id+' '+i,results);
+  await tap(at+'clear filters',()=>$('[data-bio-reset]'),results);
+  w.go('infection');await settle();
+  for(let i=$('#infection-route').options.length-1;i>=0;i--){await pick('infection-route',i,at+'pathway '+i,pictures);
+   for(let k=$('#defence-mode').options.length-1;k>=0;k--)await pick('defence-mode',k,at+'pathway '+i+' mechanism '+k,pictures);
+   for(let k=3;k>=0;k--)await tap(at+'pathway '+i+' stage '+k,()=>$('[data-phase="'+k+'"]'),pictures)}
+ }
+ return size+': '+n+' taps, '+bad.length+' failed; page moved for '+moved+'; tallest pictures '+tall+'px in '+room+'px of room · '+$('#edition-label').textContent+(bad.length?'\n  '+bad.slice(0,16).join('\n  '):'')}
 async function survey(size){
  const {w,d,$,area}=await open(size),rows=[];let n=0;w.setLanguage('en');
  const SKIP=/export|import|download|cache|delete|scope:|save:/i;
@@ -59,6 +85,6 @@ async function survey(size){
  }
  return size+': '+n+' taps tried, '+rows.length+' change only what is out of view · '+$('#edition-label').textContent+'\n  '+rows.join('\n  ')}
 (async()=>{const done=[];try{
- for(const [key,fn] of [['atlas',atlas],['survey',survey]])for(const s of (P.get(key)||'').split(',').filter(Boolean)){out.textContent='Running '+key+' '+s;done.push(key+' '+await fn(s))}
+ for(const [key,fn] of [['atlas',atlas],['jumps',jumps],['survey',survey]])for(const s of (P.get(key)||'').split(',').filter(Boolean)){out.textContent='Running '+key+' '+s;done.push(key+' '+await fn(s))}
  box.replaceChildren();out.textContent='FINISHED\n'+done.join('\n')}catch(e){out.textContent='ERROR '+e.message+'\n'+done.join('\n')}finally{restore()}})();
 </script></body></html>

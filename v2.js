@@ -22,6 +22,18 @@ function showCropTitle(){
  if(stacked||at.top<80||at.bottom>window.innerHeight)title.scrollIntoView({block:'start'});
  title.focus({preventScroll:true});
 }
+/* After a choice whose result sits further up or down the page, move to the result,
+   unless its first `need` pixels (all of it when left out) are already on show.
+   Two frames, because choice-ui.js turns new selects into buttons in the next frame
+   and that shifts everything below them. */
+function showResult(selector,need=Infinity){
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  const target=$(selector),head=$('header');if(!target?.getBoundingClientRect||!head?.getBoundingClientRect)return;
+  const at=target.getBoundingClientRect(),bar=$('#bnav')?.getBoundingClientRect();
+  const top=getComputedStyle(head).position==='sticky'?head.getBoundingClientRect().bottom:0,bottom=bar?.height?bar.top:window.innerHeight;
+  if(at.top<top||at.top+Math.min(at.height,need)>bottom)target.scrollIntoView({block:'start'});
+ }));
+}
 function comparePage(){
  const selected=compareIds.map(profileById).filter(Boolean);
  const options=compareIds.map((id,i)=>'<div class="control"><label for="compare'+i+'">'+L('Microorganism')+' '+(i+1)+'</label><select id="compare'+i+'" data-compare="'+i+'">'+microbes.map(m=>'<option value="'+m.id+'" '+(m.id===id?'selected':'')+'>'+esc(displayOrganism(m))+'</option>').join('')+'</select></div>').join('');

@@ -244,7 +244,7 @@ function visualClick(d){
  if(d.action==="model-reset"){modelYaw=35;modelPitch=-15;modelZoom=1;modelSpin=false;updateModelView();return true}
  if(d.action==="model-labels"){modelLabels=!modelLabels;updateModelView();return true}
  if(d.action==="infection-play"){infectionPlay=!infectionPlay;syncInfectionTimeline();return true}
- if(d.phase!==undefined){infectionPhase=+d.phase;infectionPlay=false;drawInfection();return true}
+ if(d.phase!==undefined){infectionPhase=+d.phase;infectionPlay=false;drawInfection();showResult(".infection-grid");return true}
  if(d.action==="moa-play"){moaPlay=!moaPlay;render();return true}
  if(d.effIngredient){setEvidenceIngredient(d.effIngredient);render();document.querySelector("#eff-summary")?.scrollIntoView?.({block:"start"});return true}
  if(d.effFilter){efficacyFilter=d.effFilter;render();return true}
@@ -254,8 +254,8 @@ function visualClick(d){
 function visualBind(){
  if(page==="microscope"&&microscopyMode!=="optical")bindModelPane();
  if(page==="infection"){
-  $("#infection-route").addEventListener("change",e=>{infectionIndex=+e.target.value;let allowed=infectionRoutes[infectionIndex].allowed;if(!allowed.includes(defenceIndex))defenceIndex=allowed[0];infectionPhase=0;render()});
-  $("#defence-mode").addEventListener("change",e=>{defenceIndex=+e.target.value;infectionPhase=0;render()});
+  $("#infection-route").addEventListener("change",e=>{infectionIndex=+e.target.value;let allowed=infectionRoutes[infectionIndex].allowed;if(!allowed.includes(defenceIndex))defenceIndex=allowed[0];infectionPhase=0;render();showResult(".infection-grid")});
+  $("#defence-mode").addEventListener("change",e=>{defenceIndex=+e.target.value;infectionPhase=0;render();showResult(".infection-grid")});
   $("#infection-range").addEventListener("input",e=>{infectionPhase=+e.target.value;infectionPlay=false;drawInfection()});
   let last=performance.now();function frame(now){if(page!=="infection")return;if(infectionPlay&&!motionReduced()){infectionPhase=(infectionPhase+Math.min(65,now-last)*.00037)%3.02;drawInfection()}last=now;raf=requestAnimationFrame(frame)}drawInfection();raf=requestAnimationFrame(frame);
  }

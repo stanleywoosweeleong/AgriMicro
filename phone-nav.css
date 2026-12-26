@@ -10,7 +10,7 @@
   header { position: static; }
   #breadcrumb { display: none; }
   /* The header has scrolled away with the page, so a heading we move to needs only a small gap. */
-  .crop-title { scroll-margin-top: 12px; }
+  .crop-title, .bio-results, .infection-grid { scroll-margin-top: 12px; }
   .phone-brand {
     display: flex; align-items: center; gap: 9px; flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0;
     border: 0; background: none; color: #14382d; text-align: left;

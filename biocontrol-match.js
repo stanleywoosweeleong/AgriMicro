@@ -103,8 +103,9 @@ function bioBind(){
  $("#bio-target-search").addEventListener("input",e=>{bioState.search=e.target.value;$("#bio-target").innerHTML=bioTargetOptions();$("#bio-target-found").innerHTML=bioTargetFoundHTML()});
  $("#bio-target-search").addEventListener("keydown",e=>{if(e.key==="Enter"&&bioTargetList().length===1){e.preventDefault();bioChoose(bioTargetList()[0].id)}});
  $("#bio-target").addEventListener("change",e=>bioChoose(e.target.value));
- for(const [id,key] of [["bio-context","context"],["bio-stage","grade"],["bio-outcome","outcome"]])$("#"+id).addEventListener("change",e=>{bioState[key]=e.target.value;bioRefresh()});
+ for(const [id,key] of [["bio-context","context"],["bio-stage","grade"],["bio-outcome","outcome"]])$("#"+id).addEventListener("change",e=>{bioState[key]=e.target.value;bioRefresh();showResult("#bio-results",240)});
  $("#bio-agent").addEventListener("input",e=>{bioState.agent=e.target.value;bioRefresh()});
+ $("#bio-agent").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.target.blur();showResult("#bio-results",240)}});
 }
 function bioClick(d){
  if(d.bioRecord){
@@ -114,7 +115,7 @@ function bioClick(d){
  }
  if(d.bioPathogen){bioInit(d.bioPathogen);$("#detail")?.close?.();go("biocontrol");return true;}
  if(d.bioSelect){bioChoose(d.bioSelect);return true;}
- if(d.bioReset){bioInit(bioState.target);render();return true;}
+ if(d.bioReset){bioInit(bioState.target);render();showResult("#bio-results",240);return true;}
  if(d.bioChemical){
   resetPathogenFinder(d.bioChemical);selectEfficacyPathogen(d.bioChemical);
   const m=profileById(d.bioChemical);
