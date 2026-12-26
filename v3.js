@@ -5,17 +5,51 @@ const cropDisplay=key=>{const c=cropAtlas.find(c=>c.key===key);return c?cropName
 const partDisplay=key=>lang!=="en"&&v3Symptoms[key]?v3Symptoms[key][lang==="ms"?0:1]:L(key);
 const cTitle=c=>c.title[conditionLang()];
 const cClue=c=>c.clue[conditionLang()];
+/* Long lists are cut into pages, so a phone does not have to scroll past tens of
+   thousands of pixels to reach the end. */
+const LIST_PAGE_SIZE=12;
+const listPages={};
+function listSlice(id,items,per){
+ const size=per||LIST_PAGE_SIZE;
+ const pages=Math.max(1,Math.ceil(items.length/size));
+ const page=Math.min(Math.max(1,listPages[id]||1),pages);
+ listPages[id]=page;
+ const first=(page-1)*size;
+ return {rows:items.slice(first,first+size),page,pages,first,last:Math.min(items.length,first+size),count:items.length};
+}
+function listPagerHTML(id,s,label){
+ if(s.pages<2)return "";
+ return '<nav class="thumbnail-pagination list-pager" aria-label="'+esc(label)+'">'+
+  '<button class="btn ghost" data-list-page="'+esc(id)+':'+(s.page-1)+'"'+(s.page===1?' disabled':'')+'>'+t("\u2190 Previous","\u2190 Sebelumnya","\u2190 \u4e0a\u4e00\u9875")+'</button>'+
+  '<span>'+t("Page ","Halaman ","\u7b2c ")+s.page+(lang==="zh"?" \u9875 / ":" / ")+s.pages+'</span>'+
+  '<button class="btn ghost" data-list-page="'+esc(id)+':'+(s.page+1)+'"'+(s.page===s.pages?' disabled':'')+'>'+t("Next \u2192","Seterusnya \u2192","\u4e0b\u4e00\u9875 \u2192")+'</button></nav>';
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest&&e.target.closest("[data-list-page]");
+ if(!b||b.disabled)return;
+ const [id,n]=b.dataset.listPage.split(":");
+ listPages[id]=+n;
+ if(id==="conditions"){conditionResults();document.querySelector("#condition-results")?.scrollIntoView({block:"start"});}
+ else if(id==="references"){renderReferenceList();document.querySelector("#refresults")?.scrollIntoView({block:"start"});}
+});
+
 function conditionsPage(){
  return heading(sectionName("conditions"),t("Explore published crop conditions by plant part and crop. No automated diagnosis or probability score is generated.","Terokai keadaan tanaman yang diterbitkan mengikut tanaman dan bahagian tumbuhan. Tiada diagnosis automatik.","按作物和植物部位查阅已发表的病症资料，不提供自动诊断。"))+
  '<div class="note">'+t("Similar symptoms have many causes. Record observations and consult an agricultural diagnostic service when needed. Source pages may contain genuine photographs; the app’s morphology images are schematic.","Gejala serupa mempunyai banyak punca. Rekod pemerhatian dan rujuk perkhidmatan diagnostik pertanian apabila perlu.","相似症状可能有多种原因。记录观察，必要时咨询农业诊断机构；来源页面可能提供真实照片，应用内形态图均为示意。")+'</div>'+
  '<div class="condition-filters card"><div class="control"><label for="condition-crop">'+L("Select crop")+'</label><select id="condition-crop">'+["All crops",...cropAtlas.map(c=>c.key)].map(k=>'<option value="'+esc(k)+'" '+(conditionCrop===k?'selected':'')+'>'+esc(cropDisplay(k))+'</option>').join('')+'</select></div><div class="control"><label for="condition-part">'+L("Plant part or sign")+'</label><select id="condition-part">'+["All plant parts",...Object.keys(v3Symptoms)].map(k=>'<option value="'+esc(k)+'" '+(conditionPart===k?'selected':'')+'>'+esc(partDisplay(k))+'</option>').join('')+'</select></div><div class="control"><label for="condition-query">'+L("Search conditions...")+'</label><input id="condition-query" type="search" value="'+esc(conditionQuery)+'" placeholder="'+L("Search conditions...")+'"></div></div><div id="condition-results"></div>';
 }
+let conditionFilterKey="";
 function conditionResults(){
- const q=conditionQuery.trim().toLowerCase(), found=conditions.filter(c=>(conditionCrop==="All crops"||c.crop===conditionCrop)&&(conditionPart==="All plant parts"||c.parts.includes(conditionPart))&&(!q||[c.crop,cropDisplay(c.crop),...c.title,...c.clue,c.alternatives,...conditionOrganisms(c).flatMap(id=>{const m=profileById(id);return [m?.name,m?.ms,m?.zh]}),...c.parts,...c.parts.map(partDisplay)].join(" ").toLowerCase().includes(q)));
- $('#condition-results').innerHTML='<p class="subtle result-count">'+found.length+' '+L("Matching conditions")+'</p><div class="condition-grid">'+found.map(c=>{
+ const q=conditionQuery.trim().toLowerCase();
+ const key=conditionCrop+"|"+conditionPart+"|"+q;
+ if(key!==conditionFilterKey){conditionFilterKey=key;listPages.conditions=1;}
+ const found=conditions.filter(c=>(conditionCrop==="All crops"||c.crop===conditionCrop)&&(conditionPart==="All plant parts"||c.parts.includes(conditionPart))&&(!q||[c.crop,cropDisplay(c.crop),...c.title,...c.clue,c.alternatives,...conditionOrganisms(c).flatMap(id=>{const m=profileById(id);return [m?.name,m?.ms,m?.zh]}),...c.parts,...c.parts.map(partDisplay)].join(" ").toLowerCase().includes(q)));
+ const slice=listSlice("conditions",found);
+ const pager=listPagerHTML("conditions",slice,t("Condition pages","Halaman keadaan","病症分页"));
+ $('#condition-results').innerHTML='<p class="subtle result-count">'+found.length+' '+L("Matching conditions")+(slice.pages>1?' \u00b7 '+t("showing ","memaparkan ","\u663e\u793a ")+(slice.first+1)+'\u2013'+slice.last:'')+'</p>'+pager+'<div class="condition-grid">'+slice.rows.map(c=>{
  const m=profileById(c.organism),cr=cropAtlas.find(x=>x.key===c.crop);
  return '<article class="card condition-card"><div class="condition-head"><span class="crop-symbol">'+cr.icon+'</span><div><span class="subtle">'+esc(cropDisplay(c.crop))+' · '+L(m.type)+'</span><h2>'+esc(cTitle(c))+'</h2></div></div><div class="part-tags">'+c.parts.map(p=>'<span>'+esc(partDisplay(p))+'</span>').join('')+'</div><p>'+conditionOrganisms(c).map(id=>organismHTML(profileById(id))).join(' · ')+'</p>'+field(L("Observations to look for"),esc(cClue(c))) +field(L("Similar appearances"),esc(conditionAlternative(c)))+cropFieldNoteHTML(c)+conditionEvidenceHTML(c)+'<div class="field"><b>'+L("Evidence and reading")+'</b>'+refList(c.sources)+'</div><div class="steps">'+conditionOrganisms(c).map(id=>'<button class="btn secondary" data-detail="'+esc(id)+'">'+(conditionOrganisms(c).length===1?L("Open linked profile"):organismHTML(profileById(id)))+'</button>').join("")+'<button class="btn ghost" data-conditionnote="'+c.id+'">'+L("Record an observation")+'</button></div></article>';
- }).join('')+'</div>'+(found.length?'':'<div class="empty">'+L("No matching conditions.")+'</div>');
+ }).join('')+'</div>'+pager+(found.length?'':'<div class="empty">'+L("No matching conditions.")+'</div>');
 }
 const demoCSV="Taxon,Orchard A,Orchard B,Orchard C\nBacillus,180,70,120\nPseudomonas,140,120,60\nStreptomyces,90,210,90\nNitrospira,35,40,110\nRhizobium,100,80,140\nTrichoderma,30,60,50\nUnclassified,25,20,30";
 let abundanceText=demoCSV, abundanceDemo=true, abundanceResult=null, abundanceError="", abundanceImportToken=0;
