@@ -23,6 +23,16 @@ function finderBase(scope=pathogenFinder.scope){
 function finderCropChoices(scope=pathogenFinder.scope){
  return [...new Set(finderBase(scope).flatMap(finderProfileCrops))].sort(finderCompare);
 }
+/* A label that says a thing is NOT something must not answer a search for that something:
+   "Fungal stem rot (non-Phytophthora)" is not a Phytophthora record, and clubroot is not a
+   fungus. Applied field by field, so a negation cannot swallow the start of the next field. */
+function finderDropNegated(text){
+ return text
+  .replace(/\bnon ?\p{L}+/gu," ")
+  .replace(/\b(?:not|bukan|tanpa) (?:a |an |the |satu |suatu )?\p{L}+(?: \p{L}+)?/gu," ")
+  .replace(/(?:\u975e|\u5e76\u975e|\u800c\u975e|\u4e0d\u662f)[\u4e00-\u9fff]{1,3}/gu," ")
+  .replace(/\s+/g," ").trim();
+}
 function finderSearchText(m){
  const names=m.name.split(/\s+/);
  const abbreviations=names.length>1?names[0][0]+". "+names.slice(1).join(" "):"";
@@ -33,7 +43,7 @@ function finderSearchText(m){
  });
  const diseaseTerms=conditions.filter(c=>conditionOrganisms(c).includes(m.id)).flatMap(c=>c.title);
  const translatedDescriptions=["ms","zh"].flatMap(l=>profileTranslations[m.id]?.[l]?.desc||[]);
- return finderNormalize([m.name,abbreviations,m.id,m.zh,m.ms,m.type,L(m.type),m.function,m.desc,...translatedDescriptions,...cropTerms,...diseaseTerms,...rotationContexts(m)].filter(Boolean).join(" "));
+ return [m.name,abbreviations,m.id,m.zh,m.ms,m.type,L(m.type),m.function,m.desc,...translatedDescriptions,...cropTerms,...diseaseTerms,...rotationContexts(m)].filter(Boolean).map(x=>finderDropNegated(finderNormalize(x))).filter(Boolean).join(" ");
 }
 function finderMatches(query=pathogenFinder.query,crop=pathogenFinder.crop,scope=pathogenFinder.scope){
  const normalized=finderNormalize(query),terms=normalized.split(" ").filter(Boolean), abbreviation=normalized.match(/^([a-z]) ([a-z]{3,})(?: |$)/);
@@ -47,7 +57,7 @@ function finderMatches(query=pathogenFinder.query,crop=pathogenFinder.crop,scope
   return terms.every(word=>text.includes(word));
  });
 }
-let finderCache={key:"",list:null},finderRenderedKey="";
+let finderCache={key:"",list:null},finderRenderedKey="",finderPickerKey="";
 /* The same filter result is read several times per keystroke, so hold on to it. */
 function finderCurrentMatches(){
  const key=[pathogenFinder.query,pathogenFinder.crop,pathogenFinder.scope,lang].join("\u0000");
@@ -67,6 +77,8 @@ function finderPendingChoice(matches=finderCurrentMatches()){
  return Boolean(m)&&!matches.some(x=>x.id===m.id);
 }
 function moaDependentKey(){return finderPendingChoice()?"pending":moaPathogen+"\u0000"+efficacyIngredient;}
+/* The A–Z picker also changes when the matches do, even if the assessed organism does not. */
+function moaPickerKey(){return moaDependentKey()+"\u0000"+finderCurrentMatches().map(x=>x.id).join(",");}
 function finderPendingPanelHTML(){
  const n=finderCurrentMatches().length;
  return '<section class="card finder-pending"><h2>'+t("Choose which organism to assess","Pilih organisma untuk dinilai","选择要评估的生物")+'</h2><p>'+
@@ -114,15 +126,22 @@ function resetPathogenFinder(id){
  const m=profileById(id);
  pathogenFinder.query="";pathogenFinder.crop="";pathogenFinder.scope=m&&m.role!=="Pathogen"?"all":"pathogens";
 }
-/* Rebuilds the part of the screen that depends on the assessed organism. The search box is
+/* Rebuilds the parts of the screen that describe the assessed organism. The search box is
    left alone, so typing is never interrupted and the keyboard stays up on a phone. */
-function refreshMoaDependent(){
- const rest=$("#eff-picker-rest"),below=$("#moa-dependent");
- if(!rest||!below)return false;
+function refreshFinderPicker(bind=true){
+ const rest=$("#eff-picker-rest");
+ if(!rest)return false;
  const m=profileById(moaPathogen)||microbes[0],a=ingredientEntry(efficacyIngredient)||ingredientCatalog()[0];
  rest.innerHTML=evidencePickerRestHTML(m,a);
+ localize(rest);
+ if(bind)bindMoaDependent();
+ return true;
+}
+function refreshMoaDependent(){
+ const below=$("#moa-dependent");
+ if(!below||!refreshFinderPicker(false))return false;
  below.innerHTML=moaDependentHTML();
- localize(rest);localize(below);
+ localize(below);
  bindMoaDependent();
  return true;
 }
@@ -130,8 +149,8 @@ function refreshPathogenFinder(){
  const matches=finderCurrentMatches();
  finderAutoSelect(matches);
  const m=profileById(moaPathogen)||microbes[0];
- if(moaDependentKey()!==finderRenderedKey&&refreshMoaDependent()){/* the dropdown came with it */}
- else if($("#moa-profile"))$("#moa-profile").innerHTML=finderOptionList(m,matches);
+ if(moaDependentKey()!==finderRenderedKey)refreshMoaDependent();
+ else if(moaPickerKey()!==finderPickerKey)refreshFinderPicker();
  $("#pathogen-status").innerHTML=finderStatusHTML(m,matches);
  $("#pathogen-results").innerHTML=finderResultsHTML(m,matches);
 }

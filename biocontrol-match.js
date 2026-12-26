@@ -29,14 +29,51 @@ function bioTargetList(q=bioState.search){
   return terms.every(v=>hay.includes(v));
  });
 }
+let bioListCache={key:"",list:null},bioRenderedKey="",bioPickerKey="";
+/* The same list is read several times per keystroke, so hold on to it. */
+function bioCurrentList(){
+ const key=bioState.search+"\u0000"+lang;
+ if(bioListCache.key!==key||!bioListCache.list)bioListCache={key,list:bioTargetList()};
+ return bioListCache.list;
+}
+/* One match left: assess it. Several, with the assessed one filtered out: the reader chooses,
+   and nothing is assessed until then. No match: the search says nothing, so the choice stands. */
+function bioAutoSelect(found=bioCurrentList()){
+ if(!bioState.search.trim()||found.length!==1||found[0].id===bioState.target)return false;
+ const search=bioState.search;
+ bioInit(found[0].id);
+ bioState.search=search;
+ return true;
+}
+function bioPendingChoice(found){
+ if(!bioState.search.trim())return false;
+ const list=found||bioCurrentList();
+ return list.length>1&&!list.some(m=>m.id===bioState.target);
+}
+function bioDependentKey(){return bioPendingChoice()?"pending":bioState.target;}
+/* The A–Z list also changes when the matches do, even if the assessed pathogen does not. */
+function bioListKey(){return bioDependentKey()+"\u0000"+bioCurrentList().map(m=>m.id).join(",");}
+function bioPendingPanelHTML(){
+ const n=bioCurrentList().length;
+ return '<section class="card finder-pending"><h2>'+t("Choose which pathogen to assess","Pilih patogen untuk dinilai","选择要评估的病原")+'</h2><p>'+
+ t("The search leaves "+n+" pathogens, and the one being assessed is not among them. Choose one from the pathogen list above to see its biological evidence.",
+   "Carian meninggalkan "+n+" patogen, dan yang dinilai tiada dalam senarai. Pilih satu daripada senarai patogen di atas untuk melihat buktinya.",
+   "搜索后还剩 "+n+" 种病原，原先评估的那一种不在其中。请在上方的病原列表中选择一项，以查看其生物防治证据。")+'</p></section>';
+}
 function bioTargetOptions(){
  const options=bioTargetList();
  return (!options.some(m=>m.id===bioState.target)?'<option value="" disabled selected>'+t("Choose a matching pathogen…","Pilih patogen sepadan…","选择匹配的病原…")+'</option>':"")+options.map(m=>'<option value="'+esc(m.id)+'"'+(m.id===bioState.target?' selected':'')+'>'+esc(displayOrganism(m))+' · '+bioFor(m.id).length+' '+t("records","rekod","条记录")+'</option>').join("");
 }
 function bioTargetFoundHTML(){
- const found=bioTargetList();
- return '<span>'+found.length+' / '+finderBase("pathogens").length+' '+t("pathogens · A–Z","patogen · A–Z","种病原 · A–Z")+'</span>'+
- (!found.some(m=>m.id===bioState.target)?'<span>'+t("Current assessment remains:","Penilaian semasa:","当前评估仍为：")+' <b>'+esc(profileById(bioState.target).name)+'</b></span>':"")+(bioState.search.trim()?(found.length===1?'<button type="button" class="btn secondary" data-bio-select="'+esc(found[0].id)+'">'+esc(found[0].name)+' →</button>':found.length?'<span>'+t("Select a result from the dropdown.","Pilih hasil daripada senarai.","从下拉列表选择结果。")+'</span>':'<span>'+t("No matching pathogen. Clear or shorten the search.","Tiada padanan. Kosongkan atau pendekkan carian.","没有匹配病原，请清除或缩短搜索。")+'</span>'):"");
+ const found=bioCurrentList(),m=profileById(bioState.target),searching=Boolean(bioState.search.trim());
+ const sp=t(" "," ",""),stop=t(".",".","。");
+ const count='<span>'+found.length+' / '+finderBase("pathogens").length+' '+t("pathogens · A–Z","patogen · A–Z","种病原 · A–Z")+'</span>';
+ const assessed='<b>'+organismHTML(m)+'</b>'+stop;
+ if(!searching)return count;
+ if(!found.length)return count+'<span class="finder-current">'+t("No matching pathogen. Clear or shorten the search.","Tiada padanan. Kosongkan atau pendekkan carian.","没有匹配病原，请清除或缩短搜索。")+' '+t("Still assessing:","Masih menilai:","仍在评估：")+sp+assessed+'</span>';
+ if(bioPendingChoice(found))return count+'<span class="finder-current">'+t("Choose a pathogen from the list to assess it.","Pilih patogen daripada senarai untuk menilainya.","请从列表中选择病原进行评估。")+'</span>';
+ if(found.length===1&&found[0].id===m.id)return count+'<span class="finder-now">'+t("Now assessing:","Kini menilai:","现在评估：")+sp+assessed+'</span>';
+ return count+'<span>'+t("Select a pathogen from the list.","Pilih patogen daripada senarai.","请从列表中选择病原。")+'</span>';
 }
 function bioInit(id){
  if(!profileById(id)||profileById(id).role!=="Pathogen")return;
@@ -44,7 +81,9 @@ function bioInit(id){
 }
 function bioChoose(id){
  if(!id||!profileById(id))return;
- bioInit(id);render();$("#bio-target")?.focus?.({preventScroll:true});
+ const search=bioState.search;
+ bioInit(id);bioState.search=search;
+ render();$("#bio-target")?.focus?.({preventScroll:true});
 }
 function bioContextRows(){
  return bioFor(bioState.target).filter(r=>!bioState.context||r.context===bioState.context);
@@ -90,22 +129,67 @@ function bioResultsHTML(){
  (visible.length?'<div class="bio-study-grid">'+visible.map(bioCardHTML).join("")+'</div>':'<div class="bio-empty"><b>'+t(all.length?"No observations match these filters.":"No curated biological evidence for this pathogen yet.",all.length?"Tiada pemerhatian sepadan dengan penapis ini.":"Belum ada bukti biologi terpilih untuk patogen ini.",all.length?"没有匹配当前筛选的观察。":"本库尚无该病原的生物研究证据。")+'</b><p>'+t("Absence of evidence is not proof that a candidate works or fails. Do not substitute a generic microbial product.","Ketiadaan bukti bukan bukti keberkesanan atau kegagalan. Jangan ganti dengan produk umum.","缺乏证据不能说明有效或无效；不要用一般微生物产品替代。")+'</p></div>')+
  bioComparisonHTML(m);
 }
+/* One definition for each filter cell, so the search can rebuild the ones that describe the
+   assessed pathogen without touching the search box the reader is typing in. */
+function bioCellHTML(cell){
+ const m=profileById(bioState.target),contexts=bioContexts(bioState.target);
+ const opts=(items,value)=>items.map(([v,label])=>'<option value="'+esc(v)+'"'+(v===value?' selected':'')+'>'+esc(label)+'</option>').join("");
+ if(cell==="target")return '<label for="bio-target">'+t("Pathogen (A–Z)","Patogen (A–Z)","病原（A–Z）")+'</label><select id="bio-target">'+bioTargetOptions()+'</select>';
+ if(cell==="context")return '<label for="bio-context">'+t("Study crop / disease","Tanaman / penyakit kajian","研究作物 / 病害")+'</label><select id="bio-context">'+opts([["",t("All study contexts","Semua konteks kajian","全部研究情境")],...contexts.map(x=>[x,studyScopeDisplay(x)])],bioState.context)+'</select>';
+ if(cell==="agent")return '<label for="bio-agent">'+t("Filter research agent / mechanism","Tapis agen / mekanisme kajian","筛选研究菌株 / 机制")+'</label><input type="search" id="bio-agent" value="'+esc(bioState.agent)+'" placeholder="Bacillus, Trichoderma, antibiosis">';
+ if(cell==="stage")return '<label for="bio-stage">'+t("Evidence setting","Konteks bukti","证据情境")+'</label><select id="bio-stage">'+opts([["all",t("All study settings","Semua konteks kajian","全部研究情境")],...Object.entries(bioStages).map(([k,v])=>[k,t(...v)])],bioState.grade)+'</select>';
+ return '<label for="bio-outcome">'+t("Study outcome","Hasil kajian","研究结果")+'</label><select id="bio-outcome">'+opts([["all",t("All outcomes","Semua hasil","全部结果")],...Object.entries(bioOutcomes).map(([k,v])=>[k,t(...v.slice(0,3))])],bioState.outcome)+'</select>';
+}
 function bioMatchHTML(){
- const contexts=bioContexts(bioState.target),m=profileById(bioState.target);
+ const m=profileById(bioState.target);
+ bioRenderedKey=bioDependentKey();bioPickerKey=bioListKey();
  const opts=(items,value)=>items.map(([v,label])=>'<option value="'+esc(v)+'"'+(v===value?' selected':'')+'>'+esc(label)+'</option>').join("");
  const totalPathogens=new Set(bioRows.map(r=>r.pathogen)).size;
- return '<section class="card bio-finder"><div class="eff-title"><div><h2>'+t("Find biological control by pathogen","Cari kawalan biologi mengikut patogen","按病原查询生物防治")+'</h2><p>'+t("Compare exact research isolates, crops and disease outcomes — including studies that did not work.","Bandingkan isolat, tanaman dan hasil kajian tepat — termasuk kajian yang tidak berjaya.","比较明确的研究菌株、作物和病害结果，包括无效试验。")+'</p></div><span class="eff-count">'+bioRows.length+' '+t("observations","pemerhatian","条观察")+' · '+totalPathogens+' '+t("pathogens","patogen","种病原")+'</span></div><div class="bio-filter-grid"><div><label for="bio-target-search">'+t("Search pathogen / disease / crop","Cari patogen / penyakit / tanaman","搜索病原 / 病害 / 作物")+'</label><input type="search" id="bio-target-search" value="'+esc(bioState.search)+'" placeholder="Rhizoctonia, sheath blight, rice" autocomplete="off"><div id="bio-target-found" class="bio-target-found" aria-live="polite">'+bioTargetFoundHTML()+'</div></div><div><label for="bio-target">'+t("Pathogen (A–Z)","Patogen (A–Z)","病原（A–Z）")+'</label><select id="bio-target">'+bioTargetOptions()+'</select></div><div><label for="bio-context">'+t("Study crop / disease","Tanaman / penyakit kajian","研究作物 / 病害")+'</label><select id="bio-context">'+opts([["",t("All study contexts","Semua konteks kajian","全部研究情境")],...contexts.map(x=>[x,studyScopeDisplay(x)])],bioState.context)+'</select></div><div><label for="bio-agent">'+t("Filter research agent / mechanism","Tapis agen / mekanisme kajian","筛选研究菌株 / 机制")+'</label><input type="search" id="bio-agent" value="'+esc(bioState.agent)+'" placeholder="Bacillus, Trichoderma, antibiosis"></div><div><label for="bio-stage">'+t("Evidence setting","Konteks bukti","证据情境")+'</label><select id="bio-stage">'+opts([["all",t("All study settings","Semua konteks kajian","全部研究情境")],...Object.entries(bioStages).map(([k,v])=>[k,t(...v)])],bioState.grade)+'</select></div><div><label for="bio-outcome">'+t("Study outcome","Hasil kajian","研究结果")+'</label><select id="bio-outcome">'+opts([["all",t("All outcomes","Semua hasil","全部结果")],...Object.entries(bioOutcomes).map(([k,v])=>[k,t(...v.slice(0,3))])],bioState.outcome)+'</select></div></div><div class="bio-finder-actions"><button class="btn secondary" data-bio-reset="1">'+t("Clear filters","Kosongkan penapis","清除筛选")+'</button><button class="btn ghost" data-detail="'+esc(m.id)+'">'+t("View pathogen profile","Lihat profil patogen","查看病原档案")+'</button></div><details class="bio-legend"><summary>'+t("How to read evidence grades A–D","Cara membaca gred bukti A–D","如何阅读 A–D 证据等级")+'</summary><p>'+t("A = repeated seasons or multiple field sites; B = field study; C = greenhouse, potted plant or tissue experiment; D = laboratory only. These grades describe study setting, not risk of bias, certainty or treatment ranking. E (theoretical mechanism only) is not included as a pathogen match.","A = musim atau lokasi ladang berulang; B = ladang; C = tumbuhan atau tisu; D = makmal sahaja. Gred bukan kedudukan keberkesanan.","A 为重复季节或多点田间；B 为田间；C 为植株或组织；D 仅实验室。等级描述研究情境，不代表质量或治疗排名；E 理论机制不作为匹配证据。")+'</p></details><div class="bio-reg">'+t("Research candidates only. Malaysian product registration, formulation, safe application, compatibility and local performance are not verified. Match the exact strain and approved crop/disease label. Some study details are in English.","Calon kajian sahaja. Pendaftaran Malaysia, formulasi, keserasian dan prestasi tempatan belum disahkan. Padankan strain dan label tanaman/penyakit. Butiran kajian dalam bahasa Inggeris.","仅为研究候选。马来西亚登记、制剂、兼容性与当地表现未核实。须匹配准确菌株及批准作物病害标签。研究细节以英语显示。")+' <a href="'+esc(refs.sismarp[1])+'" target="_blank" rel="noopener noreferrer">SISMARP ↗</a></div></section><section id="bio-results" class="bio-results" aria-live="polite">'+bioResultsHTML()+'</section>';
+ return '<section class="card bio-finder"><div class="eff-title"><div><h2>'+t("Find biological control by pathogen","Cari kawalan biologi mengikut patogen","按病原查询生物防治")+'</h2><p>'+t("Compare exact research isolates, crops and disease outcomes — including studies that did not work.","Bandingkan isolat, tanaman dan hasil kajian tepat — termasuk kajian yang tidak berjaya.","比较明确的研究菌株、作物和病害结果，包括无效试验。")+'</p></div><span class="eff-count">'+bioRows.length+' '+t("observations","pemerhatian","条观察")+' · '+totalPathogens+' '+t("pathogens","patogen","种病原")+'</span></div><div class="bio-filter-grid"><div><label for="bio-target-search">'+t("Search pathogen / disease / crop","Cari patogen / penyakit / tanaman","搜索病原 / 病害 / 作物")+'</label><input type="search" id="bio-target-search" value="'+esc(bioState.search)+'" placeholder="Rhizoctonia, sheath blight, rice" autocomplete="off"><div id="bio-target-found" class="bio-target-found" aria-live="polite">'+bioTargetFoundHTML()+'</div></div><div id="bio-cell-target">'+bioCellHTML("target")+'</div><div id="bio-cell-context"'+(bioPendingChoice()?' hidden':'')+'>'+bioCellHTML("context")+'</div><div id="bio-cell-agent"'+(bioPendingChoice()?' hidden':'')+'>'+bioCellHTML("agent")+'</div><div id="bio-cell-stage"'+(bioPendingChoice()?' hidden':'')+'>'+bioCellHTML("stage")+'</div><div id="bio-cell-outcome"'+(bioPendingChoice()?' hidden':'')+'>'+bioCellHTML("outcome")+'</div></div><div class="bio-finder-actions"><button class="btn secondary" data-bio-reset="1">'+t("Clear filters","Kosongkan penapis","清除筛选")+'</button><button class="btn ghost" id="bio-profile-link"'+(bioPendingChoice()?' hidden':'')+' data-detail="'+esc(m.id)+'">'+t("View pathogen profile","Lihat profil patogen","查看病原档案")+'</button></div><details class="bio-legend"><summary>'+t("How to read evidence grades A–D","Cara membaca gred bukti A–D","如何阅读 A–D 证据等级")+'</summary><p>'+t("A = repeated seasons or multiple field sites; B = field study; C = greenhouse, potted plant or tissue experiment; D = laboratory only. These grades describe study setting, not risk of bias, certainty or treatment ranking. E (theoretical mechanism only) is not included as a pathogen match.","A = musim atau lokasi ladang berulang; B = ladang; C = tumbuhan atau tisu; D = makmal sahaja. Gred bukan kedudukan keberkesanan.","A 为重复季节或多点田间；B 为田间；C 为植株或组织；D 仅实验室。等级描述研究情境，不代表质量或治疗排名；E 理论机制不作为匹配证据。")+'</p></details><div class="bio-reg">'+t("Research candidates only. Malaysian product registration, formulation, safe application, compatibility and local performance are not verified. Match the exact strain and approved crop/disease label. Some study details are in English.","Calon kajian sahaja. Pendaftaran Malaysia, formulasi, keserasian dan prestasi tempatan belum disahkan. Padankan strain dan label tanaman/penyakit. Butiran kajian dalam bahasa Inggeris.","仅为研究候选。马来西亚登记、制剂、兼容性与当地表现未核实。须匹配准确菌株及批准作物病害标签。研究细节以英语显示。")+' <a href="'+esc(refs.sismarp[1])+'" target="_blank" rel="noopener noreferrer">SISMARP ↗</a></div></section><section id="bio-results" class="bio-results" aria-live="polite">'+bioResultsHTML()+'</section>';
 }
 function bioRefresh(){
- $("#bio-results").innerHTML=bioResultsHTML();
+ $("#bio-results").innerHTML=bioPendingChoice()?bioPendingPanelHTML():bioResultsHTML();
+}
+/* Rebuilds the filters and the evidence panel that describe the assessed pathogen, leaving
+   the search box itself in place so typing is not interrupted. */
+function bioRefreshTarget(){
+ const pending=bioPendingChoice(),results=$("#bio-results");
+ if(!results)return false;
+ for(const cell of ["target","context","agent","stage","outcome"]){
+  const node=$("#bio-cell-"+cell);
+  if(!node)continue;
+  node.hidden=pending&&cell!=="target";
+  node.innerHTML=bioCellHTML(cell);
+  localize(node);
+ }
+ const link=$("#bio-profile-link");
+ if(link){link.hidden=pending;link.dataset.detail=bioState.target;}
+ bioRefresh();localize(results);
+ bioBindFilters();
+ bioRenderedKey=bioDependentKey();bioPickerKey=bioListKey();
+ return true;
+}
+function bioSearchRefresh(){
+ bioListCache={key:"",list:null};
+ const found=bioCurrentList();
+ bioAutoSelect(found);
+ if(bioDependentKey()!==bioRenderedKey)bioRefreshTarget();
+ else if(bioListKey()!==bioPickerKey){
+  const cell=$("#bio-cell-target");
+  if(cell){cell.innerHTML=bioCellHTML("target");localize(cell);bioBindFilters();bioPickerKey=bioListKey();}
+ }
+ $("#bio-target-found").innerHTML=bioTargetFoundHTML();
+}
+function bioBindFilters(){
+ $("#bio-target")?.addEventListener("change",e=>bioChoose(e.target.value));
+ for(const [id,key] of [["bio-context","context"],["bio-stage","grade"],["bio-outcome","outcome"]])$("#"+id)?.addEventListener("change",e=>{bioState[key]=e.target.value;bioRefresh();showResult("#bio-results",240)});
+ $("#bio-agent")?.addEventListener("input",e=>{bioState.agent=e.target.value;bioRefresh()});
+ $("#bio-agent")?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.target.blur();showResult("#bio-results",240)}});
 }
 function bioBind(){
- $("#bio-target-search").addEventListener("input",e=>{bioState.search=e.target.value;$("#bio-target").innerHTML=bioTargetOptions();$("#bio-target-found").innerHTML=bioTargetFoundHTML()});
- $("#bio-target-search").addEventListener("keydown",e=>{if(e.key==="Enter"&&bioTargetList().length===1){e.preventDefault();bioChoose(bioTargetList()[0].id)}});
- $("#bio-target").addEventListener("change",e=>bioChoose(e.target.value));
- for(const [id,key] of [["bio-context","context"],["bio-stage","grade"],["bio-outcome","outcome"]])$("#"+id).addEventListener("change",e=>{bioState[key]=e.target.value;bioRefresh();showResult("#bio-results",240)});
- $("#bio-agent").addEventListener("input",e=>{bioState.agent=e.target.value;bioRefresh()});
- $("#bio-agent").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.target.blur();showResult("#bio-results",240)}});
+ $("#bio-target-search").addEventListener("input",e=>{bioState.search=e.target.value;bioSearchRefresh()});
+ $("#bio-target-search").addEventListener("keydown",e=>{if(e.key==="Enter"){const found=bioCurrentList();if(found.length===1){e.preventDefault();if(found[0].id!==bioState.target)bioChoose(found[0].id);else e.target.blur?.()}}});
+ bioBindFilters();
 }
 function bioClick(d){
  if(d.bioRecord){
@@ -114,7 +198,6 @@ function bioClick(d){
   document.querySelector("#bio-study-"+r.id)?.scrollIntoView?.({block:"start"});return true;
  }
  if(d.bioPathogen){bioInit(d.bioPathogen);$("#detail")?.close?.();go("biocontrol");return true;}
- if(d.bioSelect){bioChoose(d.bioSelect);return true;}
  if(d.bioReset){bioInit(bioState.target);render();showResult("#bio-results",240);return true;}
  if(d.bioChemical){
   resetPathogenFinder(d.bioChemical);selectEfficacyPathogen(d.bioChemical);

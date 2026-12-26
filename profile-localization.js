@@ -1084,7 +1084,9 @@ const cropContextWords={
 };
 function localizedCropContext(value){
  if(lang==="en")return value||"";
- return String(value||"").split(",").map(part=>{const k=part.trim().toLowerCase(),crop=cropAtlas.find(c=>c.key.toLowerCase()===k);return crop?cropName(crop):cropContextWords[k]?.[lang==="ms"?0:1]||L(part.trim());}).join(lang==="zh"?"、":", ");
+ /* Two English crop words can share one name in another language, so show each name once. */
+ const names=String(value||"").split(",").map(part=>{const k=part.trim().toLowerCase(),crop=cropAtlas.find(c=>c.key.toLowerCase()===k);return crop?cropName(crop):cropContextWords[k]?.[lang==="ms"?0:1]||L(part.trim());}).filter(Boolean);
+ return [...new Map(names.map(n=>[n.toLowerCase(),n])).values()].join(lang==="zh"?"、":", ");
 }
 // A scientific taxon is italic, while disease, rank qualifiers and functional group
 // descriptions are upright. Render only known taxon segments rather than all names.

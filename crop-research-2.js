@@ -86,7 +86,10 @@ function C2(id,crop,title,organism,parts,clue,alt,sources,scopes=[],biological=[
  const c=conditions.at(-1),a=cropAtlas.find(x=>x.key===crop),m=profileById(organism);
  if(!a.related.includes(organism)&&a.microbe!==organism)a.related.push(organism);
  for(const k of sources)if(!a.sources.includes(k))a.sources.push(k);
- if(!m.crops.split(/[,;]\s*/).includes(crop))m.crops+=", "+crop;
+ /* The atlas key is capitalised while a profile may already list the crop in lower case,
+    so compare without case or the same crop is appended twice. */
+ const listed=m.crops.split(/[,;]\s*/).map(x=>x.trim().toLowerCase());
+ if(!listed.includes(crop.trim().toLowerCase()))m.crops+=", "+crop;
  return c;
 }
 const beanAlt=["Other stem rots, bacterial wilt or root injury.","Reput batang lain, layu bakteria atau kecederaan akar.","其他茎腐、细菌性萎蔫或根损伤。"];
