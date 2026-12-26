@@ -83,7 +83,7 @@
  function setPickerOpen(open){
   const p=$('#langpick');if(!p)return;
   p.hidden=!open;
-  ['#sidebar','.main'].forEach(sel=>{
+  ['#sidebar','.main','#bnav'].forEach(sel=>{
    const n=document.querySelector(sel);if(!n)return;
    if(open){n.setAttribute('inert','');n.setAttribute('aria-hidden','true');}
    else{n.removeAttribute('inert');n.removeAttribute('aria-hidden');}

@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AgriMicro phone navigation regression</title>
+<style>body{font:17px/1.5 system-ui,sans-serif;margin:0;padding:12px;background:#f1f4ee;color:#173127}h1{font-size:20px;margin:0 0 8px}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px;background:#fff;border:1px solid #ccd8c9}iframe{display:block;border:0;outline:1px solid #a5b8ac;background:#fff;height:740px;margin-bottom:12px}button{font:inherit;padding:8px;min-height:44px}</style></head>
+<body><h1>Phone navigation · regression</h1>
+<p>Runs the real app in frames of a chosen size: ?widths=320,360&amp;shot=360,ms,xl,microbiome,list shows one state without testing.</p>
+<div id="frames"></div><pre id="results" role="status">Running…</pre>
+<script>
+const P=new URLSearchParams(location.search),out=document.querySelector('#results'),box=document.querySelector('#frames');
+const KEYS=['agrimicro-lang','agrimicro-textsize'],kept=KEYS.map(k=>localStorage.getItem(k));
+if(kept[0]===null)localStorage.setItem(KEYS[0],'"en"');
+const restore=()=>KEYS.forEach((k,i)=>kept[i]===null?localStorage.removeItem(k):localStorage.setItem(k,kept[i]));
+const tick=w=>new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFrame(r)));
+function frame(width){return new Promise((res,rej)=>{const f=document.createElement('iframe');f.width=width;f.title=width+'px';f.onload=()=>res(f);f.onerror=rej;f.src='../?qa='+width+'-'+Date.now()+'#home';box.append(f)})}
+const size=(d,s)=>{d.documentElement.classList.remove('fs-l','fs-xl');if(s!=='m')d.documentElement.classList.add('fs-'+s)};
+async function check(width){
+ const f=await frame(width),w=f.contentWindow,d=f.contentDocument,$=s=>d.querySelector(s),R=e=>e.getBoundingClientRect(),bad=[];let n=0;
+ const say=(ok,msg)=>{n++;if(!ok)bad.push(msg)};
+ /* The side menu's own label, so the bar is checked against something it does not write itself. */
+ const menuName=id=>$('#nav [data-page="'+id+'"]').lastChild.textContent;let tallest=0,cut=0;
+ for(const lang of ['zh','en','ms'])for(const fs of ['m','l','xl']){
+  w.setLanguage(lang);size(d,fs);
+  for(const id of w.PHONE_NAV_ORDER){
+   w.go(id);await tick(w);const at=[width,lang,fs,id].join(' ');
+   if(width>900){say(R($('#bnav')).height===0&&R($('#sidebar')).width>0,at+': wide layout');say(d.documentElement.scrollWidth<=w.innerWidth,at+': sideways');continue}
+   say(d.documentElement.scrollWidth<=d.documentElement.clientWidth,at+': sideways scroll '+d.documentElement.scrollWidth);
+   const bar=R($('#bnav')),name=$('#bnav-name'),list=R($('#bnav-list')),prev=R($('#bnav-prev')),next=R($('#bnav-next'));
+   tallest=Math.max(tallest,Math.round(bar.height));
+   say(name.textContent===menuName(id),at+': bar names '+name.textContent);
+   say(Math.abs(bar.bottom-w.innerHeight)<1&&bar.left===0,at+': bar place');
+   say(name.scrollWidth<=name.clientWidth+1&&R(name).right<=list.right&&$('#bnav-count').scrollWidth<=list.width,at+': name cut');
+   say(next.right<=d.documentElement.clientWidth&&prev.width>=44&&next.height>=44&&Math.abs(prev.top-next.top)<1,at+': buttons');
+   w.scrollTo(0,1e7);await tick(w);
+   say(R($('#app-footer')).bottom<=R($('#bnav')).top+1,at+': end of page behind the bar');w.scrollTo(0,0);
+  }
+  if(width>900)continue;
+  w.go('microbiome');await tick(w);const at=[width,lang,fs].join(' '),brand=$('#phone-brand span');
+  if(brand.scrollWidth>brand.clientWidth)cut++;
+  say(R($('#phone-brand')).right<=R($('#textsize')).left&&R($('#sharebtn')).right<=w.innerWidth&&R($('header')).height<80,at+': header row');
+  $('#bnav-list').click();await tick(w);
+  const card=R($('#screens .sheet-card')),body=$('#screens-body'),rows=[...d.querySelectorAll('.screen-row')];
+  say(card.top>=0&&card.bottom<=w.innerHeight+1&&R($('#screens-close')).height>=44,at+': list place');
+  say(body.scrollWidth<=body.clientWidth&&rows.every(r=>r.scrollWidth<=r.clientWidth&&R(r).height>=44),at+': list row width');
+  const cur=R(d.querySelector('.screen-row[aria-current]'));say(cur.top>=R(body).top&&cur.bottom<=R(body).bottom,at+': current row not in view');
+  body.scrollTop=1e7;await tick(w);say(R(rows.at(-1)).bottom<=w.innerHeight+1,at+': last row out of reach');
+  w.history.back();for(let i=0;i<40&&!$('#screens').hidden;i++)await new Promise(r=>setTimeout(r,25));say($('#screens').hidden,at+': Back closes the list');
+ }
+ const v=$('#edition-label').textContent;f.remove();
+ return width+'px (inner '+width+'): '+n+' checks, '+bad.length+' failed; bar up to '+tallest+'px'+(cut?'; app name shortened in '+cut+' of 9':'')+' · '+v+(bad.length?'\n  '+bad.slice(0,14).join('\n  '):'');
+}
+(async()=>{
+ try{
+  if(P.has('shot')){
+   const [width,lang,fs,id,list]=P.get('shot').split(',');document.body.style.padding=0;document.querySelector('h1').hidden=document.querySelector('p').hidden=true;
+   const f=await frame(width),w=f.contentWindow;f.style.height=(P.get('h')||860)+'px';w.setLanguage(lang);size(f.contentDocument,fs);w.go(id);
+   if(list==='list')f.contentDocument.querySelector('#bnav-list').click();if(list==='end')w.scrollTo(0,1e7);
+   out.textContent='Shown: '+P.get('shot');
+  }else{
+   /* Side by side: each frame is its own window, but they share the clock, so keep it to a few widths a run. */
+   const all=await Promise.all((P.get('widths')||'320,360,412').split(',').map(x=>check(+x).catch(e=>x+'px: ERROR '+e.message)));
+   out.textContent='DONE\n'+all.join('\n');
+  }
+ }catch(e){out.textContent='ERROR '+e.message}finally{restore()}
+})();
+</script></body></html>

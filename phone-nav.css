@@ -1,0 +1,76 @@
+/* Phone and tablet navigation: the bottom bar, the list of screens and the phone header.
+   Below 901px this replaces the side menu; above it nothing here shows. */
+.bnav, .phone-brand { display: none; }
+@media (max-width: 900px) {
+  /* One navigation per screen size. */
+  aside { display: none; }
+  html { scroll-padding-bottom: calc(var(--bnav-h, 70px) + 12px); }
+  body { padding-bottom: var(--bnav-h, 70px); }
+  /* The bar names the screen, so the header carries the app's name and scrolls away with the page. */
+  header { position: static; }
+  #breadcrumb { display: none; }
+  .phone-brand {
+    display: flex; align-items: center; gap: 9px; flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0;
+    border: 0; background: none; color: #14382d; text-align: left;
+    font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.2;
+  }
+  .phone-brand img { width: 34px; height: 34px; flex: none; }
+  .phone-brand span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .bnav {
+    display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    background: #ffffff; border-top: 1.5px solid #b9cdbd; box-shadow: 0 -4px 16px rgba(12, 32, 25, .12);
+    padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  }
+}
+@media (max-width: 370px) { .phone-brand img { display: none; } }
+
+.bnav-track { height: 4px; background: #dbe5d9; }
+.bnav-track i { display: block; height: 100%; width: 0; background: #195d49; border-radius: 0 2px 2px 0; transition: width .25s; }
+/* Previous and next sit on the bar's bottom edge, so they stay under the thumb when a long name wraps. */
+.bnav-in { max-width: 900px; margin: 0 auto; display: flex; align-items: flex-end; gap: 8px; padding: 8px 10px; }
+.bnav .bnav-list, .bnav .bnav-step {
+  display: flex; align-items: center; min-height: 50px; border: 1.5px solid #b9cdbd; border-radius: 10px;
+  background: #f4f6f0; color: #14382d; font-weight: 700;
+}
+.bnav .bnav-list { flex: 1 1 0; min-width: 0; gap: 10px; padding: 4px 10px; text-align: left; }
+.bnav .bnav-list svg { width: 24px; height: 24px; flex: none; }
+.bnav .bnav-list > span { min-width: 0; }
+.bnav-list small, .bnav-list b { display: block; line-height: 1.22; font-size: 1.0625rem; }
+.bnav-list small { font-weight: 550; color: #354c42; }
+.bnav-list b { font-weight: 800; overflow-wrap: anywhere; }
+.bnav .bnav-step { flex: none; width: 52px; justify-content: center; padding: 0; }
+.bnav .bnav-step svg { width: 26px; height: 26px; }
+.bnav .bnav-next { background: #195d49; border-color: #195d49; color: #ffffff; }
+.bnav .bnav-step:disabled { opacity: .35; cursor: default; }
+.bnav button:focus-visible { outline: 3px solid #1d6b4f; outline-offset: 2px; }
+
+/* ---- The list of screens, rising from the bottom where the thumb already is. ---- */
+html.list-open { overflow: hidden; }
+.screens { align-items: flex-end; padding: 0; overflow: hidden; }
+.screens .sheet-card {
+  display: flex; flex-direction: column; width: min(35rem, 100%); max-height: 88vh; max-height: 88dvh;
+  margin: 0 auto; padding: 0; border-radius: 18px 18px 0 0; border-bottom: 0; text-align: left; overflow: hidden;
+}
+.screens h2 { flex: none; margin: 0; padding: 17px 66px 13px 18px; font-size: 1.35rem; border-bottom: 1px solid #c3d6c8; }
+#screens-body {
+  overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  padding: 0 10px calc(14px + env(safe-area-inset-bottom, 0px));
+}
+#screens-body h3 { margin: 0; padding: 18px 8px 6px; font-size: 1.0625rem; font-weight: 800; color: #195d49; }
+#screens-body ul { list-style: none; margin: 0; padding: 0; }
+.screen-row {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 8px;
+  border: 0; border-bottom: 1px solid #d3dfd3; background: none; color: #172d27; text-align: left;
+}
+.screen-row:hover { background: #eaf2ea; }
+.screen-row:focus-visible { outline: 3px solid #1d6b4f; outline-offset: -3px; }
+.screen-n { flex: none; width: 1.75rem; font-size: 1.0625rem; font-weight: 700; color: #354c42; font-variant-numeric: tabular-nums; }
+.screen-text { min-width: 0; overflow-wrap: anywhere; }
+.screen-text b, .screen-text small { display: block; font-size: 1.0625rem; line-height: 1.32; }
+.screen-text b { font-weight: 750; }
+.screen-text small { font-weight: 500; color: #354c42; }
+.screen-row[aria-current="page"] { background: #dcebd0; box-shadow: inset 5px 0 #195d49; }
+.screen-row[aria-current="page"] b { color: #14503d; }
+@media (forced-colors: active) { .screen-row[aria-current="page"] { border: 3px solid Highlight; } }
+@media print { .bnav { display: none; } body { padding-bottom: 0; } }

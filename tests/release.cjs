@@ -26,10 +26,11 @@ for(const name of [...scripts,...css]){
 for(const asset of assets)assert.ok(fs.existsSync(path.join(dir,asset.split('?')[0])),'Missing file '+asset);
 assert.equal(new Set(assets).size,assets.length);
 assert.ok(html.includes("script-src 'self'")&&html.includes("object-src 'none'"));
-assert.ok(html.includes('aria-controls="sidebar"')&&html.includes('aria-expanded="false"'));
+assert.ok(html.includes('id="bnav-list" aria-haspopup="dialog" aria-controls="screens" aria-expanded="false"'));
+assert.ok(!html.includes('id="menu"'),'The phone has one navigation: the bottom bar');
 const events=new Map(),elements=new Map(),storage=new Map();
 const noop=()=>{},ctx=new Proxy({createRadialGradient:()=>({addColorStop:noop}),createLinearGradient:()=>({addColorStop:noop}),measureText:()=>({width:100})},{get:(o,k)=>k in o?o[k]:noop});
-function el(s){if(!elements.has(s))elements.set(s,{dataset:{},attrs:{},value:'',textContent:'',innerHTML:'',listeners:{},classList:{add:noop,remove:noop,toggle:noop},getAttribute(k){return this.attrs[k]??null},setAttribute(k,v){this.attrs[k]=String(v)},addEventListener(k,v){this.listeners[k]=v},querySelectorAll:()=>[],hasAttribute:()=>false,focus(){this.focused=true},scrollIntoView(){this.scrolled=true},click(){this.clicked=true},getContext:()=>ctx,width:700,height:490,showModal:noop,close:noop});return elements.get(s)}
+function el(s){if(!elements.has(s))elements.set(s,{dataset:{},style:{},attrs:{},value:'',textContent:'',innerHTML:'',listeners:{},classList:{add:noop,remove:noop,toggle:noop},getAttribute(k){return this.attrs[k]??null},setAttribute(k,v){this.attrs[k]=String(v)},addEventListener(k,v){this.listeners[k]=v},querySelectorAll:()=>[],hasAttribute:()=>false,focus(){this.focused=true},scrollIntoView(){this.scrolled=true},click(){this.clicked=true},getContext:()=>ctx,width:700,height:490,showModal:noop,close:noop});return elements.get(s)}
 const doc={querySelector:el,querySelectorAll:()=>[],documentElement:{lang:'en'},addEventListener(k,v){events.set(k,v)},createTreeWalker:()=>({nextNode:()=>null})};
 const c=vm.createContext({console,document:doc,window:{addEventListener:noop,scrollTo:noop},navigator:{onLine:true},URLSearchParams,location:{hash:'#microbiome',search:'',protocol:'file:'},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},performance,requestAnimationFrame:()=>1,cancelAnimationFrame:noop,matchMedia:()=>({matches:true}),NodeFilter:{SHOW_TEXT:4},setTimeout:noop});
 function run(s){return vm.runInContext(s,c)}
@@ -62,9 +63,23 @@ async function main(){
  assert.doesNotMatch(run('noteMetadata({status:"<img src=x onerror=alert(1)>",inspected:"",affected:""})'),/<img/);
  el('#noteform').listeners.submit({preventDefault:noop});assert.equal(run('notesRead().length'),1);
  assert.equal(run('notesRead()[0].observation'),'My field note <sample>');
- // Mobile navigation disclosure and quiz invalid state.
- run('lang="en";go("home")');el('#menu').onclick();assert.equal(el('#menu').getAttribute('aria-expanded'),'true');
- events.get('keydown')({key:'Escape',preventDefault:noop});assert.equal(el('#menu').getAttribute('aria-expanded'),'false');assert.ok(el('#menu').focused);
+ // Phone navigation: every screen is in the list once, and the bar names the screen on show in each language.
+ const order=run('window.PHONE_NAV_ORDER');
+ assert.deepEqual([...order].sort(),[...run('sections.map(s=>s[0])')].sort(),'Every screen belongs to exactly one group in phone-nav.js');
+ for(const [code,col] of [['en',2],['ms',3],['zh',4]]){
+  run('lang="'+code+'";document.documentElement.lang=lang');
+  order.forEach((id,i)=>{
+   run('go("'+id+'")');
+   assert.equal(el('#bnav-name').textContent,run('sections.find(s=>s[0]==="'+id+'")['+col+']'));
+   assert.match(el('#bnav-count').textContent,new RegExp('(^|\\D)'+(i+1)+'\\D'));
+   assert.equal(el('#bnav-prev').disabled,i===0);assert.equal(el('#bnav-next').disabled,i===order.length-1);
+   const list=el('#screens-body').innerHTML;
+   assert.equal(list.split('data-screen=').length-1,order.length);
+   assert.equal(list.split('aria-current=').length-1,1);assert.ok(list.includes('data-screen="'+id+'" aria-current="page"'));
+   if(code==='zh')assert.doesNotMatch(list.replace(/<[^>]*>/g,''),/[a-z]{3}/i);
+  });
+ }
+ run('lang="en";document.documentElement.lang=lang;go("home")');
  assert.equal(run('resolveAppRoute("").page'),'home');
  run('page="quiz";quizIndex=questions.length-1;quizAnswers=[];render()');events.get('click')({target:{closest:()=>({dataset:{action:'next-quiz'}})}});assert.equal(run('quizIndex'),run('questions.length-1'));
  // 161 images are independently addressable; no image bundles on startup.
@@ -113,6 +128,6 @@ async function main(){
  // Explicit newer URL can fetch online but never replaces this release's cached index.
  online=true;assert.equal(await (await get('./?v=99.0.0','navigate')).text(),'network response');
  online=false;assert.equal(await (await get('./','navigate')).text(),'network shell');
- console.log('PASS: release versions/assets, CSP, CSV import races/failure, translated feedback, notebook draft/save/escaping, accessible imports and navigation, quiz guard, coherent offline snapshot, stable database reuse, all image cache hits and offline download.');
+ console.log('PASS: release versions/assets, CSP, CSV import races/failure, translated feedback, notebook draft/save/escaping, accessible imports, phone navigation, quiz guard, coherent offline snapshot, stable database reuse, all image cache hits and offline download.');
 }
 main().catch(err=>{console.error(err);process.exitCode=1});
