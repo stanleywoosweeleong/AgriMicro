@@ -4,6 +4,10 @@ A dependency-free, mobile-responsive educational web app for tropical agricultur
 
 **Live:** https://stanleywoosweeleong.github.io/AgriMicro/
 
+## Version 3.6.3 — Microbiome analysis feedback
+
+- Use sample data now restores the fictional CSV, recalculates diversity and composition, announces successful analysis and scrolls to the results. Analyse table also provides explicit success feedback. Editing the CSV clears old results and feedback.
+
 ## Version 3.6.2 — Crop disease coverage audit, batch 2
 
 - 153 microorganism profiles (73 disease-associated profiles), 77 crop-condition records across 18 crops, 166 chemical observations for 116 exact ingredient–pathogen pairs across 33 pathogens, 49 ingredients and 257 reference entries (references may share a publication).

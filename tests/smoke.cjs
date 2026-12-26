@@ -1,6 +1,6 @@
 const vm=require('vm'),fs=require('fs'),assert=require('assert/strict');
 let elements=new Map(),storage=new Map(); const noop=()=>{},ctx=new Proxy({createRadialGradient:()=>({addColorStop:noop}),createLinearGradient:()=>({addColorStop:noop}),measureText:()=>({width:100})},{get:(o,k)=>k in o?o[k]:noop});
-const el=(selector)=>{if(!elements.has(selector))elements.set(selector,{innerHTML:'',textContent:'',value:({"#colonies":"85","#dilution":"0.00001","#volume":"1","#abundance":"40,30,20,10","#pop":"5","#rate":"3"})[selector]||'',dataset:{},attrs:{},getAttribute(k){return this.attrs[k]??null},setAttribute(k,v){this.attrs[k]=String(v)},width:700,height:490,getContext:()=>ctx,classList:{add:noop,remove:noop,toggle:noop},querySelectorAll:()=>[],addEventListener:noop,showModal:noop,close:noop,hasAttribute:()=>false});return elements.get(selector)};
+const el=(selector)=>{if(!elements.has(selector))elements.set(selector,{innerHTML:'',textContent:'',value:({"#colonies":"85","#dilution":"0.00001","#volume":"1","#abundance":"40,30,20,10","#pop":"5","#rate":"3"})[selector]||'',dataset:{},attrs:{},getAttribute(k){return this.attrs[k]??null},setAttribute(k,v){this.attrs[k]=String(v)},width:700,height:490,getContext:()=>ctx,classList:{add:noop,remove:noop,toggle:noop},querySelectorAll:()=>[],addEventListener:noop,focus(){this.focused=true},scrollIntoView(){this.scrolled=true},showModal:noop,close:noop,hasAttribute:()=>false});return elements.get(selector)};
 const document={querySelector:el,querySelectorAll:()=>[],addEventListener:noop,documentElement:{lang:'en'},createTreeWalker:()=>({nextNode:()=>null})};
 let c=vm.createContext({console,document,window:{addEventListener:noop,scrollTo:noop},navigator:{onLine:true},URLSearchParams,location:{hash:'#fungicides',search:'?pathogen=rhizoctonia',protocol:'file:'},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},performance,requestAnimationFrame:()=>1,cancelAnimationFrame:noop,matchMedia:()=>({matches:true}),NodeFilter:{SHOW_TEXT:4},setTimeout:noop});
 for(let file of ['data.js','expansion.js','i18n.js','v3-data.js','encyclopedia.js','v2.js','v3.js','fungicide-evidence.js','visual-lab.js','rotation.js','pathogen-finder.js','biocontrol-data.js','biocontrol-match.js','beneficial-protection.js','thumbnail-images.js','virus-images.js','virus-morphology.js','profile-localization.js','crop-research.js','bio-research.js','crop-research-thumbnails.js','crop-research-2.js','crop-research-2-thumbnails.js','app.js'])vm.runInContext(fs.readFileSync(require('path').join(__dirname,'..',file),'utf8'),c,{filename:file});
@@ -23,6 +23,29 @@ run('conditionPart="Root";conditionResults()');assert.match(el('#condition-resul
 run('lang="zh";conditionCrop="Banana";conditionPart="All plant parts";conditionResults()');assert.match(el('#condition-results').innerHTML,/香蕉束顶病/);
 run('lang="en";page="microscope";selected="bbtv";render()');assert.match(el('#main').innerHTML,/not visible in a conventional light microscope/);assert.ok(!el('#main').innerHTML.includes('id="zoom"'));
 run('page="microbiome";render()');assert.match(el('#main').innerHTML,/Fictional example data/);assert.match(el('#main').innerHTML,/Shannon H/);
+// Regression: the example button must visibly respond even when the sample is already loaded.
+run('lang="en";page="microbiome";render()');
+assert.match(el('#main').innerHTML,/id="data-feedback"/);
+el('#abundance-csv').value=run('demoCSV');
+assert.equal(run('v3Click({action:"demo-data"})'),true);
+assert.match(el('#data-feedback').textContent,/Sample data loaded and analysed/);
+assert.equal(el('#data-feedback').focused,true);
+assert.equal(el('#data-feedback').scrolled,true);
+assert.match(el('#data-results').innerHTML,/Orchard A/);
+assert.equal(run('abundanceResult.samples.length'),3);
+assert.equal(run('abundanceResult.features.length'),7);
+el('#abundance-csv').value='invalid';run('v3Click({action:"analyze-data"})');
+assert.equal(run('abundanceResult'),null);
+assert.ok(el('#data-error').textContent);
+assert.equal(el('#data-feedback').textContent,'');
+run('v3Click({action:"demo-data"})');
+assert.equal(el('#abundance-csv').value,run('demoCSV'));
+assert.equal(el('#data-error').textContent,'');
+assert.equal(run('abundanceDemo'),true);
+assert.match(el('#data-feedback').textContent,/Sample data loaded/);
+run('lang="zh";v3Click({action:"demo-data"})');assert.match(el('#data-feedback').textContent,/示例数据已加载/);
+run('lang="ms";v3Click({action:"demo-data"})');assert.match(el('#data-feedback').textContent,/Data contoh dimuatkan/);
+run('lang="en"');
 function analyze(csv){c.input=csv;return JSON.parse(run('JSON.stringify(analyzeAbundance(input))'))}
 let a=analyze('Taxon,A,B,C,D\nx,10,20,0,5\ny,0,0,10,5');
 assert.equal(a.samples[0].shannon,0);assert.equal(a.samples[0].evenness,null);assert.ok(Math.abs(a.samples[3].shannon-Math.log(2))<1e-12);

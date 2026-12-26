@@ -67,7 +67,7 @@ const compositionColors=["#23664c","#8eae54","#e2b66b","#548d97","#b281a7","#c56
 function microbiomePage(){
  if(!abundanceResult&&!abundanceError){try{abundanceResult=analyzeAbundance(abundanceText)}catch(e){abundanceError=e.message}}
  return heading(sectionName("microbiome"),t("Explore sample-level diversity and composition from a small count matrix. Your table is processed in this browser and is not uploaded or saved automatically.","Terokai kepelbagaian dan komposisi sampel daripada matriks kiraan kecil. Jadual tidak dimuat naik atau disimpan secara automatik.","使用小型计数矩阵探索样品多样性与组成。数据仅在浏览器中处理，不上传或自动保存。"))+
- '<div class="card data-entry"><div class="sectionhead"><h2>'+t("Abundance table (CSV)","Jadual kelimpahan (CSV)","丰度表 (CSV)")+'</h2><span class="badge" id="data-label">'+(abundanceDemo?L("Fictional example data"):t("User table","Jadual pengguna","用户表格"))+'</span></div><p class="subtle">'+t("First column = feature or taxon; remaining columns = samples. Use unique labels, whole nonnegative counts, and positive sample totals. Up to 20 samples and 1,000 features.","Lajur pertama ialah takson atau ciri; lajur lain ialah sampel. Gunakan label unik, kiraan bulat bukan negatif dan jumlah sampel positif.","首列为分类单元或特征，其他列为样品。使用唯一名称、非负整数及正样品总数。")+'</p><textarea class="data-csv" id="abundance-csv" spellcheck="false" aria-label="CSV abundance table" rows="10">'+esc(abundanceText)+'</textarea><div class="steps"><button class="btn" data-action="analyze-data">'+L("Analyse table")+'</button><label class="btn ghost file-label">'+L("Import CSV")+'<input id="csv-file" type="file" accept=".csv,text/csv,text/plain" hidden></label><button class="btn ghost" data-action="demo-data">'+L("Use sample data")+'</button></div><p id="data-error" role="status" class="data-error">'+esc(abundanceError)+'</p></div><div id="data-results">'+abundanceResults()+'</div>';
+ '<div class="card data-entry"><div class="sectionhead"><h2>'+t("Abundance table (CSV)","Jadual kelimpahan (CSV)","丰度表 (CSV)")+'</h2><span class="badge" id="data-label">'+(abundanceDemo?L("Fictional example data"):t("User table","Jadual pengguna","用户表格"))+'</span></div><p class="subtle">'+t("First column = feature or taxon; remaining columns = samples. Use unique labels, whole nonnegative counts, and positive sample totals. Up to 20 samples and 1,000 features.","Lajur pertama ialah takson atau ciri; lajur lain ialah sampel. Gunakan label unik, kiraan bulat bukan negatif dan jumlah sampel positif.","首列为分类单元或特征，其他列为样品。使用唯一名称、非负整数及正样品总数。")+'</p><textarea class="data-csv" id="abundance-csv" spellcheck="false" aria-label="CSV abundance table" rows="10">'+esc(abundanceText)+'</textarea><div class="steps"><button class="btn" data-action="analyze-data">'+L("Analyse table")+'</button><label class="btn ghost file-label">'+L("Import CSV")+'<input id="csv-file" type="file" accept=".csv,text/csv,text/plain" hidden></label><button class="btn ghost" data-action="demo-data">'+L("Use sample data")+'</button></div><p id="data-error" role="status" class="data-error">'+esc(abundanceError)+'</p></div><p id="data-feedback" class="data-feedback" role="status" tabindex="-1"></p><div id="data-results">'+abundanceResults()+'</div>';
 }
 function abundanceResults(){
  const r=abundanceResult;if(!r||abundanceError)return "";
@@ -80,11 +80,17 @@ function abundanceResults(){
  '<section class="card data-panel"><div class="sectionhead"><h2>'+L("Between-sample dissimilarity")+'</h2><button class="btn secondary" data-action="export-beta">'+L("Export distance CSV")+'</button></div><p class="subtle">'+t("Bray–Curtis calculated on normalized relative composition (not raw count depth). 0 = identical relative composition; 1 = no shared positive features.","Bray–Curtis menggunakan komposisi relatif ternormal. 0 = komposisi sama; 1 = tiada ciri positif yang dikongsi.","基于归一化相对组成计算 Bray–Curtis 距离。0 表示组成相同，1 表示无共有非零特征。")+'</p><div class="distance-scale"><span>0.000</span><i></i><span>1.000</span></div><div class="data-table-wrap"><table class="data-table distance"><thead><tr><th>Sample</th>'+r.samples.map(s=>'<th>'+esc(s.label)+'</th>').join('')+'</tr></thead><tbody>'+r.samples.map((s,i)=>'<tr><th scope="row">'+esc(s.label)+'</th>'+r.distance[i].map(d=>'<td style="background:hsl(155 28% '+(95-47*d)+'%);color:'+(d>.78?'#fff':'#193b2e')+'">'+fmt(d)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></section>'+
  note(t("Educational descriptive analysis: relative abundance is compositional and does not measure absolute cells. Sequencing depth, marker choice, batch effects and sampling design matter. Higher diversity does not prove healthier soil. No significance tests, normalization for research inference, or taxonomic classification is provided.","Analisis deskriptif pendidikan: kelimpahan relatif bersifat komposisi dan tidak mengukur bilangan sel mutlak. Kedalaman jujukan, reka bentuk pensampelan dan kesan kelompok penting. Kepelbagaian tinggi tidak membuktikan tanah lebih sihat.","教育性描述分析：相对丰度为组成数据，不代表绝对细胞数量。测序深度、标记、批次效应和采样设计均有影响。多样性较高不意味着土壤更健康；不提供显著性检验或分类鉴定。"))+'<div class="card"><h2>'+L("Evidence and reading")+'</h2>'+refList(["alpha","beta","qiime"])+'</div>';
 }
-function runAbundance(){
+function runAbundance(source="table"){
  abundanceText=$('#abundance-csv').value;abundanceDemo=abundanceText===demoCSV;
  try{abundanceResult=analyzeAbundance(abundanceText);abundanceError=""}catch(e){abundanceResult=null;abundanceError=e.message}
  $('#data-label').textContent=abundanceDemo?L("Fictional example data"):t("User table","Jadual pengguna","用户表格");
  $('#data-error').textContent=abundanceError;$('#data-results').innerHTML=abundanceResults();
+ const feedback=$('#data-feedback');
+ feedback.textContent=abundanceResult&&!abundanceError?(source==="demo"?t("✓ Sample data loaded and analysed.","✓ Data contoh dimuatkan dan dianalisis.","✓ 示例数据已加载并完成分析。"):t("✓ Table analysed successfully.","✓ Jadual berjaya dianalisis.","✓ 表格分析完成。")):"";
+ if(feedback.textContent){
+  feedback.focus({preventScroll:true});
+  feedback.scrollIntoView({block:"start",behavior:"auto"});
+ }
 }
 function csvField(x){let s=String(x??"");if(/^[\s]*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
 function downloadCSV(filename,rows){
@@ -117,7 +123,7 @@ function v3Click(d){
  if(d.conditioncrop){conditionCrop=d.conditioncrop;conditionPart="All plant parts";conditionQuery="";go("conditions");return true}
  if(d.conditionnote){const c=conditions.find(x=>x.id===d.conditionnote);if(c){notebookDraft={...blankNote(),crop:c.crop,organism:c.organism,observation:"",status:"Recorded"};notebookMessage=t("Reference crop and organism selected; record your own observations, not a diagnosis.","Tanaman dan organisma rujukan dipilih; rekod pemerhatian sendiri, bukan diagnosis.","已选择参考作物和微生物；请记录您的实际观察，不作诊断。");go("notebook")}return true}
  if(d.action==="analyze-data"){runAbundance();return true}
- if(d.action==="demo-data"){abundanceText=demoCSV;abundanceDemo=true;abundanceResult=analyzeAbundance(demoCSV);abundanceError="";render();return true}
+ if(d.action==="demo-data"){$("#abundance-csv").value=demoCSV;$("#csv-file").value="";runAbundance("demo");return true}
  if(d.action==="export-alpha"||d.action==="export-beta"){exportAbundance(d.action==="export-alpha"?"alpha":"beta");return true}
  return false
 }
@@ -126,7 +132,7 @@ function v3Bind(){
   conditionResults();$("#condition-crop").addEventListener("change",e=>{conditionCrop=e.target.value;conditionResults()});$("#condition-part").addEventListener("change",e=>{conditionPart=e.target.value;conditionResults()});$("#condition-query").addEventListener("input",e=>{conditionQuery=e.target.value;conditionResults()});
  }
  if(page==="microbiome"){
-  $("#abundance-csv").addEventListener("input",e=>{abundanceText=e.target.value;abundanceDemo=abundanceText===demoCSV;abundanceResult=null;abundanceError="";$("#data-results").innerHTML="";$("#data-label").textContent=abundanceDemo?L("Fictional example data"):t("User table","Jadual pengguna","用户表格");$("#data-error").textContent=""});
+  $("#abundance-csv").addEventListener("input",e=>{abundanceText=e.target.value;abundanceDemo=abundanceText===demoCSV;abundanceResult=null;abundanceError="";$("#data-results").innerHTML="";$("#data-label").textContent=abundanceDemo?L("Fictional example data"):t("User table","Jadual pengguna","用户表格");$("#data-error").textContent="";$("#data-feedback").textContent=""});
   $("#csv-file").addEventListener("change",async e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>1500000){$("#data-error").textContent="CSV exceeds 1.5 MB.";return}try{const contents=await f.text();if(page!=="microbiome")return;$("#abundance-csv").value=contents;runAbundance()}catch{if(page==="microbiome")$("#data-error").textContent="Could not read CSV."}});
  }
  if(page==="notebook"){filterNotes();$("#notes-search").addEventListener("input",e=>{noteQuery=e.target.value;filterNotes()});$("#notes-status").addEventListener("change",e=>{noteStatusFilter=e.target.value;filterNotes()})}
