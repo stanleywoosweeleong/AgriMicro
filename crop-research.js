@@ -281,10 +281,6 @@ conditions.find(c=>c.id==="bananaanth").scopes=["Banana · fruit anthracnose"];
 // Link existing biological records only when the disease context is directly documented.
 const atlasBioScopes={durianrot:["Durian · root / stem rot"],palmrot:["Oil palm · basal stem rot"],riceblast:["Rice · blast"],ricesheath:["Rice · sheath blight"],riceblight:["Rice · bacterial leaf blight"],ricepanicle:["Rice · bacterial panicle blight"],bananatr4:["Banana · Fusarium wilt TR4"],blackstreak:["Banana · black Sigatoka"],pepperphy:["Pepper · Phytophthora blight"],tomgray:["Tomato · grey mould"]};
 function atlasBioRows(d,id){return bioFor(id).filter(r=>(atlasBioScopes[d.id]||[]).includes(r.context));}
-function openAtlasBio(id,scope){
- if(!bioContexts(id).includes(scope))return false;
- bioInit(id);bioState.context=scope;go("biocontrol");return true;
-}
 // The atlas shows exactly matching crop/disease studies, never inferred FRAC coverage.
 function atlasConditionRows(c,id){
  const scopes=c.scopes||[];
@@ -306,8 +302,8 @@ function atlasDiseaseRegister(c){
    return '<div class="atlas-disease-organism"><button type="button" class="textbtn" data-detail="'+esc(id)+'">'+organismHTML(m)+'</button>'+
     (scopes.length?'<div class="atlas-evidence-actions">'+scopes.map(s=>{
       const n=records.filter(r=>studyScope(r)===s),kinds=[...new Set(n.map(r=>r.kind))],label=kinds.includes("field")?t("Field evidence","Bukti ladang","田间证据"):kinds.includes("plant")?t("Plant experiment","Eksperimen tanaman","植株实验"):kinds.includes("lab")?t("Laboratory evidence","Bukti makmal","实验室证据"):kinds.includes("guidance")?t("Historical / extension guidance","Panduan sejarah / pengembangan","历史／推广指导"):t("Caution records","Rekod amaran","警示记录");
-      return '<button type="button" class="btn secondary atlas-evidence-button" data-atlas-fungicide="'+esc(id)+'" data-atlas-scope="'+esc(s)+'"><span>'+label+'</span><small>'+esc(studyScopeDisplay(s))+'</small></button>';
-    }).join("")+'</div>':'<small class="atlas-gap">'+t("No exact crop–disease ingredient study linked yet","Belum ada kajian perawis khusus tanaman–penyakit dipautkan","尚无已关联的作物—病害成分研究")+'</small>')+bioScopes.map(s=>'<button type="button" class="btn secondary atlas-evidence-button atlas-bio-button" data-atlas-bio="'+esc(id)+'" data-atlas-bio-scope="'+esc(s)+'"><span>'+t("Biological control research","Kajian kawalan biologi","生物防治研究")+'</span><small>'+esc(studyScopeDisplay(s))+'</small></button>').join("")+'</div>';
+      return fungiFold(id,s,label);
+    }).join("")+'</div>':'<small class="atlas-gap">'+t("No exact crop–disease ingredient study linked yet","Belum ada kajian perawis khusus tanaman–penyakit dipautkan","尚无已关联的作物—病害成分研究")+'</small>')+bioScopes.map(s=>bioFold(id,s,t("Biological control research","Kajian kawalan biologi","生物防治研究"))).join("")+'</div>';
   }).join("");
   return '<article class="atlas-disease-card"><div class="part-tags">'+d.parts.map(p=>'<span>'+esc(partDisplay(p))+'</span>').join("")+'</div><h3>'+esc(cTitle(d))+'</h3><p>'+esc(cClue(d))+'</p>'+profileLinks+cropFieldNoteHTML(d)+'<details><summary>'+t("Similar appearances & sources","Rupa serupa & sumber","相似症状与来源")+'</summary><p>'+esc(conditionAlternative(d))+'</p>'+refList(d.sources)+'</details></article>';
  }).join("");
@@ -353,19 +349,6 @@ const studyScopeLabels={
  "Cucumber · downy mildew":["Timun · kulapuk bulu","黄瓜 · 霜霉病"]
 };
 function studyScopeDisplay(s){return lang==="en"?s:studyScopeLabels[s]?.[lang==="ms"?0:1]||s;}
-function openAtlasEvidence(id,scope){
- const m=profileById(id);
- if(!m||!rotationContexts(m).includes(scope))return false;
- const rows=efficacyRows.filter(r=>r.pathogen===id&&studyScope(r)===scope);
- if(!rows.length)return false;
- resetPathogenFinder(id);selectEfficacyPathogen(id);
- rotationState.pathogen=id;rotationState.scope=scope;rotationState.first="";rotationState.second="";
- // Start on a documented exact ingredient in this context, not on a retained match from another crop.
- const best=["field","plant","lab","guidance","resistance","limited"].map(kind=>rows.find(r=>r.kind===kind)).find(Boolean);
- setEvidenceIngredient(best.ingredient);
- go("fungicides");return true;
-}
-
 function atlasCoverageAudit(){
  const entries=cropAtlas.map(c=>({c,...atlasDiseaseSummary(c)}));
  return '<details class="card atlas-audit"><summary>'+t("Coverage across all crops","Liputan semua tanaman","全部作物覆盖情况")+'</summary><p>'+t("Counts reflect curated records, not the true number of diseases or a measure of control effectiveness.","Kiraan ialah rekod terpilih, bukan bilangan penyakit sebenar atau ukuran keberkesanan kawalan.","计数仅反映收录记录，并非实际病害数量或防效指标。")+'</p><div class="atlas-audit-grid">'+entries.map(({c,rows,evidence,field})=>'<button type="button" class="atlas-audit-crop '+(atlasKey===c.key?'active':'')+'" data-atlas="'+esc(c.key)+'"><b>'+esc(cropName(c))+'</b><span>'+rows.length+' '+t("conditions","keadaan","项病害")+' · '+evidence.length+' '+t("with ingredient evidence","dengan bukti perawis","有成分证据")+' · '+field.length+' '+t("field-supported","bukti ladang","项有田间证据")+'</span></button>').join("")+'</div></details>';

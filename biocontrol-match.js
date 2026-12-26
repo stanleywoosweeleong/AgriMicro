@@ -104,17 +104,18 @@ function bioAgentHTML(name){
  const match=name.match(/^(Bacillus (?:velezensis|subtilis|cereus))(?=\s|$)/);
  return match?'<i class="scientific-name">'+esc(match[1])+'</i>'+esc(name.slice(match[1].length)):esc(name);
 }
-function bioCardHTML(r){
- const [en,ms,zh,color]=bioOutcomes[r.outcome],profiles=r.profiles.map(id=>'<button class="btn ghost bio-profile" data-detail="'+esc(id)+'">'+esc(profileById(id).name)+' ↗</button>').join("");
- return '<article class="card bio-study" id="bio-study-'+esc(r.id)+'"><div class="bio-card-head"><span class="bio-grade grade-'+r.grade+'">'+esc(t(...bioStages[r.grade]))+'</span><span class="eff-badge '+color+'">'+esc(t(en,ms,zh))+'</span></div><h3>'+esc(trText(r.agent))+'</h3><p class="bio-identity">'+esc(t(...bioIdentities[r.identity]))+' · '+esc(studyScopeDisplay(r.context))+'</p><p class="bio-setting">'+esc(r.settingI18n?tr3(r.settingI18n):r.setting)+'</p><div class="bio-field"><b>'+t("Observed result","Hasil pemerhatian","观察结果")+'</b><p>'+esc(r.findingI18n?tr3(r.findingI18n):r.finding)+'</p></div><div class="bio-field"><b>'+t("Mechanism / observation","Mekanisme / pemerhatian","机制 / 观察")+'</b><p>'+esc(r.mechanismI18n?tr3(r.mechanismI18n):r.mechanism)+'</p></div>'+bioMetricHTML(r)+'<div class="bio-limit"><b>'+t("Limitations","Had","局限")+'</b><p>'+esc(r.limitI18n?tr3(r.limitI18n):r.limit)+'</p></div>'+evidenceSource({source:r.source})+(profiles?'<div class="bio-profile-links">'+profiles+'</div>':'')+'</article>';
+/* copy: the same card shown inside a fold, where a second element with its id would clash. */
+function bioCardHTML(r,copy=false){
+ const [en,ms,zh,color]=bioOutcomes[r.outcome],profiles=r.profiles.filter(id=>!(foldFresh&&id===profileNow)).map(id=>'<button class="btn ghost bio-profile" data-detail="'+esc(id)+'">'+esc(profileById(id).name)+' ↗</button>').join("");
+ return '<article class="card bio-study"'+(copy?"":' id="bio-study-'+esc(r.id)+'"')+'><div class="bio-card-head"><span class="bio-grade grade-'+r.grade+'">'+esc(t(...bioStages[r.grade]))+'</span><span class="eff-badge '+color+'">'+esc(t(en,ms,zh))+'</span></div><h3>'+esc(trText(r.agent))+'</h3><p class="bio-identity">'+esc(t(...bioIdentities[r.identity]))+' · '+esc(studyScopeDisplay(r.context))+'</p><p class="bio-setting">'+esc(r.settingI18n?tr3(r.settingI18n):r.setting)+'</p><div class="bio-field"><b>'+t("Observed result","Hasil pemerhatian","观察结果")+'</b><p>'+esc(r.findingI18n?tr3(r.findingI18n):r.finding)+'</p></div><div class="bio-field"><b>'+t("Mechanism / observation","Mekanisme / pemerhatian","机制 / 观察")+'</b><p>'+esc(r.mechanismI18n?tr3(r.mechanismI18n):r.mechanism)+'</p></div>'+bioMetricHTML(r)+'<div class="bio-limit"><b>'+t("Limitations","Had","局限")+'</b><p>'+esc(r.limitI18n?tr3(r.limitI18n):r.limit)+'</p></div>'+evidenceSource({source:r.source})+(profiles?'<div class="bio-profile-links">'+profiles+'</div>':'')+'</article>';
 }
 function bioComparisonHTML(m){
  const selected=bioState.context, contexts=bioContexts(m.id),scope=selected||(contexts.length===1?contexts[0]:"");
- if(!scope)return '<div class="bio-comparison"><b>'+t("Compare chemical and biological evidence","Bandingkan bukti kimia dan biologi","比较化学与生物证据")+'</b><p>'+t("Select one studied crop/disease context to compare records. The biological and chemical results must not be ranked across unrelated studies.","Pilih satu konteks kajian. Jangan banding kedudukan antara kajian berlainan.","选择一个作物病害情境来比较记录；不可跨不相关研究排名。")+'</p><button class="btn secondary" data-fungicideprofile="'+esc(m.id)+'">'+t("Open fungicide finder","Buka carian fungisid","打开杀菌剂查询")+' →</button></div>';
+ if(!scope)return '<div class="bio-comparison"><b>'+t("Compare chemical and biological evidence","Bandingkan bukti kimia dan biologi","比较化学与生物证据")+'</b><p>'+t("Select one studied crop/disease context to compare records. The biological and chemical results must not be ranked across unrelated studies.","Pilih satu konteks kajian. Jangan banding kedudukan antara kajian berlainan.","选择一个作物病害情境来比较记录；不可跨不相关研究排名。")+'</p>'+fungiFold(m.id)+'</div>';
  const chemicalScope=scope==="Tomato · bacterial spot"?"Tomato · bacterial spot (complex)":scope;
  const exactContext=rotationContexts(m).includes(chemicalScope);
  const available=scopedCandidates(m,chemicalScope),positive=available.filter(x=>x.support&&!x.caution),bio=bioFor(m.id).filter(r=>r.context===scope),field=bio.filter(r=>["A","B"].includes(r.grade)&&r.outcome==="support");
- return '<div class="bio-comparison"><h3>'+t("Compare evidence in this crop / disease","Bandingkan bukti dalam konteks tanaman / penyakit ini","比较此作物 / 病害的证据")+'</h3><p class="subtle">'+esc(studyScopeDisplay(scope))+'</p><div class="bio-compare-grid"><div><b>'+t("Biological research","Kajian biologi","生物研究")+'</b><strong>'+bio.length+'</strong><small>'+field.length+' '+t("positive field observations","pemerhatian ladang positif","条正向田间观察")+'</small></div><div><b>'+t("Chemical research","Kajian kimia","化学研究")+'</b><strong>'+positive.length+'</strong><small>'+t("unflagged documented ingredients","perawis direkodkan tanpa amaran","个无已标记警告的成分")+'</small></div></div><p>'+t("These are counts of curated evidence, not efficacy scores. Only same-study controlled comparisons can support a direct comparison. Zero means no matching record in this database, not proven ineffectiveness.","Ini bilangan bukti, bukan skor keberkesanan. Sifar bermaksud tiada rekod sepadan.","这是证据计数而非防效评分；直接比较须基于同一项对照研究。零表示库中暂无匹配记录，不等于无效。")+'</p>'+(!exactContext?'<p class="subtle">'+t("No exact chemical study context is curated here. The fungicide finder may show other crops or diseases; keep contexts separate.","Tiada konteks kajian kimia sepadan. Carian fungisid mungkin menunjukkan konteks lain.","暂无完全匹配的化学研究情境。杀菌剂查询可能显示其他作物病害，请勿混用。")+'</p>':'')+'<button class="btn secondary" data-bio-chemical="'+esc(m.id)+'" data-bio-scope="'+esc(chemicalScope)+'">'+(exactContext?t("Inspect chemical evidence","Semak bukti kimia","查看化学证据"):t("Browse chemical evidence","Lihat bukti kimia","浏览化学证据"))+' →</button></div>';
+ return '<div class="bio-comparison"><h3>'+t("Compare evidence in this crop / disease","Bandingkan bukti dalam konteks tanaman / penyakit ini","比较此作物 / 病害的证据")+'</h3><p class="subtle">'+esc(studyScopeDisplay(scope))+'</p><div class="bio-compare-grid"><div><b>'+t("Biological research","Kajian biologi","生物研究")+'</b><strong>'+bio.length+'</strong><small>'+field.length+' '+t("positive field observations","pemerhatian ladang positif","条正向田间观察")+'</small></div><div><b>'+t("Chemical research","Kajian kimia","化学研究")+'</b><strong>'+positive.length+'</strong><small>'+t("unflagged documented ingredients","perawis direkodkan tanpa amaran","个无已标记警告的成分")+'</small></div></div><p>'+t("These are counts of curated evidence, not efficacy scores. Only same-study controlled comparisons can support a direct comparison. Zero means no matching record in this database, not proven ineffectiveness.","Ini bilangan bukti, bukan skor keberkesanan. Sifar bermaksud tiada rekod sepadan.","这是证据计数而非防效评分；直接比较须基于同一项对照研究。零表示库中暂无匹配记录，不等于无效。")+'</p>'+(!exactContext?'<p class="subtle">'+t("No exact chemical study context is curated here. The records below come from other crops or diseases; keep contexts separate.","Tiada konteks kajian kimia sepadan. Rekod di bawah datang daripada konteks lain.","暂无完全匹配的化学研究情境。下面的记录来自其他作物病害，请勿混用。")+'</p>':'')+fungiFold(m.id,exactContext?chemicalScope:"",exactContext?t("Inspect chemical evidence","Semak bukti kimia","查看化学证据"):t("Browse chemical evidence","Lihat bukti kimia","浏览化学证据"))+'</div>';
 }
 function bioCautionHTML(m){
  if(m.id==="tr4fusarium")return '<div class="bio-critical"><b>'+t("Biosecurity priority · TR4","Keutamaan biosekuriti · TR4","生物安全优先 · TR4")+'</b><p>'+esc(pathogenCautions.tr4fusarium.text)+' '+t("Experimental research below is not clearance, suppression approval or an eradication plan.","Kajian di bawah bukan pelan pembasmian atau kelulusan.","以下实验不代表批准的抑制或根除方案。")+'</p>'+evidenceSource({source:"tr4ippc23"})+'</div>';
@@ -150,6 +151,7 @@ function bioMatchHTML(){
 }
 function bioRefresh(){
  $("#bio-results").innerHTML=bioPendingChoice()?bioPendingPanelHTML():bioResultsHTML();
+ localize($("#bio-results"));
 }
 /* Rebuilds the filters and the evidence panel that describe the assessed pathogen, leaving
    the search box itself in place so typing is not interrupted. */
@@ -193,30 +195,17 @@ function bioBind(){
  bioBindFilters();
 }
 function bioClick(d){
- if(d.bioRecord){
-  const r=bioRows.find(x=>x.id===d.bioRecord);if(!r)return false;
-  bioInit(r.pathogen);bioState.context=r.context;$("#detail")?.close?.();go("biocontrol");
-  document.querySelector("#bio-study-"+r.id)?.scrollIntoView?.({block:"start"});return true;
- }
- if(d.bioPathogen){bioInit(d.bioPathogen);$("#detail")?.close?.();go("biocontrol");return true;}
  if(d.bioReset){bioInit(bioState.target);render();showResult("#bio-results",240);return true;}
- if(d.bioChemical){
-  resetPathogenFinder(d.bioChemical);selectEfficacyPathogen(d.bioChemical);
-  const m=profileById(d.bioChemical);
-  // Reset previous selection; only carry context if explicitly present.
-  rotationState.pathogen=m.id;rotationState.scope=rotationContexts(m).includes(d.bioScope)?d.bioScope:"";rotationState.first="";rotationState.second="";
-  go("fungicides");return true;
- }
  return false;
 }
 function bioBridgeHTML(m){
  if(m.role!=="Pathogen")return "";
  const n=bioFor(m.id).length;
- return '<div class="bio-bridge"><div><b>'+t("Biological control evidence","Bukti kawalan biologi","生物防治证据")+'</b><p>'+n+' '+t("pathogen-specific research observations, including limited and variable outcomes.","pemerhatian kajian patogen khusus, termasuk hasil terhad.","条病原特异性研究观察，包括局限和结果不一。")+'</p></div><button class="btn secondary" data-bio-pathogen="'+esc(m.id)+'">'+t("Explore biological alternatives","Terokai pilihan biologi","查看生物防治替代方案")+' →</button></div>';
+ return '<div class="bio-bridge"><div><b>'+t("Biological control evidence","Bukti kawalan biologi","生物防治证据")+'</b><p>'+n+' '+t("pathogen-specific research observations, including limited and variable outcomes.","pemerhatian kajian patogen khusus, termasuk hasil terhad.","条病原特异性研究观察，包括局限和结果不一。")+'</p></div></div>'+bioFold(m.id,"",t("Explore biological alternatives","Terokai pilihan biologi","查看生物防治替代方案"));
 }
 
 function bioProfileMatchesHTML(m){
  const rows=bioRows.filter(r=>r.profiles.includes(m.id));
  if(!rows.length)return "";
- return '<details class="bio-profile-evidence"><summary>'+rows.length+' '+t("linked strain-level research observations","pemerhatian kajian peringkat strain","条关联菌株研究观察")+'</summary><p>'+t("These are findings for the named research materials below, not for every strain of this profile.","Ini penemuan bahan kajian tertentu, bukan semua strain profil ini.","以下为具体研究材料的结果，并不适用于此档案全部菌株。")+'</p><div class="bio-profile-evidence-list">'+rows.map(r=>'<button type="button" class="bio-profile-result" data-bio-record="'+esc(r.id)+'"><b>'+esc(profileById(r.pathogen).name)+'</b><small>'+esc(trText(r.agent))+' · '+esc(studyScopeDisplay(r.context))+'</small><span class="bio-grade grade-'+r.grade+'">'+esc(t(...bioStages[r.grade]))+'</span></button>').join("")+'</div></details>';
+ return '<details class="bio-profile-evidence"><summary>'+rows.length+' '+t("linked strain-level research observations","pemerhatian kajian peringkat strain","条关联菌株研究观察")+'</summary><p>'+t("These are findings for the named research materials below, not for every strain of this profile.","Ini penemuan bahan kajian tertentu, bukan semua strain profil ini.","以下为具体研究材料的结果，并不适用于此档案全部菌株。")+'</p><div class="bio-profile-evidence-list">'+rows.map(r=>foldHTML("biorecord",[r.id],organismHTML(profileById(r.pathogen)),esc(trText(r.agent))+' · '+esc(studyScopeDisplay(r.context))+' · '+esc(t(...bioStages[r.grade])))).join("")+'</div></details>';
 }

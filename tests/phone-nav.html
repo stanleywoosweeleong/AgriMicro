@@ -15,7 +15,7 @@ async function check(width){
  const f=await frame(width),w=f.contentWindow,d=f.contentDocument,$=s=>d.querySelector(s),R=e=>e.getBoundingClientRect(),bad=[];let n=0;
  const say=(ok,msg)=>{n++;if(!ok)bad.push(msg)};
  /* The side menu's own label, so the bar is checked against something it does not write itself. */
- const menuName=id=>$('#nav [data-page="'+id+'"]').lastChild.textContent;let tallest=0,cut=0;
+ const menuName=id=>$('#nav [data-page="'+id+'"]').lastChild.textContent;let tallest=0,cut=0,n3=0;
  for(const lang of ['zh','en','ms'])for(const fs of ['m','l','xl']){
   w.setLanguage(lang);size(d,fs);
   for(const id of w.PHONE_NAV_ORDER){
@@ -29,7 +29,14 @@ async function check(width){
    say(bar.bottom>=w.innerHeight+15&&bar.left===0&&w.innerHeight-next.bottom>=7.5&&w.innerHeight-next.bottom<=12,at+': bar place');
    say(name.scrollWidth<=name.clientWidth+1&&R(name).right<=list.right&&$('#bnav-count').scrollWidth<=list.width,at+': name cut');
    say(next.right<=d.documentElement.clientWidth&&prev.width>=44&&next.height>=44&&Math.abs(prev.top-next.top)<1,at+': buttons');
+   say($('#bnav-top').hidden,at+': top button before scrolling');
    w.scrollTo(0,1e7);await tick(w);
+   /* Jump to top sits inside the bar, and the bar keeps its height when it appears. */
+   if(w.scrollY>Math.max(240,w.innerHeight*.5)){
+    const top=R($('#bnav-top')),l2=R($('#bnav-list')),p2=R($('#bnav-prev'));say(top.width>=44&&top.height>=44&&top.left>=l2.right&&top.right<=p2.left,at+': top button place');
+    say(Math.abs(R($('#bnav')).height-bar.height)<1&&R($('#bnav-next')).right<=d.documentElement.clientWidth,at+': bar changes height by '+(R($('#bnav')).height-bar.height));
+    say(name.scrollWidth<=name.clientWidth+1&&R(name).right<=l2.right+1&&$('#bnav-count').scrollWidth<=l2.width,at+': name cut beside top button');n3=Math.max(n3,Math.round(R(name).height/parseFloat(w.getComputedStyle(name).lineHeight)));
+   }
    say(R($('#app-footer')).bottom<=R($('#bnav')).top+1,at+': end of page behind the bar');w.scrollTo(0,0);
   }
   if(width>900)continue;
@@ -47,7 +54,7 @@ async function check(width){
   await new Promise(r=>setTimeout(r,1000));
  }
  const v=$('#edition-label').textContent;f.remove();
- return width+'px (inner '+width+'): '+n+' checks, '+bad.length+' failed; bar up to '+tallest+'px'+(cut?'; app name shortened in '+cut+' of 9':'')+' · '+v+(bad.length?'\n  '+bad.slice(0,14).join('\n  '):'');
+ return width+'px (inner '+width+'): '+n+' checks, '+bad.length+' failed; bar up to '+tallest+'px, names up to '+n3+' lines'+(cut?'; app name shortened in '+cut+' of 9':'')+' · '+v+(bad.length?'\n  '+bad.slice(0,14).join('\n  '):'');
 }
 (async()=>{
  try{

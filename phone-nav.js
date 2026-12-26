@@ -37,7 +37,7 @@
    ["references","Where the facts come from","Dari mana fakta diambil","资料从哪里来"]]]
  ];
  const ORDER=GROUPS.flatMap(g=>g[3].map(s=>s[0]));
- window.PHONE_NAV_ORDER=ORDER;
+ window.PHONE_NAV_ORDER=ORDER;window.PHONE_NAV_GROUPS=GROUPS;
 
  const NAME={en:2,ms:3,zh:4};
  const nameOf=id=>{const s=sections.find(x=>x[0]===id);return s?s[NAME[document.documentElement.lang]||2]:id};
@@ -60,7 +60,6 @@
   next.setAttribute('aria-label',k<n-1?T('Next: ','Seterusnya: ','下一页：')+nameOf(ORDER[k+1]):T('Next','Seterusnya','下一页'));
   $('#screens-title').textContent=T('All screens','Semua skrin','全部页面');
   $('#screens-close').setAttribute('aria-label',T('Close','Tutup','关闭'));
-  const home=$('#phone-brand');if(home)home.setAttribute('aria-label',T('AgriMicro','AgriMicro','探索微生物')+' · '+nameOf('home'));
   let i=0;
   $('#screens-body').innerHTML=GROUPS.map(g=>{
    const title=T(g[0],g[1],g[2]);

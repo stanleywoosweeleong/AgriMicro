@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AgriMicro in-place check</title>
+<style>body{font:17px/1.5 system-ui,sans-serif;margin:0;padding:12px;background:#f1f4ee;color:#173127}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px;background:#fff;border:1px solid #ccd8c9}iframe{display:block;border:0;outline:1px solid #a5b8ac;background:#fff}</style></head>
+<body><div id="frames"></div><pre id="results" role="status">Starting</pre>
+<script>
+/* Everything unfolds where the reader is. Runs the real app in a phone-sized frame.
+   ?folds=352x740      opens every fold on every screen and in sample profiles: no sideways scroll, no cut text, nothing under 17px, screen unchanged
+   ?profile=352x740    opens profiles on a scrolled page, goes into a second one, comes back and closes: the page keeps its place
+   ?langs=zh,en,ms&sizes=m,xl   limits either check
+   ?shot=352x740,zh,xl,home,0   shows one state; the last number is how far down, and an organism's id after it opens its profile */
+const P=new URLSearchParams(location.search),out=document.querySelector('#results'),box=document.querySelector('#frames');
+const kept=Object.keys(localStorage).filter(k=>k.startsWith('agrimicro')).map(k=>[k,localStorage.getItem(k)]);
+const restore=()=>{Object.keys(localStorage).filter(k=>k.startsWith('agrimicro')).forEach(k=>localStorage.removeItem(k));kept.forEach(([k,v])=>localStorage.setItem(k,v))};
+if(!localStorage.getItem('agrimicro-lang'))localStorage.setItem('agrimicro-lang','"en"');
+const LANGS=(P.get('langs')||'zh,en,ms').split(','),SIZES=(P.get('sizes')||'m,xl').split(',');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms)),tick=w=>new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFrame(r)));
+async function open(size){const [W,H]=size.split('x').map(Number);const f=document.createElement('iframe');f.width=W;f.height=H;await new Promise(r=>{f.onload=r;f.src='../?qa='+Date.now()+'#home';box.replaceChildren(f)});
+ const w=f.contentWindow,d=f.contentDocument;return {w,d,$:s=>d.querySelector(s)}}
+const setSize=(d,fs)=>{d.documentElement.classList.remove('fs-l','fs-xl');if(fs!=='m')d.documentElement.classList.add('fs-'+fs)};
+async function unfold(w,root,max){let n=0;for(let depth=0;depth<4;depth++){const shut=[...root.querySelectorAll('details.fold:not([open])')].slice(0,Math.max(0,max-n));if(!shut.length)break;shut.forEach(x=>{x.open=true});n+=shut.length;await tick(w)}return n}
+function faults(w,root,at,bad){
+ const edge=root.getBoundingClientRect();
+ for(const e of root.querySelectorAll('.fold, .fold *, .cover-guide *, .cover-about *, .detailbar *')){
+  if(e.closest('svg,canvas,select')||!e.getClientRects().length)continue;const r=e.getBoundingClientRect();
+  if(r.right>edge.right+1.5&&r.width)bad.push(at+' past the edge: '+e.className+' '+e.textContent.slice(0,30));
+  if([...e.childNodes].some(c=>c.nodeType===3&&c.textContent.trim())){const cs=w.getComputedStyle(e);
+   if(parseFloat(cs.fontSize)<16.9)bad.push(at+' small text '+cs.fontSize+': '+e.className+' '+e.textContent.slice(0,30));
+   if(e.scrollWidth>e.clientWidth+2&&cs.display!=='inline')bad.push(at+' cut: '+e.className+' '+e.textContent.slice(0,30))}
+ }}
+async function folds(size){
+ const {w,d,$}=await open(size),bad=[];let n=0;
+ for(const lang of LANGS)for(const fs of SIZES){
+  w.setLanguage(lang);setSize(d,fs);
+  for(const id of w.PHONE_NAV_ORDER){
+   w.go(id);await tick(w);const at=[lang,fs,id].join(' ');n+=await unfold(w,$('#main'),60);
+   if(d.documentElement.scrollWidth>d.documentElement.clientWidth)bad.push(at+' sideways '+d.documentElement.scrollWidth);
+   if(w.location.hash!=='#'+id)bad.push(at+' screen changed to '+w.location.hash);faults(w,$('#main'),at,bad);
+  }
+  for(const id of ['phytophthora','rhizoctonia','bacillus','tricho','bbtv','ecoli']){
+   w.detail(id);await tick(w);if(!$('#detail').open)continue;const p=$('#detail'),at=[lang,fs,'profile',id].join(' ');n+=await unfold(w,p,40);
+   if(p.scrollWidth>p.clientWidth)bad.push(at+' sideways');faults(w,p,at,bad);
+   p.scrollTop=1e7;await tick(w);const x=$('#closedetail').getBoundingClientRect(),r=p.getBoundingClientRect();
+   if(x.top<r.top||x.bottom>w.innerHeight||x.height<44||$('#detailtop').hidden)bad.push(at+' close or top button out of reach at the end');
+   $('#closedetail').click();for(let i=0;i<40&&p.open;i++)await sleep(25);if(p.open)bad.push(at+' did not close');
+  }
+  await sleep(1500);
+ }
+ return size+': '+n+' folds opened, '+bad.length+' faults · '+$('#edition-label').textContent+(bad.length?'\n  '+[...new Set(bad)].slice(0,30).join('\n  '):'')}
+async function profile(size){
+ const {w,d,$}=await open(size),bad=[];let n=0;const say=(ok,m)=>{n++;if(!ok)bad.push(m)};const p=$('#detail');
+ const settle=async t=>{for(let i=0;i<60&&!t();i++)await sleep(20);await tick(w)};
+ for(const lang of LANGS)for(const fs of SIZES){
+  w.setLanguage(lang);setSize(d,fs);
+  for(const [id,sel] of [['crops','.atlas-disease-organism [data-detail]'],['conditions','.condition-card [data-detail]'],['encyclopedia','.microcard .btn[data-detail]'],['infection','.step[data-detail]'],['home','.microcard .btn[data-detail]']]){
+   w.go(id);await tick(w);await tick(w);const list=[...d.querySelectorAll(sel)],b=list[Math.floor(list.length/2)],at=[lang,fs,id].join(' ');
+   b.scrollIntoView({block:'center'});await tick(w);const y=w.scrollY,place=b.getBoundingClientRect().top;b.focus({preventScroll:true});b.click();await tick(w);
+   const r=p.getBoundingClientRect(),first=$('#detailbody h2').textContent;say(p.open&&r.top>=0&&r.bottom<=w.innerHeight+1&&r.height>200,at+': panel at '+Math.round(r.top));
+   say($('#detailback').hidden,at+': back line on the first profile');
+   w.detail(b.dataset.detail==='bacillus'?'tricho':'bacillus');await tick(w);const back=$('#detailback').getBoundingClientRect(),x=$('#closedetail').getBoundingClientRect();
+   say(!$('#detailback').hidden&&back.right<=x.left&&back.height>=44&&$('#detailbody h2').textContent!==first,at+': second profile');
+   w.history.back();await settle(()=>$('#detailbody h2')?.textContent===first);say(p.open&&$('#detailbody h2').textContent===first,at+': Back to the first');
+   w.detail(b.dataset.detail==='bacillus'?'tricho':'bacillus');await tick(w);$('#closedetail').click();await settle(()=>!p.open);await sleep(60);
+   say(!p.open,at+': closes');say(Math.abs(w.scrollY-y)<=1&&Math.abs(b.getBoundingClientRect().top-place)<=1,at+': page moved by '+Math.round(w.scrollY-y));say(w.location.hash==='#'+id,at+': screen');
+   w.scrollTo(0,1e7);await tick(w);const phone=w.innerWidth<=900,top=$(phone?'#bnav-top':'#header-top'),t=top.getBoundingClientRect();
+   if(w.scrollY>Math.max(240,w.innerHeight*.5)){const bar=$('#bnav').getBoundingClientRect(),h=$('header').getBoundingClientRect();
+    say(t.height>=44&&(phone?t.top>=bar.top:t.top>=0&&t.bottom<=h.bottom&&t.right<=w.innerWidth),at+': top button in the bar');top.click();await tick(w);say(w.scrollY===0&&top.hidden,at+': top')}
+  }
+  await sleep(2500);
+ }
+ return size+': '+n+' checks, '+bad.length+' failed · '+$('#edition-label').textContent+(bad.length?'\n  '+bad.slice(0,20).join('\n  '):'')}
+(async()=>{const done=[];try{
+ if(P.has('shot')){const [size,lang,fs,id,y,who]=P.get('shot').split(','),{w,d,$}=await open(size);document.body.style.padding=0;w.setLanguage(lang);setSize(d,fs);w.go(id);await tick(w);if(P.has('unfold'))await unfold(w,$('#main'),+P.get('unfold')||5);
+  if(who){w.detail(who);await tick(w);if(P.has('unfold'))await unfold(w,$('#detail'),+P.get('unfold')||5);$('#detail').scrollTop=+y}else w.scrollTo(0,+y);out.textContent='Shown';return}
+ for(const [key,fn] of [['folds',folds],['profile',profile]])for(const s of (P.get(key)||'').split(',').filter(Boolean)){out.textContent='Running '+key+' '+s;done.push(key+' '+await fn(s))}
+ box.replaceChildren();out.textContent='FINISHED\n'+done.join('\n')}catch(e){out.textContent='ERROR '+e.message+'\n'+done.join('\n')}finally{if(!P.has('shot'))restore()}})();
+</script></body></html>

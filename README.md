@@ -11,6 +11,10 @@ A dependency-free, mobile-responsive educational web app for tropical agricultur
 - Order, groups and the one-line descriptions are in `GROUPS` in `phone-nav.js`. A new entry in `sections` must also be added there; `tests/release.cjs` fails otherwise.
 - Opening the list is a browser-history step, so Back closes it. Choosing a screen takes over that step. Back also returns to the place on the page you left.
 - Layout check in a real browser: open `tests/phone-nav.html` (all screens, three languages, three text sizes, at the widths in `?widths=`).
+- Only the bottom bar, its list and the side menu change the screen. Nothing inside a page may call `go()` or carry `data-page`; `tests/smoke.cjs` fails otherwise. Related information unfolds in place: `foldHTML(kind,args,…)` in `in-place.js`, with its contents written on first opening.
+- A microbe's profile opens on top of the page. A name tapped inside it opens the next profile in the same panel with a line back to the one before. Each is a history step, so Back goes back one profile and then closes; the page keeps its place.
+- Jump to top (`#bnav-top` in the bar, `#header-top` in the wide header) shows once the page is scrolled down.
+- Browser check for both: `tests/in-place.html?folds=352x740` and `?profile=352x740`.
 - Tapping a crop in the crop atlas moves the page to that crop. The study filters in Biological control and the choices in Infection & defence move to their results the same way, through `showResult` in `v2.js`. Check them with `tests/tap-visible.html?atlas=360x740` and `?jumps=360x740`; `?survey=360x740` lists taps on any screen whose only change is out of view.
 
 ## Version 3.6.5 — Mobile loading and persistent caching

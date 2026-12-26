@@ -1,0 +1,124 @@
+/* Sections that unfold where they are, the profile panel, jump to top and the overview. */
+
+/* ---- Folds. The whole line is the button; + opens, − folds up. ---- */
+.fold { min-width: 0; margin: 8px 0; border: 1.5px solid #b9cdbd; border-radius: 8px; background: #fff; }
+.fold > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 9px 12px;
+  color: #14503d; line-height: 1.35; cursor: pointer; list-style: none; border-radius: 7px;
+}
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after { content: "+"; flex: none; width: 1.1em; text-align: center; font-size: 1.5rem; font-weight: 600; line-height: 1; color: #195d49; }
+.fold[open] > summary::after { content: "−"; }
+.fold > summary:hover { background: #eef5ec; }
+.fold > summary:focus-visible { outline: 3px solid #1d6b4f; outline-offset: 2px; }
+.fold[open] > summary { background: #e7f1e3; border-radius: 7px 7px 0 0; }
+.fold-title { min-width: 0; overflow-wrap: anywhere; }
+.fold-title b { display: block; font-size: 1.0625rem; font-weight: 700; }
+.fold-title small { display: block; margin-top: 2px; font-size: 1.0625rem; font-weight: 500; color: #354c42; }
+.fold-body { min-width: 0; padding: 12px; overflow-wrap: anywhere; font-size: 1.0625rem; line-height: 1.55; }
+.fold-body p { margin: 0 0 8px; font-size: 1.0625rem; }
+.fold-body > .fold:first-child { margin-top: 0; }
+/* A fold inside a fold gives its side padding back to the words on a narrow phone. */
+.fold .fold > .fold-body { padding: 10px 8px; }
+.fold-scope { margin: 14px 0 8px; font-size: 1.0625rem; font-weight: 750; color: #195d49; }
+.fold-body > .fold-scope:first-child { margin-top: 0; }
+.fold-item { padding: 12px 0; border-top: 1px solid #d3dfd3; }
+.fold-body > .fold-item:first-child { padding-top: 0; border-top: 0; }
+.fold-item h4 { margin: 0 0 8px; font-size: 1.125rem; font-weight: 750; color: #172d27; }
+.fold-item h4 span { font-size: 1.0625rem; font-weight: 600; color: #354c42; white-space: nowrap; }
+.fold-study + .fold-study { margin-top: 12px; }
+.fold-study .fold-where { margin: 8px 0 4px; font-weight: 650; color: #2b433a; }
+.fold-warn { padding: 9px 11px; border-left: 4px solid #b9812a; background: #fbf3e2; color: #4a3512; }
+.fold-foot { padding-top: 10px; border-top: 1px solid #d3dfd3; }
+.fold-body .bio-study-grid { grid-template-columns: minmax(0, 1fr); }
+.fold-body .bio-study.card { padding: 12px; box-shadow: none; }
+.fold-body .eff-observations { grid-template-columns: minmax(0, 1fr); }
+.fold-body .eff-observation { padding: 12px; }
+.fold-shut { margin-top: 10px; }
+.fold-note .btn { margin-top: 4px; }
+.fold-status { margin-top: 10px; font-weight: 650; }
+.fold-status:empty { display: none; }
+.fold-body canvas[data-fold-canvas] { display: block; width: 100%; height: auto; aspect-ratio: 800 / 560; }
+.fold-body canvas[data-fold-canvas="model"] { touch-action: pan-y; cursor: grab; }
+.fold-body .micro-view { margin-bottom: 12px; border-radius: 9px; }
+.fold-body .micro-view .caption { min-height: 0; }
+.fold-body input[type="range"] { width: 100%; }
+/* An opened fold makes its own card taller, not the card beside it. */
+.atlas-disease-grid, .condition-grid { align-items: start; }
+
+/* ---- A profile on top of the page. ---- */
+#detail { padding-top: 0; overscroll-behavior: contain; }
+.detailbar {
+  position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+  margin: 0 -28px 10px; padding: 8px 14px; min-height: 60px; background: #fff; border-bottom: 1px solid #d3dfd3;
+}
+.detailbar .close, .detailbar .detailtop {
+  position: static; display: grid; place-items: center; flex: none; width: 46px; height: 44px; padding: 0;
+  border: 1.5px solid #b9cdbd; border-radius: 8px; background: #f4f6f0; color: #14382d; line-height: 1;
+}
+.detailbar .detailtop svg { width: 26px; height: 26px; }
+.detailbar [hidden] { display: none; }
+.detailback {
+  display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; margin-right: auto; padding: 5px 12px 5px 9px;
+  border: 1.5px solid #b9cdbd; border-radius: 8px; background: #f4f6f0; color: #14382d;
+  font-size: 1.0625rem; font-weight: 650; line-height: 1.25; text-align: left;
+}
+.detailback > span:first-child { font-size: 1.5rem; line-height: 1; }
+.detailback > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.detailbar button:focus-visible { outline: 3px solid #1d6b4f; outline-offset: 2px; }
+.profile-folds { margin: 14px 0; }
+.profile-folds .bio-profile-evidence { margin: 8px 0; padding: 12px; border: 1.5px solid #b9cdbd; border-radius: 8px; }
+.profile-actions { margin-top: 16px; }
+@media (max-width: 740px) { .detailbar { margin: 0 -20px 10px; padding: 8px 10px; } }
+
+/* ---- Jump to top. ---- */
+.header-top { display: none; }
+@media (min-width: 901px) {
+  .header-top:not([hidden]) {
+    display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 6px 12px;
+    border: 1.5px solid #b9cdbd; border-radius: 8px; background: #195d49; color: #fff; font-size: 1.0625rem; font-weight: 700; line-height: 1.2;
+  }
+  .header-top svg { width: 24px; height: 24px; flex: none; }
+  .header-top:focus-visible { outline: 3px solid #1d6b4f; outline-offset: 2px; }
+}
+@media (max-width: 900px) {
+  .bnav-in { --step: 52px; --gap: 8px; gap: var(--gap); }
+  .bnav .bnav-step { width: var(--step); }
+  .bnav .bnav-step[hidden] { display: none; }
+  /* The name keeps the same width with and without the button, so the bar never changes height
+     while the reader is scrolling. */
+  .bnav .bnav-list > span { max-width: calc(100vw - 20px - 3 * var(--step) - 3 * var(--gap) - 57px); }
+}
+@media (max-width: 430px) {
+  .bnav-in { --step: 46px; --gap: 6px; }
+  /* The small list sign moves up beside the page count, which leaves its width to the name. */
+  .bnav .bnav-list { padding: 4px 8px; }
+  .bnav .bnav-list svg { display: none; }
+  .bnav-list small::before {
+    content: ""; display: inline-block; width: .95em; height: .62em; margin-right: .4em;
+    border-top: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor;
+    background: linear-gradient(currentColor, currentColor) center / 100% 2.5px no-repeat;
+  }
+  .bnav .bnav-list > span { max-width: calc(100vw - 20px - 3 * var(--step) - 3 * var(--gap) - 19px); }
+}
+@media (max-width: 340px) { .bnav-in { --step: 44px; } }
+
+/* ---- The overview: a cover page. ---- */
+.cover-about { margin-top: 20px; }
+.cover-about p { margin-top: 10px; font-size: 1.125rem; line-height: 1.6; }
+.cover-part { margin: 26px 0; }
+.cover-part h2 { margin-bottom: 12px; }
+.cover-list { margin: 0; }
+.cover-list > div { padding: 10px 0; border-top: 1px solid #d3dfd3; }
+.cover-list > div:first-child { padding-top: 0; border-top: 0; }
+.cover-list dt { font-weight: 750; color: #172d27; }
+.cover-list dd { margin: 2px 0 0; color: #354c42; }
+.cover-guide { margin: 0; padding: 0; list-style: none; }
+.cover-guide li { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid #d3dfd3; font-size: 1.0625rem; line-height: 1.5; }
+.cover-guide li:first-child, .cover-guide .on-wide { border-top: 0; }
+.cover-guide li > span:last-child { min-width: 0; margin-left: 4px; }
+.cover-key { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 6px; background: #e4eee0; color: #14382d; }
+.cover-key svg { width: 24px; height: 24px; }
+@media (max-width: 900px) { .cover-guide .on-wide { display: none; } }
+@media (min-width: 901px) { .cover-guide .on-phone { display: none; } }
+@media print { .bnav-top, .header-top { display: none !important; } }

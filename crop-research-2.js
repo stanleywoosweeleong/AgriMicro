@@ -170,11 +170,11 @@ const cropFieldNotes={
  peanutlls:["Historical tebuconazole activity and later reduced DMI performance illustrate why a single old result is not enough; inspect all records and current label before deciding.","Aktiviti sejarah tebuconazole dan prestasi DMI kemudian berkurang menunjukkan satu hasil lama tidak mencukupi; semak semua rekod dan label semasa sebelum membuat keputusan.","戊唑醇历史活性和之后 DMI 防效下降说明单一旧结果不足以支持选择；决定前检查全部记录及现行标签。"]
 };
 const cropFieldNoteHTML=d=>cropFieldNotes[d.id]?'<aside class="crop-field-note"><b>'+t("Field priority","Keutamaan ladang","田间重点")+'</b><p>'+esc(tr3(cropFieldNotes[d.id]))+'</p></aside>':"";
-// The symptom explorer now also opens the same scoped research records as Crop Atlas.
+// The symptom explorer unfolds the same scoped research records as Crop Atlas.
 function conditionEvidenceHTML(d){
  const buttons=conditionOrganisms(d).flatMap(id=>{
   const chem=[...new Set(atlasConditionRows(d,id).map(studyScope))],bio=[...new Set(atlasBioRows(d,id).map(r=>r.context))];
-  return [...chem.map(s=>'<button type="button" class="btn secondary atlas-evidence-button" data-atlas-fungicide="'+esc(id)+'" data-atlas-scope="'+esc(s)+'"><span>'+t("Fungicide evidence","Bukti fungisid","杀菌剂证据")+'</span><small>'+esc(studyScopeDisplay(s))+'</small></button>'),...bio.map(s=>'<button type="button" class="btn secondary atlas-evidence-button" data-atlas-bio="'+esc(id)+'" data-atlas-bio-scope="'+esc(s)+'"><span>'+t("Biological control evidence","Bukti kawalan biologi","生物防治证据")+'</span><small>'+esc(studyScopeDisplay(s))+'</small></button>')];
+  return [...chem.map(s=>fungiFold(id,s)),...bio.map(s=>bioFold(id,s))];
  });
  return buttons.length?'<div class="atlas-evidence-actions condition-evidence">'+buttons.join("")+'</div>':"";
 }
