@@ -24,13 +24,18 @@ let abundanceText=demoCSV, abundanceDemo=true, abundanceResult=null, abundanceEr
  */
 function parseCsv(text){
  text=String(text).replace(/^\uFEFF/,"");if(text.length>1500000)throw Error(t("The table exceeds the 1.5 MB limit.","Jadual melebihi had 1.5 MB.","表格超过 1.5 MB 限制。"));
+ /* Excel exports a table with a comma, a semicolon or a tab depending on the computer's
+   settings, so take the delimiter from the header line instead of assuming a comma. */
+ const firstLine=text.split(/\r?\n/,1)[0]||"";
+ const best=[",",";","\t"].map(d=>[d,firstLine.split(d).length]).sort((a,b)=>b[1]-a[1])[0];
+ const delim=best[1]>1?best[0]:",";
  const rows=[];let row=[],field="",quoted=false,closed=false;
  const push=()=>{row.push(field);field="";closed=false};
  const end=()=>{push();if(row.some(x=>x.trim()!==""))rows.push(row);row=[];if(rows.length>1001)throw Error(t("At most 1,000 feature rows are supported.","Maksimum 1,000 baris ciri disokong.","最多支持 1,000 个特征行。"))};
  for(let i=0;i<text.length;i++){const ch=text[i];
   if(quoted){if(ch==='"'){if(text[i+1]==='"'){field+='"';i++}else{quoted=false;closed=true}}else field+=ch;continue}
   if(ch==='"'){if(field.length||closed)throw Error(t("Unexpected quotation mark in CSV.","Tanda petik tidak dijangka dalam CSV.","CSV 中存在意外的引号。"));quoted=true;continue}
-  if(ch===','){push();continue}
+  if(ch===delim){push();continue}
   if(ch==='\r'||ch==='\n'){if(ch==='\r'&&text[i+1]==='\n')i++;end();continue}
   if(closed){if(ch===' '||ch==='\t')continue;throw Error(t("Unexpected characters after a quoted field.","Aksara tidak dijangka selepas medan berpetik.","带引号的字段后出现意外字符。"))}
   field+=ch;
@@ -40,7 +45,8 @@ function parseCsv(text){
 function analyzeAbundance(text){
  const rows=parseCsv(text);if(rows.length<2)throw Error(t("Enter a header and at least one feature row.","Masukkan pengepala dan sekurang-kurangnya satu baris ciri.","请输入标题行及至少一个特征行。"));
  const header=rows.shift().map(s=>s.trim()),labels=header.slice(1);
- if(labels.length<1||labels.length>20)throw Error(t("Use one to 20 sample columns.","Gunakan satu hingga 20 lajur sampel.","使用 1 至 20 个样品列。"));
+ if(labels.length<1)throw Error(t("This table has only one column, so there is no sample to read. The first column holds the feature names and each sample needs a column of its own, separated by a comma, a semicolon or a tab.","Jadual ini hanya ada satu lajur, jadi tiada sampel untuk dibaca. Lajur pertama memuatkan nama ciri dan setiap sampel perlukan lajurnya sendiri, dipisahkan dengan koma, koma bertitik atau tab.","该表格只有一列，没有可读取的样品。第一列放特征名称，每个样品各占一列，用逗号、分号或制表符分隔。"));
+ if(labels.length>20)throw Error(t("Use at most 20 sample columns.","Gunakan tidak lebih daripada 20 lajur sampel.","最多只能使用 20 个样品列。"));
  if(!header[0]||labels.some(x=>!x||x.length>120)||new Set(labels).size!==labels.length)throw Error(t("Sample labels must be unique and non-empty (up to 120 characters).","Label sampel mestilah unik dan tidak kosong (maksimum 120 aksara).","样品名称须唯一且非空（最多 120 个字符）。"));
  const features=[],used=new Set();
  rows.forEach((r,i)=>{
