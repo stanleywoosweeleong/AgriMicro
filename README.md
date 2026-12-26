@@ -4,6 +4,14 @@ A dependency-free, mobile-responsive educational web app for tropical agricultur
 
 **Live:** https://stanleywoosweeleong.github.io/AgriMicro/
 
+## Version 3.6.5 — Mobile loading and persistent caching
+
+- Database and styles use content fingerprints so unchanged files are reused after releases. Normal app launches use the cached complete app shell; an explicit reload prompt appears for a newer release.
+- All 153 organism illustrations and 8 additional viral symptom illustrations are standalone JPEGs, loaded on demand (first two directory images eager; remaining cards lazy). Viewed images are stored in a dedicated version-safe cache; use **Download all images** in the encyclopedia to prepare missing artwork for offline use.
+- No embedded base64 image bundles are loaded on ordinary startup; the original assets remain in the repository for backward compatibility and testing. Uncached/offline images show a labeled schematic fallback, or an explicit unavailable state for symptom artwork.
+- Browser storage quotas and automatic eviction apply; the cache can be restored using the download control.
+- After changing JS/CSS or artwork, run `node tools/update-cache-manifest.cjs` to regenerate the content fingerprints before publishing.
+
 ## Version 3.6.4 — Public-release hardening
 
 - Uniform versioned shell resources and coherent cached offline snapshot; restrictive local-content policy.

@@ -446,3 +446,13 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px
 .release-info li{margin:.5em 0}
 .release-info .btn{text-decoration:none;white-space:normal}
 @media(max-width:900px){#breadcrumb{min-width:0;overflow-wrap:anywhere}}
+
+/* Cache all artwork once, without blocking the encyclopedia or mobile content. */
+.offline-images{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:14px 16px}
+.offline-images>div{flex:1 1 220px;min-width:0}
+.offline-images p{margin:4px 0 0;font-size:.9rem;color:var(--secondary-ink)}
+.offline-images .btn{white-space:normal;min-height:44px;max-width:100%}
+.app-update{margin:12px 18px 0;padding:12px 16px;background:#e9f3e3;color:#204a34;border:1px solid #b3d0ab;border-radius:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.app-update[hidden]{display:none}
+.app-update span{flex:1 1 200px}
+@media(max-width:650px){.offline-images .btn{width:100%}}

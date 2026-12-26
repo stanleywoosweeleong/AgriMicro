@@ -1,13 +1,13 @@
 /* Public-release code checks; run with Node alongside smoke.cjs. */
-const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),crypto=require('node:crypto');
 const dir=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(dir,f),'utf8');
 const html=read('index.html'),sw=read('sw.js');
 const version=html.match(/Educational reference · v([\d.]+)/)[1];
 const assets=JSON.parse(sw.match(/const ASSETS=(\[.*?\]);/)[1]);
-const scripts=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]);
+const scripts=[...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map(m=>m[1]);
 const css=[...html.matchAll(/href="([^"]+\.css\?v=[^"]+)"/g)].map(m=>m[1]);
 for(const name of [...scripts,...css]){
- assert.ok(name.endsWith('?v='+version),'Version mismatch: '+name);
+ const [file,revision]=name.split('?v=');assert.equal(revision,crypto.createHash('sha256').update(fs.readFileSync(path.join(dir,file))).digest('hex').slice(0,16),'Content fingerprint mismatch '+name);
  assert.ok(assets.includes('./'+name),'Missing offline asset: '+name);
 }
 for(const asset of assets)assert.ok(fs.existsSync(path.join(dir,asset.split('?')[0])),'Missing file '+asset);
@@ -54,16 +54,52 @@ async function main(){
  events.get('keydown')({key:'Escape',preventDefault:noop});assert.equal(el('#menu').getAttribute('aria-expanded'),'false');assert.ok(el('#menu').focused);
  assert.equal(run('resolveAppRoute("").page'),'home');
  run('page="quiz";quizIndex=questions.length-1;quizAnswers=[];render()');events.get('click')({target:{closest:()=>({dataset:{action:'next-quiz'}})}});assert.equal(run('quizIndex'),run('questions.length-1'));
- // Install a consistent offline cache; never poison it with a newer HTML shell.
- const h={},cached=new Map([['./index.html',{body:'cached release'}]]);let online=true,network={ok:true,body:'newer server release'};
- const cache={addAll:async reqs=>assert.ok(reqs.length===assets.length),match:async k=>cached.get(typeof k==='string'?k:k.url),put:async(k,v)=>cached.set(k,v)};
- const sc=vm.createContext({self:{addEventListener(k,v){h[k]=v},skipWaiting:async()=>{},clients:{claim:async()=>{}},registration:{scope:'https://test.example/AgriMicro/'}},caches:{open:async()=>cache,keys:async()=>[],delete:async()=>true},Request:class{constructor(url){this.url=url}},Response:{error:()=>({error:true})},fetch:async()=>{if(!online)throw Error('offline');return network}});
+ // 161 images are independently addressable; no image bundles on startup.
+ const imageAssets=JSON.parse(sw.match(/const IMAGE_ASSETS=(\[.*?\]);/)[1]);
+ assert.equal(imageAssets.length,161);
+ assert.equal(new Set(imageAssets).size,161);
+ assert.ok(!scripts.some(f=>/thumbnail-images|virus-images|virus-morphology|crop-research.*thumbnails/.test(f)));
+ for(const url of imageAssets){const [file,revision]=url.split('?v=');const data=fs.readFileSync(path.join(dir,file));assert.equal(data[0],255);assert.equal(data[1],216);assert.equal(revision,crypto.createHash('sha256').update(data).digest('hex').slice(0,16))}
+ // Simulate service worker install, upgrade, article navigation, cache hits and full download.
+ const scope='https://test.example/AgriMicro/',abs=u=>new URL(typeof u==='string'?u:u.url,scope).href;
+ const h={},named=new Map(),requests=new Map();let online=true;
+ function makeCache(){const entries=new Map();return {entries,match:async k=>entries.get(abs(k))?.clone(),put:async(k,v)=>entries.set(abs(k),v.clone()),keys:async()=>[...entries.keys()].map(url=>new Request(url)),delete:async k=>entries.delete(abs(k))}}
+ const stores={open:async k=>{if(!named.has(k))named.set(k,makeCache());return named.get(k)},keys:async()=>[...named.keys()],delete:async k=>named.delete(k)};
+ const old=await stores.open('agrimicro-shell-v3.6.4'),unchanged=assets.find(x=>x.includes('data.js?v='));
+ await old.put(unchanged,new Response('cached unchanged data'));
+ const fetchMock=async input=>{
+  const url=abs(input);requests.set(url,(requests.get(url)||0)+1);
+  if(!online)throw Error('offline');
+  const pathname=new URL(url).pathname;
+  if(pathname.endsWith('.jpg'))return new Response(new Uint8Array([255,216,255,217]),{headers:{'content-type':'image/jpeg'}});
+  return new Response(pathname.endsWith('index.html')?'network shell':'network response');
+ };
+ const sc=vm.createContext({self:{addEventListener(k,v){h[k]=v},skipWaiting:async()=>{},clients:{claim:async()=>{}},registration:{scope}},caches:stores,Request,Response,URL,fetch:fetchMock});
  vm.runInContext(sw,sc);
- let wait;h.install({waitUntil:p=>wait=p});await wait;
- const request={method:'GET',mode:'navigate',url:'https://test.example/AgriMicro/?v=next'};
- const call=()=>{let result;h.fetch({request:undefined,request:request,respondWith:p=>result=p});return result};
- assert.equal((await call()).body,'newer server release');
- online=false;assert.equal((await call()).body,'cached release');assert.equal(cached.get('./index.html').body,'cached release');
- console.log('PASS: release versions/assets, CSP, CSV import races/failure, translated feedback, notebook draft/save/escaping, accessible imports and navigation, quiz guard, coherent offline snapshot.');
+ function waitEvent(name,payload={}){let task;h[name]({...payload,waitUntil:p=>task=p});return task}
+ await waitEvent('install');assert.equal(requests.get(abs(unchanged))||0,0,'unchanged database should be reused from previous shell');
+ await waitEvent('activate');assert.ok(!named.has('agrimicro-shell-v3.6.4'));
+ const get=(url,mode='cors')=>{let result;h.fetch({request:{method:'GET',mode,url:abs(url)},respondWith:p=>result=p});return result};
+ const navBefore=requests.get(abs('./'))||0;
+ assert.equal(await (await get('./','navigate')).text(),'network shell');
+ assert.equal(requests.get(abs('./'))||0,navBefore);
+ const img=imageAssets[0];await get(img);await get(img);
+ assert.equal(requests.get(abs(img)),1,'second image request must come from cache');
+ online=false;assert.equal((await get(img)).ok,true);
+ assert.equal(await (await get('./','navigate')).text(),'network shell');
+ online=true;const msgs=[],source={postMessage:x=>msgs.push(x)};
+ await waitEvent('message',{data:{type:'cache-all-images'},source});
+ assert.equal(msgs.at(-1).cached,161);assert.equal(msgs.at(-1).state,'complete');
+ assert.equal(requests.get(abs(img)),1,'bulk download skips previously cached image');
+ const before=[...requests.values()].reduce((a,b)=>a+b,0);
+ await waitEvent('message',{data:{type:'cache-all-images'},source});
+ assert.equal([...requests.values()].reduce((a,b)=>a+b,0),before,'repeat bulk download performs no fetches');
+ online=false;assert.equal((await get(imageAssets.at(-1))).ok,true);
+ online=true;await get(img+'&retry=123');assert.equal(requests.get(abs(img)),2);
+ online=false;assert.equal((await get(img+'&retry=456')).ok,true,'failed explicit retry preserves good cached copy');
+ // Explicit newer URL can fetch online but never replaces this release's cached index.
+ online=true;assert.equal(await (await get('./?v=99.0.0','navigate')).text(),'network response');
+ online=false;assert.equal(await (await get('./','navigate')).text(),'network shell');
+ console.log('PASS: release versions/assets, CSP, CSV import races/failure, translated feedback, notebook draft/save/escaping, accessible imports and navigation, quiz guard, coherent offline snapshot, stable database reuse, all image cache hits and offline download.');
 }
 main().catch(err=>{console.error(err);process.exitCode=1});
