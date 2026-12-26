@@ -302,10 +302,10 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px
 @media(forced-colors:active){.micro-mode-btn[aria-pressed="true"]{border:3px solid Highlight}}
 
 /* Individually decoded, native images; stable aspect ratio preserves morphology. */
-.micro-thumbnail{margin:0;min-width:0;overflow:hidden;background:#19332d}
-.micro-thumbnail .thumbnail-art,.micro-thumbnail .thumbnail-fallback{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:5/2;object-fit:contain;background-color:#19332d}
+.micro-thumbnail{margin:0;min-width:0;background:transparent}
+.micro-thumbnail .thumbnail-art,.micro-thumbnail .thumbnail-fallback{border-radius:9px;display:block;width:100%;max-width:100%;height:auto;aspect-ratio:5/2;object-fit:contain;background-color:#19332d}
 .thumbnail-unavailable{display:grid;place-items:center;min-height:120px;padding:12px;text-align:center;color:#e0eee2;font-size:1.0625rem;background:#19332d}
-.micro-thumbnail figcaption{padding:5px 10px 7px;background:#19332d;color:#e0eee2;font-size:1.0625rem;font-weight:500;line-height:1.35;text-align:center;overflow-wrap:anywhere}
+.micro-thumbnail figcaption{padding:6px 2px 0;background:transparent;color:#36564a;font-size:1.0625rem;font-weight:500;line-height:1.35;text-align:center;overflow-wrap:anywhere}
 .micro-name-block{display:flex;flex-direction:column;gap:4px;min-width:0}
 .microbody h3.micro-name{margin:0;overflow-wrap:anywhere;font-style:normal;line-height:1.35}
 .scientific-name{font-style:italic!important}

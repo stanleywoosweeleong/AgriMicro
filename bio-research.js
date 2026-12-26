@@ -11,6 +11,9 @@ Object.assign(refs,{
 });
 const chilliPost="Chilli · postharvest anthracnose", bananaPost="Banana · postharvest fruit anthracnose", riceFalse="Rice · false smut", riceBrown="Rice · brown spot";
 Object.assign(studyScopeLabels,{
+ "Potato · bacterial blackleg":["Kentang · kaki hitam bakteria","马铃薯 · 细菌性黑肫病"],
+ "Strawberry · anthracnose":["Strawberi · antraknos","草莓 · 炭疛病"],
+ "Tomato · postharvest grey mould":["Tomato · kulapuk kelabu lepas tuai","番茄 · 采后灰霉病"],
  [chilliPost]:["Cili · antraknos lepas tuai","辣椒 · 采后炭疽病"],
  [bananaPost]:["Pisang · antraknos buah lepas tuai","香蕉 · 采后果实炭疽病"]
 });
