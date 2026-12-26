@@ -78,6 +78,9 @@
 .finder-status{display:flex;flex-wrap:wrap;gap:.25rem 1rem;align-items:center;color:#49604c;margin-top:.7rem;font-size:1.0625rem;line-height:1.5}
 .finder-status>span:first-child{color:#234d34;font-weight:700}
 .finder-current{color:#785319}
+.finder-now{color:#234d34;font-weight:600}
+.finder-pending{border-left:4px solid #b4863a}
+.finder-pending h2{font-size:1.25rem;margin-bottom:.4rem}
 .finder-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:.5rem;margin-top:.65rem}
 .finder-result{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;width:100%;text-align:left;cursor:pointer;border:1px solid #cdddc8;background:#fff;border-radius:8px;padding:.7rem .8rem;color:#193d2f;font:inherit}
 .finder-result:hover,.finder-result:focus-visible{background:#edf5e7;border-color:#63966c}
