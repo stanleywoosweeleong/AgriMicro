@@ -11,5 +11,28 @@ let html=read('index.html').replace(/((?:src|href)=")([^"?#]+\.(?:js|css))(?:\?v
 write('index.html',html);
 const scripts=[...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map(m=>m[1]),css=[...html.matchAll(/href="([^"]+\.css\?v=[^"]+)"/g)].map(m=>m[1]);
 const core=['./index.html',...[...css,...scripts].map(f=>'./'+f),'./hero.webp','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];
-const sw=read('sw.js').replace(/const ASSETS=\[.*?\];/, 'const ASSETS='+JSON.stringify(core)+';').replace(/const IMAGE_ASSETS=\[.*?\];/,'const IMAGE_ASSETS='+JSON.stringify(images.map(f=>'./'+f+'?v='+versions[f]))+';');
-write('sw.js',sw);console.log('Core files:',core.length,'images:',images.length,'image bytes:',bytes,'script/CSS bytes:',[...scripts,...css].reduce((n,f)=>n+fs.statSync(full(f.split('?')[0])).size,0));
+let sw=read('sw.js').replace(/const ASSETS=\[.*?\];/, 'const ASSETS='+JSON.stringify(core)+';').replace(/const IMAGE_ASSETS=\[.*?\];/,'const IMAGE_ASSETS='+JSON.stringify(images.map(f=>'./'+f+'?v='+versions[f]))+';');
+
+/* The shell version belongs to this tool, so an installed copy can never be left on a stale
+   cache after an edit. index.html carries a content hash for every script and stylesheet, so
+   hashing it (with the version string masked out) plus the image manifest and the unhashed
+   shell files detects any change at all. A change bumps the patch number, and the new number
+   is written to every place that shows or compares it. */
+const current=(sw.match(/const VERSION='([0-9]+\.[0-9]+\.[0-9]+)'/)||[])[1];
+if(!current)throw new Error('sw.js has no VERSION to maintain');
+const fingerprint=require('./shell-fingerprint.cjs').shellFingerprint(html,current,versions);
+const stored=(sw.match(/const SHELL_FINGERPRINT='([0-9a-f]*)'/)||[])[1];
+if(stored===undefined)throw new Error("sw.js needs a line: const SHELL_FINGERPRINT='';");
+let version=current;
+if(stored!==fingerprint){
+ const n=current.split('.').map(Number);n[2]+=1;version=n.join('.');
+ console.log('Shell content changed: version '+current+' -> '+version);
+}else console.log('Shell content unchanged: version stays '+current);
+sw=sw.replace(/const VERSION='[^']*'/,"const VERSION='"+version+"'")
+     .replace(/const SHELL_FINGERPRINT='[^']*'/,"const SHELL_FINGERPRINT='"+fingerprint+"'");
+write('sw.js',sw);
+/* Keep the places that show or compare the version in step with sw.js. */
+if(version!==current){
+ for(const f of ['index.html','app.js'])write(f,read(f).split('v'+current).join('v'+version).split("'"+current+"'").join("'"+version+"'").split('"'+current+'"').join('"'+version+'"'));
+ html=read('index.html');
+}console.log('Core files:',core.length,'images:',images.length,'image bytes:',bytes,'script/CSS bytes:',[...scripts,...css].reduce((n,f)=>n+fs.statSync(full(f.split('?')[0])).size,0));

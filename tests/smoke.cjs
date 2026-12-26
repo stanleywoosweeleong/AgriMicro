@@ -71,7 +71,17 @@ assert.equal(run('pairState(profileById("phytophthora"),ingredientEntry("Dimetho
 assert.equal(run('pairState(profileById("phytophthora"),ingredientEntry("Metalaxyl-M (mefenoxam)")).kind'),'mixed');
 assert.equal(run('pairState(profileById("pnicotianae"),ingredientEntry("Fosetyl-Al")).kind'),'mixed');
 assert.equal(run('pairState(profileById("rhizoctonia"),ingredientEntry("Azoxystrobin")).kind'),'field');
-assert.equal(run('pairState(profileById("phytophthora"),ingredientEntry("Boscalid")).kind'),'unknown');
+// A fungus-only FRAC group against an oomycete is never "not assessed".
+assert.equal(run('pairState(profileById("phytophthora"),ingredientEntry("Boscalid")).kind'),'offtarget');
+assert.equal(run('pairState(profileById("phytophthora"),ingredientEntry("Carbendazim")).kind'),'mismatch');
+assert.equal(run('pairState(profileById("pythium"),ingredientEntry("thiophanate-methyl")).kind'),'mismatch');
+assert.equal(run('pairState(profileById("pseudoper"),ingredientEntry("Fludioxonil")).kind'),'offtarget');
+assert.equal(run('pairState(profileById("ganoderma"),ingredientEntry("Fosetyl-Al")).kind'),'offtarget');
+// Multi-site ingredients with recorded oomycete activity keep their evidence.
+assert.equal(run('pairState(profileById("phytophthora"),ingredientEntry("Mancozeb")).kind'),'resistance');
+assert.equal(run('pairState(profileById("phytophthora"),ingredientEntry("Chlorothalonil")).kind'),'lab');
+assert.equal(run('pairState(profileById("clubroot"),ingredientEntry("Fluazinam")).kind'),'guidance');
+assert.ok(!run('["offtarget","mismatch"].includes(pairState(profileById("phytophthora"),ingredientEntry("Copper hydroxide")).kind)'));
 assert.equal(run('pairState(profileById("bbtv"),ingredientEntry("Azoxystrobin")).kind'),'mismatch');
 run('page="fungicides";moaPathogen="phytophthora";setEvidenceIngredient("Difenoconazole");render()');assert.ok(!el('#main').innerHTML.includes('id="moa-canvas"'));assert.match(el('#main').innerHTML,/CYP51 sterol synthesis target/);
 run('setEvidenceIngredient("Dimethomorph");render()');assert.ok(el('#main').innerHTML.includes('id="moa-canvas"'));assert.match(el('#main').innerHTML,/0.14–0.18/);assert.match(el('#main').innerHTML,/Malaysia registration: not verified/);
@@ -121,7 +131,7 @@ run('resetPathogenFinder("bacillus");selectEfficacyPathogen("bacillus");render()
 assert.match(el('#main').innerHTML,/value="all" selected/);assert.match(el('#main').innerHTML,/value="bacillus" selected/);
 run('for(let l of ["en","ms","zh"]){lang=l;for(let scope of ["pathogens","all"]){pathogenFinder.scope=scope;pathogenFinder.query="rice";pathogenFinder.crop="";render();if(!document.querySelector("#main").innerHTML.includes("pathogen-search"))throw Error(l)}}');
 console.log('PASS: strict A–Z, pathogen/all scope, disease and multilingual aliases, abbreviation, crop filters, empty states, current selection and rotation continuity.');
-assert.equal(run('bioRows.length'),55);
+assert.equal(run('bioRows.length'),56);
 assert.ok(run('new Set(bioRows.map(r=>r.id)).size===bioRows.length'));
 assert.ok(run('bioRows.every(r=>profileById(r.pathogen)?.role==="Pathogen"&&refs[r.source]&&r.profiles.every(id=>profileById(id))&&bioStages[r.grade]&&bioOutcomes[r.outcome]&&bioIdentities[r.identity]&&r.finding&&r.limit&&r.setting&&r.context&&(!r.metric||r.metric.values.every(v=>Number.isFinite(v[1])&&v[1]>=0&&v[1]<=100)))'));
 assert.equal(run('bioTargetList("Rhiozoctonia").map(m=>m.id).join(",")'),'rhizoctonia');
@@ -408,7 +418,11 @@ assert.equal(run('compareRotation(profileById("phytophthora"),"Durian · root ro
 assert.equal(run('compareRotation(profileById("phytophthora"),"Papaya · root rot","Metalaxyl-M (mefenoxam)","Potassium phosphonate").kind'),'caution');
 run('lang="en";page="fungicides";fungicideMode="pathogen";moaPathogen="phytophthora";setEvidenceIngredient("Metalaxyl-M (mefenoxam)");rotationState.pathogen="phytophthora";rotationState.scope="Durian · root rot";render()');
 assert.match(el('#main').innerHTML,/Biological target match/);
-assert.match(el('#main').innerHTML,/47 resistant, 1 moderately resistant, 33 sensitive/);
+// The abstract classes these isolates as moderately resistant, not resistant.
+assert.match(el('#main').innerHTML,/58% of the 81 southern isolates and 36.67% of the 60 eastern isolates in the moderately resistant class/);
+assert.ok(!el('#main').innerHTML.includes('47 resistant'));
+assert.equal(run('evidenceFor("phytophthora","Metalaxyl-M (mefenoxam)").filter(r=>r.source==="durianres25").map(r=>r.kind).join()'),'lab,limited');
+assert.equal(run('evidenceFor("phytophthora","Metalaxyl-M (mefenoxam)").filter(r=>r.source==="durianres25"&&r.kind==="limited").every(r=>r.findingI18n&&r.findingI18n.length===3&&r.findingI18n.every(Boolean))'),true);
 assert.match(el('#main').innerHTML,/97.9–99.4%/);
 assert.match(el('#main').innerHTML,/<section class="rotation-cautions"/);
 assert.match(el('#main').innerHTML,/<section class="rotation-cautions"[\s\S]*?data-eff-ingredient="Metalaxyl-M \(mefenoxam\)"/);

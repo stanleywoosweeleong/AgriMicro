@@ -35,7 +35,8 @@ Object.assign(refs,{
  sclero18:["Fluazinam baseline sensitivity and efficacy against S. sclerotiorum (2018)","https://doi.org/10.1111/jph.12774","Lab and field · Henan, China"],
  cnym22:["Usman et al. (2022) · C. nymphaeae sensitivity and fludioxonil resistance","https://doi.org/10.1094/PDIS-05-21-0993-RE","Peach isolate survey · China"],
  cnym20:["Colletotrichum species associated with apple anthracnose in South Korea (2020)","https://doi.org/10.1094/PDIS-01-20-0050-RE","Lab · apple isolates"],
- fraclist24:["FRAC code list (2024)","https://www.frac.info/media/3fnd3k4t/frac-code-list-2024.pdf","Classification, not efficacy"]
+ fraclist24:["FRAC code list (2024)","https://www.frac.info/media/3fnd3k4t/frac-code-list-2024.pdf","Classification, not efficacy"],
+ fracbenzim:["FRAC · Benzimidazoles (MBC fungicides): spectrum","https://www.frac.info/frac-teams/expert-fora/benzimidazoles/","Spectrum statement: oomycetes are not controlled"]
 });
 const evidenceGroupsExtra=[
  ["21","QiI respiration inhibitors","Cyazofamid","Mitochondrial complex III, Qi site","respiration","Oomycete","Blocks respiration at the inner quinone site in sensitive targets.","Resistance can occur; verify the pathogen and isolate."],
@@ -64,9 +65,14 @@ E("phytophthora","Fosetyl-Al","resistance","durianres23","Durian rot · eastern/
 // The 2025 study's Table 4 counts (rather than its rounded abstract percentages).
 // Two observations from one study represent sensitivity and resistance, NOT independent trials.
 const thaiDurian25="Durian fruit, stem and branch rot · Thailand · laboratory sensitivity of 141 field isolates";
+const thaiDurian25I18n=[thaiDurian25,"Reput buah, batang dan dahan durian · Thailand · kepekaan makmal 141 pencilan ladang","榴莲果、茎、枝腐病 · 泰国 · 141 株田间菌株的实验室敏感性"];
 E("phytophthora","Metalaxyl-M (mefenoxam)","lab","durianres25",thaiDurian25,"Table 4: 33 of 81 southern isolates and 28 of 60 eastern isolates were sensitive to metalaxyl-M. The study reports common systemic use in Thai durian. This is isolate sensitivity, not a treated-orchard trial.");
-E("phytophthora","Metalaxyl-M (mefenoxam)","resistance","durianres25",thaiDurian25,"Southern isolates: 47 resistant, 1 moderately resistant, 33 sensitive (81 total). Eastern isolates: 5 resistant, 27 moderately resistant, 28 sensitive (60 total). All were identified morphologically; 23 were also confirmed by sequencing. Local orchard sensitivity is unknown.");
-E("phytophthora","Dimethomorph","lab","durianres25",thaiDurian25,"All 81 southern isolates and 51 of 60 eastern isolates were sensitive to dimethomorph in the laboratory, including many metalaxyl-M-resistant isolates.");
+// Corrected against the published abstract: it classifies these isolates as moderately resistant
+// (EC50 1-100 mg/L) and reports no resistant isolate, so this is reduced sensitivity, not failure.
+E("phytophthora","Metalaxyl-M (mefenoxam)","limited","durianres25",thaiDurian25,"Most of these isolates were moderately resistant, not resistant. The published abstract puts 58% of the 81 southern isolates and 36.67% of the 60 eastern isolates in the moderately resistant class for metalaxyl-M (EC₅₀ 1–100 mg/L), with 41.25% and 41.67% sensitive. It gives no count for fully resistant isolates (EC₅₀ above 100 mg/L), although its closing summary says the populations hold a mixture of sensitive, moderately resistant and resistant strains. Treat this as reduced sensitivity rather than proven failure. All isolates were identified by morphology; 23 were also confirmed by sequencing. Sensitivity in your own orchard is unknown.");
+efficacyRows.at(-1).contextI18n=thaiDurian25I18n;
+efficacyRows.at(-1).findingI18n=["Most of these isolates were moderately resistant, not resistant. The published abstract puts 58% of the 81 southern isolates and 36.67% of the 60 eastern isolates in the moderately resistant class for metalaxyl-M (EC₅₀ 1–100 mg/L), with 41.25% and 41.67% sensitive. It gives no count for fully resistant isolates (EC₅₀ above 100 mg/L), although its closing summary says the populations hold a mixture of sensitive, moderately resistant and resistant strains. Treat this as reduced sensitivity rather than proven failure. All isolates were identified by morphology; 23 were also confirmed by sequencing. Sensitivity in your own orchard is unknown.","Kebanyakan pencilan ini sederhana rintang, bukan rintang. Abstrak yang diterbitkan meletakkan 58% daripada 81 pencilan selatan dan 36.67% daripada 60 pencilan timur dalam kelas sederhana rintang bagi metalaxyl-M (EC₅₀ 1–100 mg/L), dengan 41.25% dan 41.67% peka. Ia tidak memberikan bilangan pencilan rintang penuh (EC₅₀ melebihi 100 mg/L), walaupun ringkasan penutupnya menyatakan populasi itu mengandungi campuran strain peka, sederhana rintang dan rintang. Anggap ini sebagai kepekaan berkurang, bukan kegagalan yang terbukti. Semua pencilan dikenal pasti secara morfologi; 23 turut disahkan melalui penjujukan. Kepekaan di kebun anda sendiri tidak diketahui.","这批菌株大多是中度抗性，而不是抗性。该论文摘要将南部 81 株中的 58% 和东部 60 株中的 36.67% 归为 metalaxyl-M 中度抗性（EC₅₀ 1–100 毫克/升），敏感的分别占 41.25% 和 41.67%。摘要未给出完全抗性（EC₅₀ 超过 100 毫克/升）的数量，但其结论提到这些群体包含敏感、中度抗性和抗性菌株。请当作敏感性下降来看待，而不是已证实失效。全部菌株按形态鉴定，其中 23 株另经测序确认。您自己果园的敏感性尚不清楚。"];
+E("phytophthora","Dimethomorph","lab","durianres25",thaiDurian25,"All 81 southern isolates and 51 of 60 eastern isolates were sensitive to dimethomorph in the laboratory, including many isolates that were moderately resistant to metalaxyl-M.");
 E("phytophthora","Dimethomorph","limited","durianres25",thaiDurian25,"Nine of 60 eastern isolates were classified moderately resistant to dimethomorph in the laboratory; this does not establish field failure.");
 E("phytophthora","Metalaxyl-M (mefenoxam)","field","papayaroot08","Papaya root rot · North Queensland, Australia · 2005–2006 field trials","Metalaxyl-M alone reduced root rot in the reported field trials. In the 2006 test, plant survival at first commercial harvest was 97.9–99.4% in the two metalaxyl-M-only treatments versus 70.2% untreated (Table 5; significant difference). This is historical papaya evidence, not proof of durian orchard efficacy.");
 E("phytophthora","Potassium phosphonate","field","papayaroot08","Papaya root rot · North Queensland, Australia · 2005–2006 field trials","The 2005 field trial found significantly less root rot in phosphonate-only treatments than untreated plots; final survival was 75.87–92.53% versus 23.71% untreated (Table 4). This crop-specific result does not establish a rotation or mixing program.");
@@ -123,10 +129,12 @@ const evidenceKinds={
  limited:["Limited / reduced activity","Aktiviti terhad / berkurang","活性有限 / 降低","caution"],
  mixed:["Mixed evidence / resistance","Bukti bercampur / kerintangan","结果不一 / 抗药性","caution"],
  mismatch:["Target mismatch","Sasaran tidak sepadan","靶点不匹配","negative"],
+ offtarget:["Outside this group's documented spectrum","Di luar spektrum kumpulan ini","不在该组已知防治范围内","negative"],
  unknown:["Not assessed","Belum dinilai","尚未评估","neutral"]
 };
 function evidenceLabel(kind){return tr3(evidenceKinds[kind].slice(0,3));}
-function ingredientCatalog(){return fungicideGroups.flatMap(g=>g.ingredients.split(", ").map(name=>({name,group:g}))).sort((a,b)=>a.name.localeCompare(b.name));}
+// Display names are capitalised consistently; every lookup below is case-insensitive.
+function ingredientCatalog(){return fungicideGroups.flatMap(g=>g.ingredients.split(", ").map(name=>({name:name.charAt(0).toUpperCase()+name.slice(1),group:g}))).sort((a,b)=>a.name.localeCompare(b.name));}
 function ingredientEntry(name){return ingredientCatalog().find(a=>a.name.toLowerCase()===String(name).toLowerCase());}
 function evidenceFor(id,ingredient){return efficacyRows.filter(r=>r.pathogen===id&&r.ingredient.toLowerCase()===String(ingredient).toLowerCase());}
 function pairState(m,a){
@@ -136,7 +144,16 @@ function pairState(m,a){
   return {kind:positive&&caution?"mixed":has("resistance")?"resistance":has("limited")?"limited":has("field")?"field":has("plant")?"plant":has("lab")?"lab":"guidance",rows,positive};
  }
  // An explicit biological mismatch is not negative field-trial evidence.
- if(m.type==="Virus"||(m.type==="Bacterium"&&a.group.code!=="M01")||(m.type==="Oomycete"&&m.name.startsWith("Phytophthora")&&a.group.code==="3")||(m.type==="Fungus"&&["4","40","49","21","43"].includes(a.group.code)))return {kind:"mismatch",rows,positive:false};
+ // "mismatch" = the target itself is absent or the group is defined by the other kingdom.
+ // "offtarget" = FRAC scopes the group to the other kingdom and this register holds no record;
+ //   weaker than a proven mismatch, but still no reason to expect control.
+ const scope=a.group.scope;
+ if(m.type==="Virus")return {kind:"mismatch",rows,positive:false};
+ if(m.type==="Bacterium"&&a.group.code!=="M01")return {kind:"mismatch",rows,positive:false};
+ if(m.type==="Oomycete"&&["1","3"].includes(a.group.code))return {kind:"mismatch",rows,positive:false};
+ if(m.type==="Fungus"&&["4","40","49","21","43"].includes(a.group.code))return {kind:"mismatch",rows,positive:false};
+ if(m.type==="Oomycete"&&scope==="Fungus")return {kind:"offtarget",rows,positive:false};
+ if(m.type==="Fungus"&&scope==="Oomycete")return {kind:"offtarget",rows,positive:false};
  return {kind:"unknown",rows,positive:false};
 }
 let efficacyIngredient="Dimethomorph", efficacyFilter="all";
@@ -160,8 +177,14 @@ function pairExplanation(m,a,state){
  }
  if(state.kind==="mismatch"){
   if(m.type==="Virus")return t("Viruses lack these cellular targets. This is not an antiviral treatment.","Virus tiada sasaran sel ini. Bukan rawatan antivirus.","病毒缺少这些细胞靶点。这不是抗病毒治疗。");
-  if(m.type==="Oomycete"&&a.group.code==="3")return t("Phytophthora lacks the conventional CYP51 sterol synthesis target of DMI fungicides. Do not expect this mode to control it.","Phytophthora tiada sasaran CYP51 sintesis sterol konvensional fungisid DMI. Jangan anggap berkesan.","疫霉缺少 DMI 杀菌剂作用的常规 CYP51 甾醇合成靶点；不要据此预期防效。")+' '+evidenceSource({source:"steroloom"});
+  if(m.type==="Bacterium")return t("This disease is caused by a bacterium. Fungicides act on targets that bacteria do not have, so this product cannot control it. Confirm the cause and use crop-specific prevention instead.","Penyakit ini disebabkan bakteria. Fungisid bertindak pada sasaran yang tiada pada bakteria, jadi produk ini tidak boleh mengawalnya. Sahkan punca dan gunakan langkah pencegahan khusus tanaman.","该病害由细菌引起。杀菌剂作用于细菌所没有的靶点，因此这个产品不能防治它。请先确认病因，改用针对该作物的预防措施。");
+  if(m.type==="Oomycete"&&a.group.code==="1")return t("Benzimidazoles act on fungal tubulin. FRAC states that they do not control oomycetes such as Pythium and Phytophthora, so do not expect this product to work on this disease.","Benzimidazol bertindak pada tubulin kulat. FRAC menyatakan ia tidak mengawal oomiset seperti Pythium dan Phytophthora, jadi jangan harap produk ini berkesan pada penyakit ini.","苯并咪唑类作用于真菌微管蛋白。FRAC 指出它们不能防治腐霉、疫霉等卵菌，因此不要指望这类药对本病害有效。")+' '+evidenceSource({source:"fracbenzim"});
+  if(m.type==="Oomycete"&&a.group.code==="3")return t("Oomycetes lack the conventional CYP51 sterol synthesis target of DMI fungicides. Do not expect this mode to control them.","Oomiset tiada sasaran CYP51 sintesis sterol konvensional fungisid DMI. Jangan anggap berkesan.","卵菌缺少 DMI 杀菌剂作用的常规 CYP51 甾醇合成靶点；不要据此预期防效。")+' '+evidenceSource({source:"steroloom"});
   return t("This fungal or oomycete mechanism is not a primary target match for the selected organism. No efficacy is inferred.","Mekanisme ini bukan sasaran utama organisma dipilih. Keberkesanan tidak disimpulkan.","该杀菌机制与所选生物的主要靶标不匹配；不能推断防效。");
+ }
+ if(state.kind==="offtarget"){
+  if(m.type==="Oomycete")return t("FRAC classifies this group as acting on true fungi. This disease is caused by an oomycete, which is not a true fungus, and this register holds no oomycete record for the ingredient. Do not expect control here. Confirm what is causing the disease before buying anything.","FRAC mengelaskan kumpulan ini sebagai bertindak pada kulat sebenar. Penyakit ini disebabkan oomiset, yang bukan kulat sebenar, dan daftar ini tiada rekod oomiset untuk perawis tersebut. Jangan harapkan kawalan di sini. Sahkan punca penyakit sebelum membeli apa-apa.","FRAC 将该组列为作用于真菌。本病害由卵菌引起，而卵菌并非真菌，本库也没有该成分对卵菌的记录。不要指望在此有防效。购药前请先确认病因。");
+  return t("FRAC classifies this group as an oomycete mode of action. This disease is caused by a true fungus and this register holds no record of activity against it. Do not expect control here. Confirm what is causing the disease before buying anything.","FRAC mengelaskan kumpulan ini sebagai mekanisme untuk oomiset. Penyakit ini disebabkan kulat sebenar dan daftar ini tiada rekod aktiviti terhadapnya. Jangan harapkan kawalan di sini. Sahkan punca penyakit sebelum membeli apa-apa.","FRAC 将该组列为针对卵菌的作用机制。本病害由真菌引起，本库没有该成分对它的活性记录。不要指望在此有防效。购药前请先确认病因。");
  }
  if(state.kind==="unknown")return t("No ingredient-specific record for this organism is curated here yet. A matching FRAC group alone is not evidence of control; absence of a record does not prove ineffectiveness.","Belum ada rekod khusus perawis untuk organisma ini. FRAC sahaja bukan bukti kawalan; tiada rekod bukan bermakna tidak berkesan.","本库暂无该成分与该生物的特定记录。FRAC 分组不证明防效；缺少记录不等于无效。");
  if(state.kind==="mixed"||state.kind==="resistance"||state.kind==="limited")return t("Do not assume reliable control. Review the individual study findings, crop, geography, test conditions and resistance history below.","Jangan anggap kawalan boleh dipercayai. Semak kajian, tanaman, lokasi dan sejarah kerintangan.","不要假定防效可靠。请查看各研究结果、作物、地区、试验条件和抗药性历史。");

@@ -3,6 +3,19 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const dir=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(dir,f),'utf8');
 const html=read('index.html'),sw=read('sw.js');
 const version=html.match(/Educational reference · v([\d.]+)/)[1];
+// The version trap: shell content changed but the version did not, so installed copies keep the
+// old page. tools/update-cache-manifest.cjs owns the version; this fails loudly if it was not run.
+{
+ const swVersion=sw.match(/const VERSION='([\d.]+)'/)[1];
+ assert.equal(swVersion,version,'sw.js VERSION and the edition label disagree');
+ assert.ok(read('app.js').includes("!==\""+version+"\""),'app.js compares a different version');
+ const imageVersions=Object.fromEntries(Object.entries(
+   JSON.parse(read('image-assets.js').match(/const IMAGE_ASSET_VERSIONS=(\{.*?\});/s)[1])));
+ const {shellFingerprint}=require('../tools/shell-fingerprint.cjs');
+ assert.equal(sw.match(/const SHELL_FINGERPRINT='([0-9a-f]*)'/)[1],
+   shellFingerprint(html,version,imageVersions),
+   'Shell content changed without a version bump. Run: node tools/update-cache-manifest.cjs');
+}
 const assets=JSON.parse(sw.match(/const ASSETS=(\[.*?\]);/)[1]);
 const scripts=[...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map(m=>m[1]);
 const css=[...html.matchAll(/href="([^"]+\.css\?v=[^"]+)"/g)].map(m=>m[1]);
