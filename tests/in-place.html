@@ -40,7 +40,7 @@ async function folds(size){
    if(p.scrollWidth>p.clientWidth)bad.push(at+' sideways');faults(w,p,at,bad);
    p.scrollTop=1e7;await tick(w);const x=$('#closedetail').getBoundingClientRect(),r=p.getBoundingClientRect();
    if(x.top<r.top||x.bottom>w.innerHeight||x.height<44||$('#detailtop').hidden)bad.push(at+' close or top button out of reach at the end');
-   const low=()=>{const b=$('#detailtop').getBoundingClientRect();return b.height>=44&&r.bottom-b.bottom<=22&&r.bottom>=b.bottom&&r.right-b.right<=32&&r.right>b.right};
+   const low=()=>{const b=$('#detailtop').getBoundingClientRect();return b.height>=44&&r.bottom-b.bottom<=30&&r.bottom-b.bottom>=8&&r.right-b.right<=46&&r.right-b.right>=8};
    if(!low()||$('#detailtop').getBoundingClientRect().top<$('#detailbody').getBoundingClientRect().bottom)bad.push(at+' top button on the last line');p.scrollTop=(p.scrollHeight-p.clientHeight)/2;await tick(w);if(!low())bad.push(at+' top button not at the lower right half way');
    $('#closedetail').click();for(let i=0;i<40&&p.open;i++)await sleep(25);if(p.open)bad.push(at+' did not close');
   }

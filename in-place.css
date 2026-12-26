@@ -90,7 +90,7 @@ footer { min-height: 74px; padding-right: 76px; }
 @media (min-width: 901px) { .page-top { right: 24px; bottom: 12px; } footer { padding-right: 92px; } }
 /* In a profile it is the panel's last row: it rides at the lower right while there is more below,
    and at the end it stands under the last line instead of on it. */
-.detailtop { position: sticky; bottom: 12px; z-index: 2; margin: 10px 0 0 auto; }
+.detailtop { position: sticky; bottom: 0; z-index: 2; margin: 10px 0 0 auto; }
 
 /* ---- The overview: a cover page. ---- */
 .cover-about { margin-top: 20px; }
