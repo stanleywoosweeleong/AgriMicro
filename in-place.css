@@ -69,7 +69,12 @@
 .profile-folds { margin: 14px 0; }
 .profile-folds .bio-profile-evidence { margin: 8px 0; padding: 12px; border: 1.5px solid #b9cdbd; border-radius: 8px; }
 .profile-actions { margin-top: 16px; }
-@media (max-width: 740px) { .detailbar { margin: 0 -20px 10px; padding: 8px 10px; } }
+.detailname { min-width: 0; margin-right: auto; font-size: 1.0625rem; font-weight: 750; line-height: 1.25; color: #14382d; overflow-wrap: anywhere; }
+@media (max-width: 740px) {
+  /* A narrow phone gives the words nearly the whole width. */
+  #detail { width: calc(100vw - 12px); max-width: none; max-height: 94vh; max-height: 94dvh; padding: 0 14px 18px; }
+  .detailbar { margin: 0 -14px 10px; padding: 8px 10px 8px 14px; }
+}
 
 /* ---- Jump to top. ---- */
 .header-top { display: none; }
@@ -122,3 +127,20 @@
 @media (max-width: 900px) { .cover-guide .on-wide { display: none; } }
 @media (min-width: 901px) { .cover-guide .on-phone { display: none; } }
 @media print { .bnav-top, .header-top { display: none !important; } }
+
+/* ---- The older unfolding lines carry the same + and − as the new ones. ---- */
+main details:not(.fold):not(.micro-compare-control) > summary, #detail details:not(.fold) > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; list-style: none;
+}
+main details:not(.fold):not(.micro-compare-control) > summary::-webkit-details-marker, #detail details:not(.fold) > summary::-webkit-details-marker { display: none; }
+main details:not(.fold):not(.micro-compare-control) > summary::after, #detail details:not(.fold) > summary::after {
+  content: "+"; flex: none; width: 1.1em; text-align: center; font-size: 1.5rem; font-weight: 600; line-height: 1; color: #195d49;
+}
+main details:not(.fold):not(.micro-compare-control)[open] > summary::after, #detail details:not(.fold)[open] > summary::after { content: "−"; }
+
+/* The line under a picture follows the Aa setting like the rest of the text. */
+.visual .caption { font-size: 1.0625rem; }
+.cover-about p, .cover-list dd { color: #24392f; }
+/* Number boxes without the little up and down arrows. */
+input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
+input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }

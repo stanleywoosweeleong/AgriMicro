@@ -231,6 +231,7 @@ function detail(id,fromHistory=false){
 function paintProfileBar(){
  const back=$("#detailback"),from=profileStack[profileStack.length-1];if(!back)return;
  back.hidden=!from;
+ const now=profileById(profileNow),name=$("#detailname");if(name&&now)name.textContent=localOrganismName(now)||now.name;
  if(from){const m=profileById(from.id);back.innerHTML='<span aria-hidden="true">‹</span><span>'+t("Back to ","Kembali ke ","返回 ")+organismHTML(m)+'</span>'}
 }
 function profileBack(){
@@ -254,7 +255,11 @@ function leaveProfile(steps){
  history.go(-Math.min(n,steps));
  clearTimeout(profileTimer);profileTimer=setTimeout(()=>{if(profileDepth()>want){if(want)profileBack();else shutProfile()}},500);
 }
-const profileScrolled=()=>{const b=$("#detailtop");if(b)b.hidden=!($("#detail").scrollTop>300)};
+/* Further down, the bar shows the way up and whose profile this is. */
+const profileScrolled=()=>{
+ const far=$("#detail").scrollTop>300,b=$("#detailtop"),n=$("#detailname");if(!b||!n)return;
+ b.hidden=!far;n.hidden=!far||profileStack.length>0;
+};
 function wireProfile(){
  const box=$("#detail");
  $("#closedetail").addEventListener("click",()=>leaveProfile(Infinity));

@@ -2,7 +2,7 @@
 <style>body{font:17px/1.5 system-ui,sans-serif;margin:0;padding:12px;background:#f1f4ee;color:#173127}h1{font-size:20px;margin:0 0 8px}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px;background:#fff;border:1px solid #ccd8c9}iframe{display:block;border:0;outline:1px solid #a5b8ac;background:#fff;height:740px;margin-bottom:12px}button{font:inherit;padding:8px;min-height:44px}</style></head>
 <body><h1>Phone navigation · regression</h1>
 <p>Runs the real app in frames of a chosen size: ?widths=320,360&amp;shot=360,ms,xl,microbiome,list shows one state without testing.</p>
-<div id="frames"></div><pre id="results" role="status">Running…</pre>
+<div id="frames" aria-hidden="true"></div><pre id="results" role="status">Running…</pre>
 <script>
 const P=new URLSearchParams(location.search),out=document.querySelector('#results'),box=document.querySelector('#frames');
 const KEYS=['agrimicro-lang','agrimicro-textsize'],kept=KEYS.map(k=>localStorage.getItem(k));
