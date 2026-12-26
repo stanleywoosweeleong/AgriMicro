@@ -8,7 +8,7 @@ const heading=(title,desc)=>'<div class="intro"><h1>'+title+'</h1><p>'+desc+'</p
 const btn=(label,action,cls='secondary')=>'<button class="btn '+cls+'" data-action="'+action+'">'+label+'</button>';
 const field=(label,value)=>'<div class="field"><b>'+label+'</b><p>'+value+'</p></div>';
 const note=s=>'<div class="note">'+s+'</div>';
-const nav=()=>{ $('#nav').innerHTML='<div class="navhead">'+t('Laboratory','Makmal','实验室')+'</div>'+sections.map(s=>'<button class="'+(page===s[0]?'active':'')+'" data-page="'+s[0]+'" '+(page===s[0]?'aria-current="page"':'')+'><span class="navicon">'+s[1]+'</span>'+s[names[lang]]+'</button>').join('');$('#breadcrumb').textContent=sectionName(page);$('#language').value=lang;$('#region-label').textContent=t('🌿 Tropical agriculture','🌿 Pertanian tropika','🌿 热带农业');$('#brand-subtitle').textContent=t('AGRICULTURAL MICROBIOLOGY','MIKROBIOLOGI PERTANIAN','农业微生物学');$('#edition-label').textContent=t('Educational reference','Rujukan pendidikan','教学参考')+' · v3.6.29';$('#app-footer').textContent=t('AgriMicro · Education and exploration, not a diagnostic or treatment service.','AgriMicro · Pendidikan dan penerokaan, bukan perkhidmatan diagnosis atau rawatan.','AgriMicro · 用于教学与探索，不提供诊断或治疗服务。');$('#sidebar').setAttribute('aria-label',t('Navigation','Navigasi','导航'));$('#menu').setAttribute('aria-label',t('Open navigation','Buka navigasi','打开导航'));$('#skip-main').textContent=t('Skip to content','Langkau ke kandungan','跳至主要内容');$('#detail').setAttribute('aria-label',t('Organism details','Butiran organisma','微生物详情'));$('#language').setAttribute('aria-label',t('Language','Bahasa','语言'));if(window.localizeShell)window.localizeShell();$('#closedetail').setAttribute('aria-label',t('Close details','Tutup butiran','关闭详情'))};
+const nav=()=>{ $('#nav').innerHTML='<div class="navhead">'+t('Laboratory','Makmal','实验室')+'</div>'+sections.map(s=>'<button class="'+(page===s[0]?'active':'')+'" data-page="'+s[0]+'" '+(page===s[0]?'aria-current="page"':'')+'><span class="navicon">'+s[1]+'</span>'+s[names[lang]]+'</button>').join('');$('#breadcrumb').textContent=sectionName(page);$('#language').value=lang;$('#region-label').textContent=t('🌿 Tropical agriculture','🌿 Pertanian tropika','🌿 热带农业');$('#brand-subtitle').textContent=t('AGRICULTURAL MICROBIOLOGY','MIKROBIOLOGI PERTANIAN','农业微生物学');$('#edition-label').textContent=t('Educational reference','Rujukan pendidikan','教学参考')+' · v3.6.31';$('#app-footer').textContent=t('AgriMicro · Education and exploration, not a diagnostic or treatment service.','AgriMicro · Pendidikan dan penerokaan, bukan perkhidmatan diagnosis atau rawatan.','AgriMicro · 用于教学与探索，不提供诊断或治疗服务。');$('#sidebar').setAttribute('aria-label',t('Navigation','Navigasi','导航'));$('#menu').setAttribute('aria-label',t('Open navigation','Buka navigasi','打开导航'));$('#skip-main').textContent=t('Skip to content','Langkau ke kandungan','跳至主要内容');$('#detail').setAttribute('aria-label',t('Organism details','Butiran organisma','微生物详情'));$('#language').setAttribute('aria-label',t('Language','Bahasa','语言'));if(window.localizeShell)window.localizeShell();$('#closedetail').setAttribute('aria-label',t('Close details','Tutup butiran','关闭详情'))};
 function resolveAppRoute(id){
  if(!id)return {page:'home',hash:'home'};
  const modes={"microscope":"optical","microscope/3d":"3d","microscope/compare":"compare","model3d":"3d"};
@@ -48,7 +48,7 @@ function thumbnailURL(m,variant="morphology",retry=false){
 }
 function microThumbnail(m,variant="morphology",eager=true,retry=false){
  const virus=m.type==="Virus",symptoms=virus&&variant==="symptoms";
- const caption=symptoms?t("AI illustration · crop symptoms & viral particles","Ilustrasi AI · gejala tanaman & zarah virus","AI 科普插图 · 作物病症与病毒颗粒"):virus?t("AI virion illustration · not to scale","Ilustrasi AI virion · bukan skala sebenar","AI 科普插图 · 病毒颗粒形态 · 非比例图"):t("Morphology schematic · not to scale","Skema morfologi · bukan skala sebenar","形态示意图 · 非比例图");
+ const caption=symptoms?t("AI illustration · crop symptoms & viral particles","Ilustrasi AI · gejala tanaman & zarah virus","AI 科普插图 · 作物病症与病毒颗粒"):virus?t("AI virion illustration · not to scale","Ilustrasi AI virion · bukan skala sebenar","AI 科普插图 · 病毒颗粒形态 · 非比例图"):SPECIES_ART.has(m.id)?t("Morphology schematic for this species · not to scale","Skema morfologi spesies ini · bukan skala sebenar","该物种的形态示意图 · 非比例图"):t("Shape schematic for this group · not to scale","Skema bentuk bagi kumpulan ini · bukan skala sebenar","该类群的形态示意图 · 非比例图");
  const description=symptoms?t("Educational illustration of crop symptoms and virus particle morphology: "+m.name,"Ilustrasi pendidikan gejala tanaman dan morfologi zarah virus: "+m.name,"作物病症与病毒颗粒结构科普图："+(m.zh||m.name)):virus?t("AI illustration of virion morphology: "+m.name,"Ilustrasi AI morfologi virion: "+m.name,"AI 病毒颗粒形态示意图："+(m.zh||m.name)):t("Illustration of "+m.name,"Ilustrasi "+m.name,"形态示意图："+(m.zh||m.name));
  const src=thumbnailURL(m,variant,retry);
  return '<figure class="micro-thumbnail'+(symptoms?' virus-symptom-art':'')+'" data-image-id="'+esc(m.id)+'" data-image-variant="'+esc(variant)+'"><img class="thumbnail-art" data-thumbnail="'+esc(m.id)+'" data-visual="'+(symptoms?"symptoms":"morphology")+'" data-source="file" src="'+esc(src)+'" width="'+(virus?600:400)+'" height="'+(symptoms?300:virus?240:160)+'" alt="'+esc(description)+'" loading="'+(eager?"eager":"lazy")+'" decoding="async"><figcaption>'+esc(caption)+'</figcaption></figure>';
@@ -129,7 +129,7 @@ function configureOffline(){
   const {state,cached,total}=e.data;
   if(!Number.isInteger(cached)||!Number.isInteger(total)||cached<0||cached>total||total<1)return;
   imageCacheState={state,cached,total};if(page==="encyclopedia")updateImageCacheUI();
-  if(e.data.version&&e.data.version!=="3.6.29"){const panel=$("#app-update");if(panel){panel.hidden=false;$("#update-message").textContent=t("An update is ready. Save any unsaved work before reloading.","Kemas kini tersedia. Simpan kerja sebelum memuat semula.","新版本已就绪。请保存未完成的工作后重新加载。");$("#update-now").textContent=t("Reload app","Muat semula aplikasi","重新加载应用");$("#update-now").onclick=()=>location.reload()}}
+  if(e.data.version&&e.data.version!=="3.6.31"){const panel=$("#app-update");if(panel){panel.hidden=false;$("#update-message").textContent=t("An update is ready. Save any unsaved work before reloading.","Kemas kini tersedia. Simpan kerja sebelum memuat semula.","新版本已就绪。请保存未完成的工作后重新加载。");$("#update-now").textContent=t("Reload app","Muat semula aplikasi","重新加载应用");$("#update-now").onclick=()=>location.reload()}}
  });
  sw.addEventListener("controllerchange",()=>{
   requestImageCache(imageCacheState.state==="starting"?"cache-all-images":"image-cache-status");
@@ -182,12 +182,133 @@ function drawCards(){
  updateThumbnailStatus();
 }
 function rand(seed){return()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}}
-function paintMicro(canvas,m,z=1,f=100,st='natural',lens=true){if(!canvas||!m)return;if(m.type==="Virus"){paintVirus(canvas,m);return}const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,r=rand(m.name.length*71),cy=h/2,cx=w/2,R=Math.min(w,h)*.46;c.clearRect(0,0,w,h);c.fillStyle='#142a22';c.fillRect(0,0,w,h);c.save();if(lens){c.beginPath();c.arc(cx,cy,R,0,Math.PI*2);c.clip()}let g=c.createRadialGradient(cx,cy,10,cx,cy,Math.max(w,h)*.55);g.addColorStop(0,st==='gram'?'#eee1d8':'#e3e9c7');g.addColorStop(1,st==='gram'?'#b6a1c0':'#7fa78b');c.fillStyle=g;c.fillRect(0,0,w,h);for(let i=0;i<1300;i++){c.fillStyle=r()>.5?'#fff2':'#293f2920';c.fillRect(r()*w,r()*h,r()*2+1,r()*2+1)}c.translate(cx,cy);c.scale(z,z);c.translate(-cx,-cy);c.filter='blur('+Math.abs(100-f)*.046+'px)';let color=st==='gram'?'#78418d':'#547c50';c.strokeStyle=color;c.fillStyle=color;c.lineWidth=2;
+/* The layout seed comes from the organism's own id. Seeding on the name's length
+   gave two organisms with equal-length names the same picture. */
+function artSeed(id){let h=2166136261;for(let i=0;i<id.length;i++){h^=id.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h>>>0}
+/* Organisms whose drawing shows their own structures rather than the general shape
+   of their group. The caption says which kind of picture the reader is looking at. */
+const SPECIES_ART=new Set(['pinkfungus','rigidoporus','phytophthora','pinfest','pseudoper','pythium','sclerot','sttox','fusarium','fujikuroi']);
+function paintMicro(canvas,m,z=1,f=100,st='natural',lens=true){if(!canvas||!m)return;if(m.type==="Virus"){paintVirus(canvas,m);return}const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,r=rand(artSeed(m.id)),cy=h/2,cx=w/2,R=Math.min(w,h)*.46;c.clearRect(0,0,w,h);c.fillStyle='#142a22';c.fillRect(0,0,w,h);c.save();if(lens){c.beginPath();c.arc(cx,cy,R,0,Math.PI*2);c.clip()}let g=c.createRadialGradient(cx,cy,10,cx,cy,Math.max(w,h)*.55);g.addColorStop(0,st==='gram'?'#eee1d8':'#e3e9c7');g.addColorStop(1,st==='gram'?'#b6a1c0':'#7fa78b');c.fillStyle=g;c.fillRect(0,0,w,h);for(let i=0;i<1300;i++){c.fillStyle=r()>.5?'#fff2':'#293f2920';c.fillRect(r()*w,r()*h,r()*2+1,r()*2+1)}c.translate(cx,cy);c.scale(z,z);c.translate(-cx,-cy);c.filter='blur('+Math.abs(100-f)*.046+'px)';let color=st==='gram'?'#78418d':'#547c50';c.strokeStyle=color;c.fillStyle=color;c.lineWidth=2;
 const n=m.shape==='rod'||m.shape==='curved'?Math.floor(w*h/1900):Math.floor(w*h/5200);
 for(let i=0;i<Math.max(11,n);i++){let x=r()*w,y=r()*h,rot=r()*Math.PI*2,s=.5+r()*.8;c.save();c.translate(x,y);c.rotate(rot);c.scale(s,s);c.globalAlpha=.58+r()*.4;c.lineCap='round';c.lineJoin='round';
 if(m.shape==='rod'||m.shape==='curved'){c.lineWidth=7;c.beginPath();c.moveTo(-12,0);if(m.shape==='curved')c.quadraticCurveTo(0,10,12,0);else c.lineTo(12,0);c.stroke();c.strokeStyle='#f3f7cf7a';c.lineWidth=2;c.beginPath();c.moveTo(-7,-1);c.lineTo(4,-1);c.stroke();c.strokeStyle=color}
-else if(m.shape==='chain'){for(let j=-3;j<=3;j++){c.beginPath();c.ellipse(j*7,Math.sin(j)*3,4.8,j===0?6:4.8,0,0,Math.PI*2);c.fill();c.strokeStyle='#edf1bd';c.lineWidth=.8;c.stroke()}}else if(m.shape==='oval'||m.shape==='yeast'||m.shape==='coccus'||(m.shape==='flagellate'&&m.id!=='clubroot')||m.shape==='ciliate'||m.shape==='amoeba'){c.beginPath();c.ellipse(0,0,10,5,0,0,Math.PI*2);c.fill()}else if(m.shape==='pear'){c.beginPath();c.moveTo(0,-14);c.bezierCurveTo(-12,1,-10,12,0,13);c.bezierCurveTo(10,12,12,1,0,-14);c.stroke();c.fillStyle='#9db67a';c.fill();c.beginPath();c.moveTo(-7,0);c.lineTo(7,0);c.moveTo(-8,7);c.lineTo(8,7);c.stroke()}else if(m.shape==='fusarium'){c.fillStyle='#e5ebc9';c.strokeStyle=color;c.beginPath();c.moveTo(-23,-3);c.quadraticCurveTo(-3,20,24,-8);c.quadraticCurveTo(0,5,-23,-3);c.fill();c.stroke();for(let j=-12;j<14;j+=8){c.beginPath();c.moveTo(j,2);c.lineTo(j+2,8);c.stroke()}}
-else if(m.shape==='oomycete'){c.strokeStyle=color;c.lineWidth=3;c.beginPath();c.moveTo(0,30);c.lineTo(0,1);c.stroke();c.beginPath();c.ellipse(0,-10,9,13,0,0,Math.PI*2);c.stroke();c.fillStyle='#8ca95d66';c.fill()}
+else if(m.shape==='chain'){for(let j=-3;j<=3;j++){c.beginPath();c.ellipse(j*7,Math.sin(j)*3,4.8,j===0?6:4.8,0,0,Math.PI*2);c.fill();c.strokeStyle='#edf1bd';c.lineWidth=.8;c.stroke()}}else if(m.shape==='oval'||m.shape==='yeast'||m.shape==='coccus'||(m.shape==='flagellate'&&m.id!=='clubroot')||m.shape==='ciliate'||m.shape==='amoeba'){c.beginPath();c.ellipse(0,0,10,5,0,0,Math.PI*2);c.fill()}else if(m.shape==='pear'){c.beginPath();c.moveTo(0,-14);c.bezierCurveTo(-12,1,-10,12,0,13);c.bezierCurveTo(10,12,12,1,0,-14);c.stroke();c.fillStyle='#9db67a';c.fill();c.beginPath();c.moveTo(-7,0);c.lineTo(7,0);c.moveTo(-8,7);c.lineTo(8,7);c.stroke()}else if(m.shape==='fusarium'&&!SPECIES_ART.has(m.id)){c.fillStyle='#e5ebc9';c.strokeStyle=color;c.beginPath();c.moveTo(-23,-3);c.quadraticCurveTo(-3,20,24,-8);c.quadraticCurveTo(0,5,-23,-3);c.fill();c.stroke();for(let j=-12;j<14;j+=8){c.beginPath();c.moveTo(j,2);c.lineTo(j+2,8);c.stroke()}}
+else if(m.shape==='oomycete'&&!SPECIES_ART.has(m.id)){c.strokeStyle=color;c.lineWidth=3;c.beginPath();c.moveTo(0,30);c.lineTo(0,1);c.stroke();c.beginPath();c.ellipse(0,-10,9,13,0,0,Math.PI*2);c.stroke();c.fillStyle='#8ca95d66';c.fill()}
+else if(m.id==='pinkfungus'){/* Corticium salmonicolor: a pink crust (corticioid sheet) whose
+ basidia carry four sterigmata. The crust, not a mushroom, is what a farmer sees on the bark. */
+ c.fillStyle='#d79a9a';c.strokeStyle='#a9676b';c.lineWidth=1.6;
+ c.beginPath();c.moveTo(-26,10);c.quadraticCurveTo(-12,2,0,9);c.quadraticCurveTo(14,16,26,7);
+ c.lineTo(26,16);c.quadraticCurveTo(0,24,-26,18);c.closePath();c.fill();c.stroke();
+ c.strokeStyle=color;c.lineWidth=1.5;c.fillStyle='#e8eec8';
+ for(const bx of [-16,-4,8,19]){
+  c.beginPath();c.moveTo(bx,8);c.quadraticCurveTo(bx-2,-2,bx,-9);c.stroke();
+  for(const d of [-4,-1.4,1.4,4]){c.beginPath();c.moveTo(bx,-9);c.lineTo(bx+d,-15);c.stroke();
+   c.beginPath();c.ellipse(bx+d,-17,1.9,2.6,0,0,Math.PI*2);c.fill();c.stroke();}
+ }
+}
+else if(m.id==='rigidoporus'){/* Rigidoporus microporus: white rhizomorph strands flattened against
+ the root, with the fine pore surface of its bracket. White strands on the root are the field sign. */
+ c.strokeStyle='#eef3e2';c.lineWidth=3.4;c.lineCap='round';
+ c.beginPath();c.moveTo(-28,14);c.bezierCurveTo(-10,8,6,18,28,10);c.stroke();
+ c.lineWidth=2.1;
+ c.beginPath();c.moveTo(-18,12);c.quadraticCurveTo(-10,0,-2,-6);c.stroke();
+ c.beginPath();c.moveTo(4,15);c.quadraticCurveTo(12,4,22,-2);c.stroke();
+ c.beginPath();c.moveTo(-6,11);c.quadraticCurveTo(0,20,10,22);c.stroke();
+ c.fillStyle='#b9683f';c.globalAlpha*=.75;
+ c.beginPath();c.ellipse(0,20,30,7,0,0,Math.PI*2);c.fill();c.globalAlpha/=.75;
+ c.fillStyle='#e8eec8';c.strokeStyle=color;c.lineWidth=1;
+ c.beginPath();c.moveTo(-16,-10);c.quadraticCurveTo(0,-22,16,-10);c.quadraticCurveTo(0,-4,-16,-10);c.fill();c.stroke();
+ for(let px=-12;px<=12;px+=4)for(let py=-13;py<=-9;py+=3.5){c.beginPath();c.ellipse(px,py,1,1,0,0,Math.PI*2);c.stroke()}
+}
+else if(m.id==='phytophthora'){/* Phytophthora palmivora: a papillate sporangium that drops with a
+ short pedicel. The thick apical papilla is what separates it from Pythium. */
+ c.strokeStyle=color;c.lineWidth=2.4;c.beginPath();c.moveTo(0,32);c.lineTo(0,10);c.stroke();
+ c.lineWidth=2.6;c.beginPath();c.moveTo(-2.5,10);c.lineTo(2.5,10);c.lineTo(2.5,6);c.lineTo(-2.5,6);c.closePath();c.stroke();
+ c.fillStyle='#8ca95d88';c.beginPath();c.ellipse(0,-6,9,13,0,0,Math.PI*2);c.fill();c.stroke();
+ c.fillStyle='#e8eec8';c.beginPath();c.moveTo(-4,-18);c.quadraticCurveTo(0,-26,4,-18);c.quadraticCurveTo(0,-15,-4,-18);c.fill();c.stroke();
+}
+else if(m.id==='pinfest'){/* Phytophthora infestans: a lemon-shaped, half-papillate sporangium on a
+ sporangiophore that swells where each sporangium was borne. */
+ c.strokeStyle=color;c.lineWidth=2.2;
+ c.beginPath();c.moveTo(0,33);c.lineTo(0,-4);c.stroke();
+ for(const sy of [22,10]){c.beginPath();c.ellipse(0,sy,3.4,2.4,0,0,Math.PI*2);c.stroke()}
+ c.beginPath();c.moveTo(0,4);c.lineTo(11,-2);c.stroke();
+ c.fillStyle='#8ca95d88';
+ c.beginPath();c.moveTo(0,-22);c.quadraticCurveTo(9,-14,6,-4);c.quadraticCurveTo(0,2,-6,-4);c.quadraticCurveTo(-9,-14,0,-22);c.fill();c.stroke();
+ c.beginPath();c.ellipse(13,-6,5,7,0.5,0,Math.PI*2);c.fill();c.stroke();
+}
+else if(m.id==='pseudoper'){/* Pseudoperonospora cubensis: a downy mildew whose sporangiophore forks
+ again and again, each tip carrying one ovoid sporangium. */
+ c.strokeStyle=color;c.lineWidth=2;c.lineCap='round';
+ c.beginPath();c.moveTo(0,33);c.lineTo(0,6);c.stroke();
+ const tips=[];
+ const fork=(x,y,dx,dy,depth)=>{
+  const nx=x+dx,ny=y+dy;
+  c.beginPath();c.moveTo(x,y);c.lineTo(nx,ny);c.stroke();
+  if(depth===0){tips.push([nx,ny]);return}
+  fork(nx,ny,-Math.abs(dx)*0.75-2,dy*0.72,depth-1);
+  fork(nx,ny,Math.abs(dx)*0.75+2,dy*0.72,depth-1);
+ };
+ fork(0,6,-7,-9,1);fork(0,6,7,-9,1);
+ c.fillStyle='#8ca95d99';
+ tips.forEach(([tx,ty])=>{c.beginPath();c.ellipse(tx,ty-3,3.4,4.6,0,0,Math.PI*2);c.fill();c.stroke()});
+}
+else if(m.id==='pythium'){/* Pythium: no papilla. A round sporangium on the filament, and the
+ oogonium with its antheridium pressed against it. */
+ c.strokeStyle=color;c.lineWidth=2.4;c.lineCap='round';
+ c.beginPath();c.moveTo(-30,12);c.quadraticCurveTo(0,4,30,14);c.stroke();
+ c.fillStyle='#8ca95d88';
+ c.beginPath();c.ellipse(-12,-2,8,8,0,0,Math.PI*2);c.fill();c.stroke();
+ c.beginPath();c.moveTo(-12,8);c.lineTo(-12,6);c.stroke();
+ c.fillStyle='#e8eec8';
+ c.beginPath();c.ellipse(13,-5,7.5,7.5,0,0,Math.PI*2);c.fill();c.stroke();
+ c.beginPath();c.ellipse(4,0,4.5,3,0.5,0,Math.PI*2);c.fill();c.stroke();
+}
+else if(m.id==='sclerot'){/* Sclerotinia sclerotiorum: a black sclerotium in the soil sending up a
+ stalked apothecium, the small cup that releases the ascospores. */
+ c.fillStyle='#2b2a26';c.strokeStyle='#15140f';c.lineWidth=1.4;
+ c.beginPath();c.ellipse(-4,20,11,6,0.2,0,Math.PI*2);c.fill();c.stroke();
+ c.strokeStyle=color;c.lineWidth=2.6;
+ c.beginPath();c.moveTo(-2,16);c.quadraticCurveTo(2,2,1,-6);c.stroke();
+ c.fillStyle='#c6b06a';c.strokeStyle='#8d7c45';c.lineWidth=1.6;
+ c.beginPath();c.moveTo(-13,-8);c.quadraticCurveTo(1,-20,15,-8);c.quadraticCurveTo(1,-2,-13,-8);c.closePath();c.fill();c.stroke();
+ c.strokeStyle='#8d7c45';c.lineWidth=1;
+ for(const ax of [-8,-3,2,7,12]){c.beginPath();c.moveTo(ax,-9);c.lineTo(ax+1,-15);c.stroke()}
+}
+else if(m.id==='sttox'){/* Streptomyces: a bacterium, not a fungus. Branching filaments ending in a
+ coiled chain of spores. */
+ c.strokeStyle=color;c.lineWidth=2;c.lineCap='round';
+ c.beginPath();c.moveTo(-28,16);c.quadraticCurveTo(-6,10,10,14);c.stroke();
+ c.beginPath();c.moveTo(-14,13);c.lineTo(-18,-2);c.stroke();
+ c.beginPath();c.moveTo(0,11);c.lineTo(2,-6);c.stroke();
+ c.lineWidth=1.8;c.fillStyle='#e8eec8';
+ for(const [sx,turns] of [[-18,3],[2,4]]){
+  c.beginPath();
+  for(let k=0;k<=turns*12;k++){const a=k/12*Math.PI*2,yy=(sx===2?-6:-2)-k*0.55;
+   const xx=sx+Math.cos(a)*4.6;k?c.lineTo(xx,yy):c.moveTo(xx,yy)}
+  c.stroke();
+ }
+}
+else if(m.id==='fusarium'){/* Fusarium oxysporum: short, slightly curved macroconidia, many oval
+ microconidia on short phialides, and a thick-walled chlamydospore. */
+ c.fillStyle='#e5ebc9';c.strokeStyle=color;c.lineWidth=1.8;
+ c.beginPath();c.moveTo(-20,-4);c.quadraticCurveTo(-2,13,20,-7);c.quadraticCurveTo(-1,2,-20,-4);c.fill();c.stroke();
+ c.lineWidth=1;for(let j=-11;j<12;j+=7){c.beginPath();c.moveTo(j,1);c.lineTo(j+2,6);c.stroke()}
+ c.lineWidth=1.5;
+ for(const [mx,my] of [[-22,12],[-15,16],[-8,12]]){c.beginPath();c.ellipse(mx,my,3.4,2.2,0.3,0,Math.PI*2);c.fill();c.stroke()}
+ c.beginPath();c.moveTo(-26,18);c.lineTo(-22,13);c.stroke();
+ c.fillStyle='#b9c58e';c.lineWidth=2;
+ c.beginPath();c.ellipse(18,13,5.4,5.4,0,0,Math.PI*2);c.fill();c.stroke();
+}
+else if(m.id==='fujikuroi'){/* Fusarium fujikuroi: slender, many-septate macroconidia and
+ microconidia that sit in chains rather than singly. */
+ c.fillStyle='#e5ebc9';c.strokeStyle=color;c.lineWidth=1.6;
+ c.beginPath();c.moveTo(-26,-6);c.quadraticCurveTo(-2,8,26,-10);c.quadraticCurveTo(-2,2,-26,-6);c.fill();c.stroke();
+ c.lineWidth=.9;for(let j=-18;j<20;j+=5){c.beginPath();c.moveTo(j,-1);c.lineTo(j+1.5,3);c.stroke()}
+ c.lineWidth=1.4;
+ for(let k=0;k<5;k++){c.beginPath();c.ellipse(-18+k*7,15,3.2,2.1,0,0,Math.PI*2);c.fill();c.stroke()}
+ c.beginPath();c.moveTo(-24,18);c.lineTo(-21,15);c.stroke();
+}
 else if(m.id==='clubroot'){// Biflagellate zoospore schematic; not a resting spore.
  c.fillStyle='#a1bd84';c.beginPath();c.ellipse(0,0,8,6,0,0,Math.PI*2);c.fill();c.stroke();
  c.strokeStyle=color;c.lineWidth=1.4;for(const sign of [-1,1]){c.beginPath();c.moveTo(5,sign*2);c.bezierCurveTo(14,sign*8,19,sign*-5,sign===1?29:20,sign*7);c.stroke()}
