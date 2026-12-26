@@ -435,3 +435,14 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px
 .eff-scope-context p{margin:9px 0}
 .atlas-scope-badges{display:flex;gap:6px;flex-wrap:wrap}
 @media(max-width:640px){.atlas-audit-grid{grid-template-columns:1fr}}
+
+/* Release hardening: keyboard entry point, focus destination and public information. */
+.skip-main{position:fixed;left:12px;top:12px;z-index:100;transform:translateY(-160%);padding:12px 18px;background:#fff;color:#195d49;border:2px solid #195d49;border-radius:8px;font-weight:700}
+.skip-main:focus{transform:none}
+#main{scroll-margin-top:100px}
+#main:focus{outline:none}
+.noscript-message{padding:16px;margin:0;background:#fff2d3;color:#523b16}
+.release-info{margin-bottom:20px}
+.release-info li{margin:.5em 0}
+.release-info .btn{text-decoration:none;white-space:normal}
+@media(max-width:900px){#breadcrumb{min-width:0;overflow-wrap:anywhere}}

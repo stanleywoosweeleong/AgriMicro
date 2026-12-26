@@ -4,6 +4,15 @@ A dependency-free, mobile-responsive educational web app for tropical agricultur
 
 **Live:** https://stanleywoosweeleong.github.io/AgriMicro/
 
+## Version 3.6.4 — Public-release hardening
+
+- Uniform versioned shell resources and coherent cached offline snapshot; restrictive local-content policy.
+- Keyboard-accessible imports and mobile navigation, skip link, focus restoration, safe quiz state.
+- Preserve unsaved field-note drafts across language changes and imports; stale CSV reads cannot overwrite newer inputs.
+- Public About section, feedback link and documented educational limits.
+- Existing organism, crop, chemical and biological evidence datasets are unchanged.
+- Code validation: run `node tests/smoke.cjs` and `node tests/release.cjs` from the distribution root. The Playwright responsive tests require a separately installed browser; physical-device and independent scientific review remain release gates.
+
 ## Version 3.6.3 — Microbiome analysis feedback
 
 - Use sample data now restores the fictional CSV, recalculates diversity and composition, announces successful analysis and scrolls to the results. Analyse table also provides explicit success feedback. Editing the CSV clears old results and feedback.
