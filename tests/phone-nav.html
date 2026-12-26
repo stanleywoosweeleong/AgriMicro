@@ -23,9 +23,10 @@ async function check(width){
    if(width>900){say(R($('#bnav')).height===0&&R($('#sidebar')).width>0,at+': wide layout');say(d.documentElement.scrollWidth<=w.innerWidth,at+': sideways');continue}
    say(d.documentElement.scrollWidth<=d.documentElement.clientWidth,at+': sideways scroll '+d.documentElement.scrollWidth);
    const bar=R($('#bnav')),name=$('#bnav-name'),list=R($('#bnav-list')),prev=R($('#bnav-prev')),next=R($('#bnav-next'));
-   tallest=Math.max(tallest,Math.round(bar.height));
+   tallest=Math.max(tallest,Math.round(w.innerHeight-bar.top));
    say(name.textContent===menuName(id),at+': bar names '+name.textContent);
-   say(Math.abs(bar.bottom-w.innerHeight)<1&&bar.left===0,at+': bar place');
+   /* One box from the bar's top to past the screen's edge, with the buttons 8px or more above that edge. */
+   say(bar.bottom>=w.innerHeight+15&&bar.left===0&&w.innerHeight-next.bottom>=7.5&&w.innerHeight-next.bottom<=12,at+': bar place');
    say(name.scrollWidth<=name.clientWidth+1&&R(name).right<=list.right&&$('#bnav-count').scrollWidth<=list.width,at+': name cut');
    say(next.right<=d.documentElement.clientWidth&&prev.width>=44&&next.height>=44&&Math.abs(prev.top-next.top)<1,at+': buttons');
    w.scrollTo(0,1e7);await tick(w);

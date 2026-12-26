@@ -119,7 +119,9 @@
   window.addEventListener('popstate',()=>{if(listed())show();else hide()});
   /* A long name wraps instead of being cut, so the page keeps clear of the bar's real height. */
   if(typeof ResizeObserver==='function')new ResizeObserver(()=>{
-   document.documentElement.style.setProperty('--bnav-h',$('#bnav').offsetHeight+'px');
+   /* Only the part on the screen counts: the bar's own box runs past the bottom edge. */
+   const bar=$('#bnav'),past=parseFloat(getComputedStyle(bar).bottom)||0;
+   document.documentElement.style.setProperty('--bnav-h',Math.max(0,bar.offsetHeight+past)+'px');
   }).observe($('#bnav'));
   /* Turning a tablet to a wide layout must not leave the list open over the side menu. */
   const wide=matchMedia('(min-width:901px)');

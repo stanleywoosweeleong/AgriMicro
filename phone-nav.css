@@ -20,14 +20,14 @@
   .phone-brand span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   .bnav {
-    display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    /* The bar runs 20px past the bottom of the screen, as one piece. Ending it at the edge left a hairline on an
+       iPhone at 125% page zoom: the edge fell inside the last row of pixels and the page showed through there.
+       A second box below the bar did not cure it, because the join between the two fell in that same row. */
+    display: block; position: fixed; left: 0; right: 0; bottom: -20px; z-index: 30;
     background: #ffffff; border-top: 1.5px solid #b9cdbd; box-shadow: 0 -4px 16px rgba(12, 32, 25, .12);
     /* Room for the iPhone's home indicator. The buttons already have 8px below them, so that is not added twice. */
-    padding: 0 env(safe-area-inset-right, 0px) max(0px, env(safe-area-inset-bottom, 0px) - 16px) env(safe-area-inset-left, 0px);
+    padding: 0 env(safe-area-inset-right, 0px) calc(20px + max(0px, env(safe-area-inset-bottom, 0px) - 16px)) env(safe-area-inset-left, 0px);
   }
-  /* With Safari's page zoom the bar can end a fraction of a pixel above the screen's edge, and the page showed
-     through as a faint line. This carries the bar's colour past the edge. */
-  .bnav::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 60px; background: #ffffff; }
 }
 @media (max-width: 370px) { .phone-brand img { display: none; } }
 
