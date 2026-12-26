@@ -38,7 +38,7 @@ async function folds(size){
   for(const id of ['phytophthora','rhizoctonia','bacillus','tricho','bbtv','ecoli']){
    w.detail(id);await tick(w);if(!$('#detail').open)continue;const p=$('#detail'),at=[lang,fs,'profile',id].join(' ');n+=await unfold(w,p,40);
    if(p.scrollWidth>p.clientWidth)bad.push(at+' sideways');faults(w,p,at,bad);
-   p.scrollTop=1e7;await tick(w);const x=$('#closedetail').getBoundingClientRect(),r=p.getBoundingClientRect();
+   p.scrollTop=400;await tick(w);p.scrollTop=1e7;await tick(w);const x=$('#closedetail').getBoundingClientRect(),r=p.getBoundingClientRect();
    if(x.top<r.top||x.bottom>w.innerHeight||x.height<44||$('#detailtop').hidden)bad.push(at+' close or top button out of reach at the end');
    const low=()=>{const b=$('#detailtop').getBoundingClientRect();return b.height>=44&&r.bottom-b.bottom<=30&&r.bottom-b.bottom>=8&&r.right-b.right<=46&&r.right-b.right>=8};
    if(!low()||$('#detailtop').getBoundingClientRect().top<$('#detailbody').getBoundingClientRect().bottom)bad.push(at+' top button on the last line');p.scrollTop=(p.scrollHeight-p.clientHeight)/2;await tick(w);if(!low())bad.push(at+' top button not at the lower right half way');
@@ -71,7 +71,7 @@ async function profile(size){
  return size+': '+n+' checks, '+bad.length+' failed · '+$('#edition-label').textContent+(bad.length?'\n  '+bad.slice(0,20).join('\n  '):'')}
 (async()=>{const done=[];try{
  if(P.has('shot')){const [size,lang,fs,id,y,who]=P.get('shot').split(','),{w,d,$}=await open(size);document.body.style.padding=0;w.setLanguage(lang);setSize(d,fs);w.go(id);await tick(w);if(P.has('unfold'))await unfold(w,$('#main'),+P.get('unfold')||5);
-  if(who){w.detail(who);await tick(w);if(P.has('unfold'))await unfold(w,$('#detail'),+P.get('unfold')||5);$('#detail').scrollTop=+y}else w.scrollTo(0,+y);out.textContent='Shown';return}
+  if(who){w.detail(who);await tick(w);if(P.has('unfold'))await unfold(w,$('#detail'),+P.get('unfold')||5);$('#detail').scrollTop=400;await tick(w);$('#detail').scrollTop=+y}else w.scrollTo(0,+y);out.textContent='Shown';return}
  for(const [key,fn] of [['folds',folds],['profile',profile]])for(const s of (P.get(key)||'').split(',').filter(Boolean)){out.textContent='Running '+key+' '+s;done.push(key+' '+await fn(s))}
  box.replaceChildren();out.textContent='FINISHED\n'+done.join('\n')}catch(e){out.textContent='ERROR '+e.message+'\n'+done.join('\n')}finally{if(!P.has('shot'))restore()}})();
 </script></body></html>
