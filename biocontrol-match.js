@@ -50,7 +50,9 @@ function bioPendingChoice(found){
  const list=found||bioCurrentList();
  return list.length>1&&!list.some(m=>m.id===bioState.target);
 }
-function bioDependentKey(){return bioPendingChoice()?"pending":bioState.target;}
+/* The evidence panel repeats the pathogen's name when the search matches nothing, so that
+   state belongs in the key that decides whether the panel is rebuilt. */
+function bioDependentKey(){return bioPendingChoice()?"pending":bioState.target+"\u0000"+(bioState.search.trim()&&!bioCurrentList().length?"nomatch":"");}
 /* The A–Z list also changes when the matches do, even if the assessed pathogen does not. */
 function bioListKey(){return bioDependentKey()+"\u0000"+bioCurrentList().map(m=>m.id).join(",");}
 function bioPendingPanelHTML(){

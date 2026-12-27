@@ -636,6 +636,15 @@ console.log("PASS: scoped research records unfold inside the condition explorer.
  assert.doesNotMatch(el('#main').innerHTML,/finder-echo/,'and it goes when the search is cleared');
  run('page="biocontrol";bioInit("rhizoctonia");bioState.search="zzz";render()');
  assert.match(el('#main').innerHTML,/<div class="finder-echo"><b>No pathogen matched your search.<\/b> Still assessing:/,'the biological control screen does the same');
- run('bioState.search="";render();page="fungicides";fungicideMode="pathogen";selectEfficacyPathogen("rhizoctonia");render()');
+ // The name has to arrive through the search's own refresh, not only a full render.
+ run('bioState.search="";render();bioState.search="zzz";bioSearchRefresh()');
+ assert.match(el('#bio-results').innerHTML,/<div class="finder-echo"><b>No pathogen matched your search.<\/b> Still assessing:/,'the search refresh brings the name with it');
+ run('bioState.search="";bioSearchRefresh()');
+ assert.doesNotMatch(el('#bio-results').innerHTML,/finder-echo/,'and clearing the search takes it away');
+ run('page="fungicides";fungicideMode="pathogen";selectEfficacyPathogen("rhizoctonia");render();pathogenFinder.query="zzz";refreshPathogenFinder()');
+ assert.match(el('#moa-dependent').innerHTML,/<div class="finder-echo"><b>No organism matched your search.<\/b> Still assessing:/,'the fungicide search refresh does too');
+ run('pathogenFinder.query="";refreshPathogenFinder()');
+ assert.doesNotMatch(el('#moa-dependent').innerHTML,/finder-echo/);
+ run('render()');
  console.log('PASS: the other context is named by crop or disease, the Thai counts are right in 3 languages, one crop is one entry, and a failed search keeps the name over the evidence.');
 }
