@@ -660,6 +660,9 @@ console.log("PASS: scoped research records unfold inside the condition explorer.
  assert.match(el('#main').innerHTML,/no study of this ingredient against this organism is recorded for that crop/);
  assert.deepEqual(listRow('Azoxystrobin'),['Not assessed'],'and the list says the same');
  assert.match(el('#main').innerHTML,/The observations below come from: Rice · sheath blight/,'the other crops are named');
+ assert.match(el('#main').innerHTML,/No ingredient here is recorded for Vegetables\. Every candidate below comes from Rice · sheath blight/,'and the rotation section says whose crop its candidates are');
+ assert.match(el('#main').innerHTML,/The counts below are for Rice · sheath blight\./,'so its counts cannot be read as the chosen crop\u2019s');
+ assert.match(el('#main').innerHTML,/This comparison is about Rice · sheath blight\./);
 
  // 2. The field / plant filter keeps only what the chosen crop and disease actually hold.
  run('pathogenFinder.crop="durian";rotationState.pathogen="";rotationState.syncedCrop=null;selectEfficacyPathogen("rhizoctonia");efficacyFilter="field";render()');

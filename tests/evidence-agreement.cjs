@@ -255,6 +255,47 @@ for(const organism of organisms){
    faults.push({kind:"result-row-left-in-english",organism,crop,language,label:label.en});
  }
 }
+/* The rotation section is part of the same screen, so it has to answer for the same crop: its
+   candidates and its headline counts belong to the study context it has open, and where the
+   reader filtered for a crop with no study of its own it has to say so before anything else. */
+run(`
+ globalThis.__rotation=function(organism,crop){
+  const m=profileById(organism);
+  lang="en";pathogenFinder.crop=crop;pathogenFinder.query="";pathogenFinder.scope="pathogens";
+  moaPathogen=organism;efficacyFilter="all";
+  rotationState.pathogen="";rotationState.syncedCrop=null;
+  const a=ingredientEntry(efficacyIngredient)||ingredientCatalog().find(x=>evidenceFor(organism,x.name).length);
+  if(!a)return null;
+  const s=pairState(m,a),view=cropView(m,a,s),html=rotationPanel(m,a,view);
+  const text=c=>(html.match(new RegExp('<p class="'+c+'">([^<]*)</p>'))||[,""])[1];
+  return {unstudied:view.unstudied,scope:rotationState.scope,
+   context:rotationState.scope?studyScopeDisplay(rotationState.scope):"",
+   cropLabel:view.unstudied?finderCropLabel(view.unstudied):"",
+   notice:text("rotation-unstudied"),counts:text("rotation-stats-scope"),compare:text("rotation-compare-scope"),
+   hasCounts:html.includes('<div class="rotation-stats">'),hasCompare:html.includes('class="rotation-check"'),
+   candidates:[...html.matchAll(/data-eff-ingredient="([^"]*)"/g)].map(x=>x[1].replace(/&amp;/g,"&"))};
+ };
+`);
+for(const organism of organisms){
+ const crops=JSON.parse(run(`JSON.stringify(finderProfileCrops(profileById(${JSON.stringify(organism)})))`));
+ for(const crop of ["",...crops]){
+  const r=JSON.parse(run(`JSON.stringify(__rotation(${JSON.stringify(organism)},${JSON.stringify(crop)}))`));
+  if(!r)continue;
+  seen.combinations++;
+  if(r.unstudied&&r.scope&&!(r.notice.includes(r.cropLabel)&&r.notice.includes(r.context)))
+   faults.push({kind:"rotation-offers-another-crop-without-saying-so",organism,crop,scope:r.scope});
+  if(r.hasCounts&&!r.counts.includes(r.context))
+   faults.push({kind:"rotation-counts-without-their-context",organism,crop,scope:r.scope});
+  if(r.hasCompare&&r.scope&&!r.compare.includes(r.context))
+   faults.push({kind:"rotation-comparison-without-its-context",organism,crop,scope:r.scope});
+  for(const name of new Set(r.candidates)){
+   seen.rows++;
+   const rows=JSON.parse(run(`JSON.stringify(evidenceFor(${JSON.stringify(organism)},${JSON.stringify(name)}).map(studyScope))`));
+   if(r.scope&&!rows.includes(r.scope))
+    faults.push({kind:"rotation-candidate-outside-its-context",organism,crop,scope:r.scope,ingredient:name});
+  }
+ }
+}
 run('lang="en";pathogenFinder.crop="";pathogenFinder.query=""');
 
 const counts={};

@@ -452,3 +452,10 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px
 .app-update[hidden]{display:none}
 .app-update span{flex:1 1 200px}
 @media(max-width:650px){.offline-images .btn{width:100%}}
+
+/* The rotation section's candidates belong to whichever study context is open. Where the reader
+   filtered for a crop with no study of its own, that is said in the same warning colours the
+   evidence card uses, and the counts and the comparison name the context they are about. */
+.rotation-unstudied{background:#fbf1ec;border:1px solid #ddb3a4;border-radius:12px;padding:11px 13px;margin:0 0 12px;font-weight:650;line-height:1.5;overflow-wrap:anywhere}
+.rotation-stats-scope,.rotation-compare-scope{margin:10px 0 0;font-weight:650;overflow-wrap:anywhere}
+.rotation-compare-scope{margin:0 0 10px}
