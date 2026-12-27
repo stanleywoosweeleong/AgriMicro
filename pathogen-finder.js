@@ -6,7 +6,10 @@ const finderCompare=(a,b)=>a.localeCompare(b,"en",{sensitivity:"base"});
 function finderNormalize(value){
  return String(value??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/rhiozoctonia|rhizocotonia|rhizoctnia/g,"rhizoctonia").replace(/[^\p{L}\p{N}]+/gu," ").trim();
 }
-function finderCropKey(value){return finderNormalize(value);}
+/* Two names for one crop are one filter entry: the studies say "Pepper" where the atlas and
+   the Malaysian reader say chilli, and a list with 辣椒 in it twice tells nobody which is which. */
+const finderCropAliases={pepper:"chilli",peppers:"chilli",chillies:"chilli",chili:"chilli",chilies:"chilli",chillis:"chilli",capsicum:"chilli",groundnuts:"groundnut",peanut:"groundnut",peanuts:"groundnut"};
+function finderCropKey(value){const key=finderNormalize(value);return finderCropAliases[key]||key;}
 function finderCropLabel(value){
  const atlas=cropAtlas.find(c=>finderCropKey(c.key)===finderCropKey(value));
  if(atlas)return cropName(atlas);
@@ -78,7 +81,7 @@ function finderPendingChoice(matches=finderCurrentMatches()){
 }
 /* The verdict on screen now follows the crop filter as well, so the filter belongs in the key
    that decides whether the evidence card is rebuilt. */
-function moaDependentKey(){return finderPendingChoice()?"pending":[moaPathogen,efficacyIngredient,pathogenFinder.crop].join("\u0000");}
+function moaDependentKey(){return finderPendingChoice()?"pending":[moaPathogen,efficacyIngredient,pathogenFinder.crop,finderFiltering()&&!finderMatches().length?"nomatch":""].join("\u0000");}
 /* The A–Z picker also changes when the matches do, even if the assessed organism does not. */
 function moaPickerKey(){return moaDependentKey()+"\u0000"+finderCurrentMatches().map(x=>x.id).join(",");}
 function finderPendingPanelHTML(){
@@ -96,6 +99,12 @@ function finderOptionList(m,matches){
 }
 function finderCropOptions(){
  return '<option value="">'+t("All crops / contexts","Semua tanaman / konteks","全部作物 / 情境")+'</option>'+finderCropChoices().map(key=>'<option value="'+esc(key)+'"'+(pathogenFinder.crop===key?' selected':'')+'>'+esc(finderCropLabel(key))+'</option>').join("");
+}
+/* A search that matches nothing keeps the organism it was already assessing, which is a
+   screen away on a phone. The evidence itself says whose it is. */
+function finderEchoHTML(m,kind){
+ const word=kind==="pathogen"?t("No pathogen matched your search.","Tiada patogen sepadan dengan carian anda.","搜索没有匹配的病原。"):t("No organism matched your search.","Tiada organisma sepadan dengan carian anda.","搜索没有匹配的生物。");
+ return '<div class="finder-echo"><b>'+word+'</b> '+t("Still assessing:","Masih menilai:","仍在评估：")+t(" "," ","")+'<b>'+organismHTML(m)+'</b>'+t(".",".","。")+'</div>';
 }
 function finderStatusHTML(m,matches){
  const total=finderBase().length,filtering=finderFiltering();

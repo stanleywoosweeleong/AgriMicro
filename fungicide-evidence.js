@@ -71,7 +71,7 @@ E("phytophthora","Metalaxyl-M (mefenoxam)","lab","durianres25",thaiDurian25,"Tab
    earlier wording followed the abstract’s "Met-MR" label and called this reduced
    sensitivity; the table shows most of the southern isolates were resistant outright. */
 E("phytophthora","Metalaxyl-M (mefenoxam)","resistance","durianres25",thaiDurian25,"In the southern collection 47 of 81 isolates were resistant to metalaxyl-M, with EC₅₀ above 100 mg/L, and one was moderately resistant. In the east 5 of 60 were resistant and 27 moderately resistant (EC₅₀ 1.15–89.93 mg/L). The authors report fungicide resistance emerging in both regions. A laboratory EC₅₀ is not orchard failure, but this is the strongest resistance signal in these records.");
-E("phytophthora","Dimethomorph","lab","durianres25",thaiDurian25,"All 81 southern isolates and 51 of 60 eastern isolates were sensitive to dimethomorph in the laboratory, including many isolates that were moderately resistant to metalaxyl-M.");
+E("phytophthora","Dimethomorph","lab","durianres25",thaiDurian25,"All 81 southern isolates and 51 of the 60 eastern isolates were sensitive to dimethomorph in the laboratory, including isolates that Table 4 counts as resistant (52 of 141) or moderately resistant (28 of 141) to metalaxyl-M.");
 E("phytophthora","Dimethomorph","limited","durianres25",thaiDurian25,"Nine of 60 eastern isolates were classified moderately resistant to dimethomorph in the laboratory; this does not establish field failure.");
 E("phytophthora","Metalaxyl-M (mefenoxam)","field","papayaroot08","Papaya root rot · North Queensland, Australia · 2005–2006 field trials","Metalaxyl-M alone reduced root rot in the reported field trials. In the 2006 test, plant survival at first commercial harvest was 97.9–99.4% in the two metalaxyl-M-only treatments versus 70.2% untreated (Table 5; significant difference). This is historical papaya evidence, not proof of durian orchard efficacy.");
 E("phytophthora","Potassium phosphonate","field","papayaroot08","Papaya root rot · North Queensland, Australia · 2005–2006 field trials","The 2005 field trial found significantly less root rot in phosphonate-only treatments than untreated plots; final survival was 75.87–92.53% versus 23.71% untreated (Table 4). This crop-specific result does not establish a rotation or mixing program.");
@@ -162,12 +162,22 @@ function scopedEvidence(m,a,state){
  const scope=typeof rotationState==="object"&&rotationState.pathogen===m.id?rotationState.scope:"";
  if(!scope||!state.rows.length)return state;
  const rows=state.rows.filter(r=>studyScope(r)===scope);
- if(!rows.length)return {kind:"unknown",rows,positive:false,scope,empty:true};
+ if(!rows.length)return {kind:"unknown",rows,positive:false,scope,empty:true,allRows:state.rows};
  const has=k=>rows.some(r=>r.kind===k);
  const positive=["field","plant","lab","guidance"].some(has),caution=["limited","resistance"].some(has);
  return {kind:positive&&caution?"mixed":has("resistance")?"resistance":has("limited")?"limited":has("field")?"field":has("plant")?"plant":has("lab")?"lab":"guidance",rows,positive,scope};
 }
-/* A warning recorded in another crop is never hidden by the scoped badge. */
+/* "Another crop" is only true when the crop really differs. A study context is a crop and a
+   disease, so two contexts can name the same crop: a durian fruit rot study is not another crop
+   to a durian root rot reader, and saying so sends them to look for a durian record they have. */
+function otherContextWords(scope,rows){
+ const crop=scopeCropKey(scope),others=rows.filter(r=>studyScope(r)!==scope);
+ return others.length&&others.every(r=>scopeCropKey(studyScope(r))===crop)?"disease":"crop";
+}
+function elsewhereNote(scope,rows){
+ return otherContextWords(scope,rows)==="disease"?t("in another disease on this crop","dalam penyakit lain pada tanaman ini","来自该作物的其他病害"):t("in another crop","dalam tanaman lain","来自其他作物");
+}
+/* A warning recorded in another context is never hidden by the scoped badge. */
 function cautionElsewhere(state,view){
  if(view===state||["mixed","limited","resistance"].includes(view.kind))return "";
  const row=state.rows.find(r=>["resistance","limited"].includes(r.kind));
@@ -189,7 +199,9 @@ function selectEfficacyPathogen(id){
 }
 function evidenceSource(r){return '<a class="eff-source" href="'+esc(refs[r.source][1])+'" target="_blank" rel="noopener noreferrer">'+esc(refs[r.source][0])+' ↗</a>';}
 function pairExplanation(m,a,state){
- if(state.empty)return t("No study for this exact ingredient is recorded in the crop and disease selected above. The observations below come from other crops, and a result in another crop does not establish control here.","Tiada kajian bagi perawis ini direkodkan dalam tanaman dan penyakit yang dipilih di atas. Pemerhatian di bawah datang daripada tanaman lain, dan keputusan tanaman lain tidak membuktikan kawalan di sini.","上方所选的作物与病害，本库没有该成分的研究记录。下方观察来自其他作物，其他作物的结果不能证明在此有效。");
+ if(state.empty)return otherContextWords(state.scope,state.allRows||[])==="disease"
+  ?t("No study for this exact ingredient is recorded in the crop and disease selected above. The observations below are from another disease on the same crop, and a result against one disease does not establish control of this one.","Tiada kajian bagi perawis ini direkodkan dalam tanaman dan penyakit yang dipilih di atas. Pemerhatian di bawah adalah bagi penyakit lain pada tanaman yang sama, dan keputusan terhadap satu penyakit tidak membuktikan kawalan penyakit ini.","上方所选的作物与病害，本库没有该成分的研究记录。下方观察来自同一作物的其他病害，对一种病害有效不能证明对这一种有效。")
+  :t("No study for this exact ingredient is recorded in the crop and disease selected above. The observations below come from other crops, and a result in another crop does not establish control here.","Tiada kajian bagi perawis ini direkodkan dalam tanaman dan penyakit yang dipilih di atas. Pemerhatian di bawah datang daripada tanaman lain, dan keputusan tanaman lain tidak membuktikan kawalan di sini.","上方所选的作物与病害，本库没有该成分的研究记录。下方观察来自其他作物，其他作物的结果不能证明在此有效。");
  if(m.id==="phytophthora"&&a.group.code==="4"&&state.rows.length){
   return t("Biological target match — systemic phenylamides act on oomycete RNA synthesis. Control depends on isolate sensitivity. Metalaxyl-M (mefenoxam) is the enriched R-isomer of metalaxyl, not the same active-ingredient record. Both belong to FRAC 4, with cross-resistance; switching between them is not a rotation. Review crop-specific activity and resistance below.","Sasaran biologi sepadan — fenilamida sistemik bertindak pada sintesis RNA oomiset. Kawalan bergantung pada kepekaan isolat. Metalaxyl-M (mefenoxam) ialah isomer R diperkaya metalaxyl, bukan rekod perawis yang sama. Kedua-duanya FRAC 4 dengan rintangan silang; pertukaran antara keduanya bukan giliran. Semak aktiviti dan kerintangan mengikut tanaman di bawah.","生物靶点匹配——内吸性苯基酰胺作用于卵菌 RNA 合成。防效取决于分离株敏感性。精甲霜灵（metalaxyl-M / mefenoxam）是甲霜灵富集的 R 异构体，并非同一个有效成分记录。两者均属于 FRAC 4，存在交互抗性，互换不算轮换。请查看下方作物特定活性和抗药性。")+' '+evidenceSource({source:"fracphenylamide"});
  }
@@ -246,7 +258,7 @@ function efficacyPanel(m,a,state){
  if(pathogenCautions[m.id])extra='<div class="eff-alert"><b>'+t("Important disease-level limitation","Had penting peringkat penyakit","重要的病害层面局限")+'</b><p>'+esc(pathogenCautions[m.id].text)+'</p>'+evidenceSource(pathogenCautions[m.id])+'</div>';
  /* The badge answers the crop and disease on screen, not the pair's whole file. */
  const view=scopedEvidence(m,a,state),warn=cautionElsewhere(state,view);
- const badges='<div class="eff-title-badges">'+evidenceBadge(view.kind)+(warn?evidenceBadge(warn)+'<span class="eff-badge-note">'+t("in another crop","dalam tanaman lain","来自其他作物")+'</span>':'')+'</div>';
+ const badges='<div class="eff-title-badges">'+evidenceBadge(view.kind)+(warn?evidenceBadge(warn)+'<span class="eff-badge-note">'+elsewhereNote(view.scope,state.rows)+'</span>':'')+'</div>';
  return '<section class="card eff-summary" id="eff-summary"><div class="eff-title"><div><h2>'+esc(a.name)+' <span class="subtle">/ FRAC '+esc(a.group.code)+'</span></h2><p>'+organismHTML(m)+'</p></div>'+badges+'</div>'+selectedStudyBanner(m,a,state)+'<p>'+pairExplanation(m,a,view)+'</p>'+durianMixtureNote(m,a)+extra+(state.rows.length?'<h3>'+t("Evidence observations","Pemerhatian bukti","证据观察")+'</h3><div class="eff-observations">'+evidenceRowsHTML(state.rows.slice().sort((x,y)=>Number(studyScope(y)===rotationState.scope)-Number(studyScope(x)===rotationState.scope)))+'</div>':'')+collateralImpactHTML(a)+rotationPanel(m,a,state)+bioBridgeHTML(m)+
  '<div class="eff-reg"><b>'+t("Malaysia registration: not verified","Pendaftaran Malaysia: belum disahkan","马来西亚登记：未核实")+'</b><p>'+t("Check the exact product, crop, disease and current approved label in SISMARP before use. This register is not a spray prescription.","Semak produk, tanaman, penyakit dan label diluluskan dalam SISMARP sebelum guna. Ini bukan preskripsi semburan.","使用前在 SISMARP 核实具体产品、作物、病害和现行标签。本库不是用药处方。")+'</p><a href="'+esc(refs.sismarp[1])+'" target="_blank" rel="noopener noreferrer">'+t("Open Malaysia DOA SISMARP","Buka SISMARP Jabatan Pertanian","打开马来西亚农业局 SISMARP")+' ↗</a></div>'+
 

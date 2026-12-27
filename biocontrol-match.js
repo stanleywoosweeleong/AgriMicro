@@ -126,7 +126,10 @@ function bioCautionHTML(m){
 function bioResultsHTML(){
  const m=profileById(bioState.target),all=bioContextRows(),visible=bioVisibleRows();
  const field=all.filter(r=>["A","B"].includes(r.grade)).length,caution=all.filter(r=>r.outcome!=="support").length;
- return '<div class="bio-results-heading"><div><h2>'+organismHTML(m)+'</h2><p>'+esc(L(m.type))+' · '+esc(P(m,'crops'))+'</p></div><span class="eff-count">'+visible.length+' / '+all.length+' '+t("observations","pemerhatian","条观察")+'</span></div>'+
+ /* Same as the fungicide screen: a search that matched nothing keeps this pathogen, and its
+    name sits a screen above the evidence on a phone. */
+ const echo=bioState.search.trim()&&!bioCurrentList().length?finderEchoHTML(m,"pathogen"):"";
+ return echo+'<div class="bio-results-heading"><div><h2>'+organismHTML(m)+'</h2><p>'+esc(L(m.type))+' · '+esc(P(m,'crops'))+'</p></div><span class="eff-count">'+visible.length+' / '+all.length+' '+t("observations","pemerhatian","条观察")+'</span></div>'+
  bioCautionHTML(m)+'<div class="bio-stats"><span><b>'+all.length+'</b> '+t("observations","pemerhatian","条观察")+'</span><span><b>'+field+'</b> '+t("field observations","pemerhatian ladang","条田间观察")+'</span><span><b>'+caution+'</b> '+t("variable or limited","berubah atau terhad","条结果不一 / 局限")+'</span></div>'+
  (visible.length?'<div class="bio-study-grid">'+visible.map(bioCardHTML).join("")+'</div>':'<div class="bio-empty"><b>'+t(all.length?"No observations match these filters.":"No curated biological evidence for this pathogen yet.",all.length?"Tiada pemerhatian sepadan dengan penapis ini.":"Belum ada bukti biologi terpilih untuk patogen ini.",all.length?"没有匹配当前筛选的观察。":"本库尚无该病原的生物研究证据。")+'</b><p>'+t("Absence of evidence is not proof that a candidate works or fails. Do not substitute a generic microbial product.","Ketiadaan bukti bukan bukti keberkesanan atau kegagalan. Jangan ganti dengan produk umum.","缺乏证据不能说明有效或无效；不要用一般微生物产品替代。")+'</p></div>')+
  bioComparisonHTML(m);

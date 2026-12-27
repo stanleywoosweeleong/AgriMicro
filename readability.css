@@ -425,6 +425,8 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px
 .eff-scope-filter{font-weight:650}
 .eff-scope-from{overflow-wrap:anywhere}
 .eff-directory-scope{margin:0 0 10px}
+.finder-echo{background:#fbf1ec;border:1px solid #ddb3a4;border-radius:12px;padding:11px 13px;margin:0 0 12px;font-size:1.0625rem;line-height:1.5}
+.finder-echo b{color:#4a3526}
 .eff-title-badges{display:flex;align-items:center;gap:7px;flex-wrap:wrap;max-width:100%}
 .eff-badge-note{font-size:1rem;font-weight:650;color:#5a4a3a}
 @media(max-width:640px){.atlas-audit-grid{grid-template-columns:1fr}}

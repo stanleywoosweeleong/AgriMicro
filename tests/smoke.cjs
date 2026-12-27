@@ -586,3 +586,56 @@ console.log("PASS: scoped research records unfold inside the condition explorer.
  run('pathogenFinder.query="";pathogenFinder.crop="";rotationState.syncedCrop=null;selectEfficacyPathogen("rhizoctonia");render()');
  console.log('PASS: the verdict follows the crop filter, other crops are named as other crops, and the ingredient count follows the organism.');
 }
+// v3.6.68: a verdict names the right other context, a search that finds nothing keeps the
+// organism's name over the evidence, and one crop is one entry in the crop list.
+{
+ const titleBadges=()=>(el('#main').innerHTML.match(/<div class="eff-title-badges">(.*?)<\/div>/s)||[,''])[1];
+ // The Thai durian study is another disease on the same crop, not another crop.
+ run('lang="en";page="fungicides";fungicideMode="pathogen";pathogenFinder.query="";pathogenFinder.crop="";rotationState.syncedCrop=null;selectEfficacyPathogen("phytophthora");setEvidenceIngredient("Dimethomorph");rotationState.scope="Durian · root rot";render()');
+ assert.match(titleBadges(),/in another disease on this crop/,'the caution badge names the disease, not another crop');
+ assert.doesNotMatch(titleBadges(),/in another crop/,'no badge note claims another crop here');
+ assert.match(el('#main').innerHTML,/Durian fruit, stem and branch rot/,'the Thai durian study is still listed');
+ run('rotationState.scope="Durian · patch \u002F stem canker";render()');
+ assert.match(el('#main').innerHTML,/A result against another disease on this crop does not establish effectiveness here/,'an empty durian context says the same');
+ assert.match(el('#main').innerHTML,/The observations below are from another disease on the same crop/,'and so does the explanation');
+ run('rotationState.scope="Papaya · root rot";render()');
+ assert.match(el('#main').innerHTML,/Results from other crops do not establish effectiveness here/,'a real other crop still says so');
+ run('lang="zh";render()');
+ assert.match(el('#main').innerHTML,/其他作物结果不能证明在此有效/,'the other-crop wording is translated');
+ run('lang="en";rotationState.scope="Durian · patch \u002F stem canker";render()');
+
+ // The 2025 Thai paper's own Table 4 counts, in every language.
+ const sentence=/sensitive to dimethomorph in the laboratory, including isolates that Table 4 counts as resistant \(52 of 141\) or moderately resistant \(28 of 141\) to metalaxyl-M/;
+ assert.match(el('#main').innerHTML,sentence,'the dimethomorph record gives Table 4 counts');
+ for(const [code,text] of [["ms",/rintang \(52 daripada 141\) atau sederhana rintang \(28 daripada 141\)/],["zh",/对 metalaxyl-M 为抗性（141 株中 52 株）或中度抗性（141 株中 28 株）/]]){
+  run(`lang="${code}";render()`);
+  assert.match(el('#main').innerHTML,text,'the counts are translated into '+code);
+  assert.doesNotMatch(el('#main').innerHTML,/termasuk banyak pencilan yang sederhana rintang|其中不少对 metalaxyl-M 为中度抗性/,'the old wording is gone from '+code);
+ }
+
+ // One crop, one entry: the studies say "Pepper" where the atlas says Chilli.
+ run('lang="en";pathogenFinder.scope="pathogens"');
+ assert.equal(run('finderCropKey("Pepper")'),'chilli','pepper and chilli are one crop key');
+ for(const code of ['en','ms','zh']){
+  run(`lang="${code}"`);
+  const labels=JSON.parse(run('JSON.stringify(finderCropChoices().map(finderCropLabel))'));
+  assert.equal(labels.length,new Set(labels).size,'no crop is listed twice in '+code);
+  assert.ok(!labels.includes('Groundnut')||code==='en','groundnut is named in '+code);
+ }
+ assert.equal(run('lang="zh";finderCropLabel("groundnut")'),'花生');
+ assert.equal(run('lang="ms";finderCropLabel("groundnut")'),'Kacang tanah');
+ assert.ok(run('finderMatches("","chilli","pathogens").some(m=>m.id==="pcapsici")'),'the chilli filter reaches the Pepper study');
+
+ // A search that matches nothing: the organism being assessed is named over the evidence.
+ run('lang="zh";page="fungicides";fungicideMode="pathogen";pathogenFinder.crop="";selectEfficacyPathogen("phytophthora");pathogenFinder.query="zzz";render()');
+ assert.equal(run('finderMatches().length'),0,'the search matches nothing');
+ assert.match(el('#main').innerHTML,/搜索没有匹配的生物。[\s\S]{0,80}仍在评估：/,'the evidence card repeats the organism');
+ run('lang="en";render()');
+ assert.match(el('#main').innerHTML,/<div class="finder-echo"><b>No organism matched your search.<\/b> Still assessing:/);
+ run('pathogenFinder.query="";render()');
+ assert.doesNotMatch(el('#main').innerHTML,/finder-echo/,'and it goes when the search is cleared');
+ run('page="biocontrol";bioInit("rhizoctonia");bioState.search="zzz";render()');
+ assert.match(el('#main').innerHTML,/<div class="finder-echo"><b>No pathogen matched your search.<\/b> Still assessing:/,'the biological control screen does the same');
+ run('bioState.search="";render();page="fungicides";fungicideMode="pathogen";selectEfficacyPathogen("rhizoctonia");render()');
+ console.log('PASS: the other context is named by crop or disease, the Thai counts are right in 3 languages, one crop is one entry, and a failed search keeps the name over the evidence.');
+}
