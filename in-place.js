@@ -232,7 +232,7 @@ function detail(id,fromHistory=false){
  if(!fromHistory&&canStep()){if(!box.open)noteScroll();history.pushState({detail:profileStack.length+1,id},"")}
  foldFresh=true;try{body.innerHTML=profileHTML(m)}finally{foldFresh=false}
  localize(body);if(m.type!=="Virus")paintMicro($("#detailcanvas"),m,1,100,"natural",false);
- paintProfileBar();if(!box.open)box.showModal();
+ paintProfileBar();if(!box.open){holdPageWidth();box.showModal()}
  box.scrollTop=0;profileScrolled();$("#closedetail")?.focus?.({preventScroll:true});
 }
 function paintProfileBar(){
@@ -247,8 +247,21 @@ function profileBack(){
  body.replaceChildren(from.kept);profileNow=from.id;paintProfileBar();
  box.scrollTop=from.y;profileScrolled();$("#closedetail")?.focus?.({preventScroll:true});
 }
+/* A browser with a classic scrollbar takes it away while a profile covers the page, and the
+   page beneath grows by its width and re-wraps. The same width is kept as padding instead, so
+   nothing moves under the profile and the reader comes back to the line they left. A phone,
+   whose scrollbar floats over the page, has nothing to make up for. */
+function holdPageWidth(){
+ const root=document.documentElement;if(!root||!root.style)return;
+ const gutter=(window.innerWidth||0)-(root.clientWidth||0);
+ if(gutter>0)root.style.paddingRight=gutter+"px";
+}
+function releasePageWidth(){
+ const root=document.documentElement;if(root&&root.style)root.style.paddingRight="";
+}
 function shutProfile(){
  const box=$("#detail");if(box.open)box.close();
+ releasePageWidth();
  profileStack=[];profileNow="";$("#detailbody").innerHTML="";
  if(Math.abs((window.scrollY||0)-profileY)>1)window.scrollTo(0,profileY);
 }
@@ -274,7 +287,7 @@ function wireProfile(){
  $("#detailtop").addEventListener("click",()=>{box.scrollTop=0;profileScrolled();$("#closedetail").focus({preventScroll:true})});
  box.addEventListener("click",e=>{if(e.target===box)leaveProfile(Infinity)});
  box.addEventListener("cancel",e=>{e.preventDefault();leaveProfile(Infinity)});
- box.addEventListener("close",()=>{if(profileNow){const n=history.state?.detail||0;profileNow="";profileStack=[];if(n)history.go(-n)}});
+ box.addEventListener("close",()=>{releasePageWidth();if(profileNow){const n=history.state?.detail||0;profileNow="";profileStack=[];if(n)history.go(-n)}});
  box.addEventListener("scroll",profileScrolled,{passive:true});
  /* A reload lands on the page itself, not on a panel that is no longer open. */
  if(canStep()&&history.state?.detail)history.replaceState(null,"");
