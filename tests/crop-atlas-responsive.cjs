@@ -36,7 +36,7 @@ const base=process.env.APP_TEST_URL||'http://127.0.0.1:4179/';
    await tab.goto(base+'#encyclopedia');await tab.locator('#search').fill('Colletotrichum scovillei');
    const img=tab.locator('img[data-thumbnail="cscovillei"]');await img.waitFor();
    await img.evaluate(e=>e.decode());
-   assert.equal(await img.evaluate(e=>e.naturalWidth),400);
+   assert.equal(await img.evaluate(e=>e.naturalWidth),800,'the sharp schematic decoded');
    assert.equal(errors.length,0,errors.join('; '));
    console.log('PASS: '+width+'px across EN/BM/ZH, crop directory, evidence folds opening in place, new image decoding & no horizontal overflow');
    await ctx.close();

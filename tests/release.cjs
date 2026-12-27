@@ -87,7 +87,14 @@ async function main(){
  assert.equal(imageAssets.length,161);
  assert.equal(new Set(imageAssets).size,161);
  assert.ok(!scripts.some(f=>/thumbnail-images|virus-images|virus-morphology|crop-research.*thumbnails/.test(f)));
- for(const url of imageAssets){const [file,revision]=url.split('?v=');const data=fs.readFileSync(path.join(dir,file));assert.equal(data[0],255);assert.equal(data[1],216);assert.equal(revision,crypto.createHash('sha256').update(data).digest('hex').slice(0,16))}
+ /* The drawn schematics are WebP, the virus illustrations JPEG; each has to be a real picture
+    of its kind and carry the hash the page asks for. */
+ for(const url of imageAssets){
+  const [file,revision]=url.split('?v=');const data=fs.readFileSync(path.join(dir,file));
+  if(file.endsWith('.webp')){assert.equal(data.slice(0,4).toString('latin1'),'RIFF',file);assert.equal(data.slice(8,12).toString('latin1'),'WEBP',file)}
+  else{assert.equal(data[0],255,file);assert.equal(data[1],216,file)}
+  assert.equal(revision,crypto.createHash('sha256').update(data).digest('hex').slice(0,16))
+ }
  // Simulate service worker install, upgrade, article navigation, cache hits and full download.
  const scope='https://test.example/AgriMicro/',abs=u=>new URL(typeof u==='string'?u:u.url,scope).href;
  const h={},named=new Map(),requests=new Map();let online=true;
@@ -100,6 +107,7 @@ async function main(){
   if(!online)throw Error('offline');
   const pathname=new URL(url).pathname;
   if(pathname.endsWith('.jpg'))return new Response(new Uint8Array([255,216,255,217]),{headers:{'content-type':'image/jpeg'}});
+  if(pathname.endsWith('.webp'))return new Response(new Uint8Array([82,73,70,70]),{headers:{'content-type':'image/webp'}});
   return new Response(pathname.endsWith('index.html')?'network shell':'network response');
  };
  const sc=vm.createContext({self:{addEventListener(k,v){h[k]=v},skipWaiting:async()=>{},clients:{claim:async()=>{}},registration:{scope}},caches:stores,Request,Response,URL,fetch:fetchMock});

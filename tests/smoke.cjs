@@ -298,7 +298,7 @@ for(const [id,b64] of Object.entries(thumbnailData)){
 run('lang="zh";page="encyclopedia";filter="All";crop="All crops";query="";functionalFilter="All functions";render()');
 assert.equal((el('#microresults').innerHTML.match(/data-thumbnail="/g)||[]).length,12);
 assert.doesNotMatch(el('#microresults').innerHTML,/canvas data-micro|thumbnail-fallback|--atlas-/);
-assert.equal((el('#microresults').innerHTML.match(/src="thumbnails-v357\//g)||[]).length,12);
+assert.equal((el('#microresults').innerHTML.match(/src="thumbnails-v382\/[^"]*\.webp/g)||[]).length,12);
 assert.equal((el('#microresults').innerHTML.match(/loading="eager"/g)||[]).length,2);
 let visited=[];
 for(let n=1;n<=run('thumbPages');n++){run('thumbPage='+n+';updateResults()');for(const m of el('#microresults').innerHTML.matchAll(/data-thumbnail="([^"]+)"/g))visited.push(m[1])}
@@ -316,9 +316,24 @@ assert.match(run('microNameHTML(profileById("liberibacter"))'),/亚洲韧皮部�
 run('lang="ms";render()');assert.match(run('microThumbnail(profileById("prsv"))'),/Ilustrasi AI/);
 run('lang="en";render()');assert.match(run('microThumbnail(profileById("prsv"))'),/AI virion illustration/);
 assert.match(el('#region-label').textContent,/Tropical agriculture/);
-for(const [id,b64] of Object.entries(thumbnailData)){c.id=id;assert.deepEqual(fs.readFileSync(require("path").join(__dirname,"..","thumbnails-v357",id+".jpg")),Buffer.from(b64,"base64"));assert.doesNotMatch(run("microThumbnail(profileById(id))"),/src="data:image\/jpeg;base64,/)}
+/* Each schematic is a sharp WebP file on disk and a small JPEG kept inside the app for when
+   the file cannot be had; a card always asks for the file first. */
+for(const [id,b64] of Object.entries(thumbnailData)){
+ c.id=id;
+ const name=run("thumbnailFile(id)"),picture=fs.readFileSync(require("path").join(__dirname,"..",name));
+ if(name.endsWith(".webp")){
+  assert.equal(picture.slice(0,4).toString("latin1"),"RIFF","a WebP file for "+id);
+  assert.equal(picture.slice(8,12).toString("latin1"),"WEBP","a WebP file for "+id);
+ }else assert.equal(picture.slice(0,2).toString("hex"),"ffd8","a JPEG file for "+id);
+ assert.ok(picture.length>2000,"a drawn picture for "+id);
+ const kept=Buffer.from(b64,"base64");
+ assert.equal(kept.slice(0,2).toString("hex"),"ffd8","a JPEG kept inside the app for "+id);
+ assert.ok(kept.length>1200,"a real picture kept for "+id);
+ assert.doesNotMatch(run("microThumbnail(profileById(id))"),/src="data:image\/jpeg;base64,/);
+}
 console.log("PASS: all 153 independently encoded JPEGs; 13 bounded pages; complete Virus filter ("+viralIds.length+" entries), multilingual captions and names.");
 assert.match(run('microThumbnail(profileById("prsv"),"morphology",true,true)'),/\.jpg\?v=[0-9a-f]+&amp;retry=/);
+assert.match(run('microThumbnail(profileById("bacillus"),"morphology",true,true)'),/thumbnails-v382\/bacillus\.webp\?v=[0-9a-f]+&amp;retry=/);
 run('document.createElement=tag=>({dataset:{},setAttribute(){},getContext:()=>document.querySelector("#scope").getContext()});let recovered=null;let brokenImage={parentNode:{},dataset:{thumbnail:"prsv",source:"file"},alt:"Virus",replaceWith(node){recovered=node}};recoverThumbnail(brokenImage)');
 assert.equal(run('brokenImage.dataset.source'),'embedded');
 assert.match(run('brokenImage.src'),/^data:image\/jpeg;base64,/);
@@ -523,7 +538,7 @@ assert.match(el('#condition-results').innerHTML,/田间重点/);
 run('lang="ms";page="conditions";conditionCrop="Maize";conditionPart="Ear / cob";conditionQuery="";render()');
 assert.match(el('#condition-results').innerHTML,/Reput tongkol Fusarium/);
 assert.match(el('#condition-results').innerHTML,/fumonisin/);
-assert.ok(run('cropBatch2Ids.every(id=>microThumbnail(profileById(id)).includes("thumbnails-v357/"))'));
+assert.ok(run('cropBatch2Ids.every(id=>microThumbnail(profileById(id)).includes("thumbnails-v382/"))'));
 console.log('PASS: 23 new localized crop entries, 10 new offline morphology JPEGs, 13 new chemical observations, exact crop evidence links, non-target warnings, new anatomy filters, and source-backed field safeguards.');
 
 run('lang="en";page="conditions";conditionCrop="Papaya";conditionPart="Root";conditionQuery="";render()');
