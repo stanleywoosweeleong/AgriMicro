@@ -76,7 +76,9 @@ function finderPendingChoice(matches=finderCurrentMatches()){
  const m=profileById(moaPathogen);
  return Boolean(m)&&!matches.some(x=>x.id===m.id);
 }
-function moaDependentKey(){return finderPendingChoice()?"pending":moaPathogen+"\u0000"+efficacyIngredient;}
+/* The verdict on screen now follows the crop filter as well, so the filter belongs in the key
+   that decides whether the evidence card is rebuilt. */
+function moaDependentKey(){return finderPendingChoice()?"pending":[moaPathogen,efficacyIngredient,pathogenFinder.crop].join("\u0000");}
 /* The A–Z picker also changes when the matches do, even if the assessed organism does not. */
 function moaPickerKey(){return moaDependentKey()+"\u0000"+finderCurrentMatches().map(x=>x.id).join(",");}
 function finderPendingPanelHTML(){
@@ -132,6 +134,8 @@ function refreshFinderPicker(bind=true){
  const rest=$("#eff-picker-rest");
  if(!rest)return false;
  const m=profileById(moaPathogen)||microbes[0],a=ingredientEntry(efficacyIngredient)||ingredientCatalog()[0];
+ const count=$("#eff-record-count");
+ if(count)count.textContent=evidenceCountText(m);
  rest.innerHTML=evidencePickerRestHTML(m,a);
  localize(rest);
  if(bind)bindMoaDependent();

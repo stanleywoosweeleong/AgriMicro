@@ -54,7 +54,27 @@ const studyScopes={
  pvsyr:{tomspeck:"Tomato · bacterial speck"}
 };
 const studyScope=r=>studyScopes[r.pathogen]?.[r.source]||"Unclassified study context";
-const rotationState={pathogen:"",scope:"",first:"",second:""};
+const rotationState={pathogen:"",scope:"",first:"",second:"",syncedCrop:null};
+/* A study context is written "Crop · disease", so its crop is the part before the dot. */
+function scopeCropKey(scope){return finderCropKey(String(scope).split(" · ")[0]);}
+/* The crop filter above and the study context inside the card ask the same question, so the
+   filter opens the matching context where the organism has one. Where it has none, the context
+   is left alone and the card says plainly that the chosen crop has no record. A context the
+   reader picks by hand then stands until they change the filter again. */
+function filterCropScope(m){
+ const crop=typeof pathogenFinder==="object"?pathogenFinder.crop:"";
+ if(!crop)return "";
+ const matches=rotationContexts(m).filter(s=>scopeCropKey(s)===crop);
+ if(matches.length<2)return matches[0]||"";
+ /* Where one crop has several diseases on record, open the one that holds a record for the
+    ingredient being read, so the reader lands on something rather than on an empty context. */
+ const a=typeof ingredientEntry==="function"?ingredientEntry(efficacyIngredient):null;
+ return (a&&matches.find(s=>evidenceFor(m.id,a.name).some(r=>studyScope(r)===s)))||matches[0];
+}
+function filterCropUnstudied(m){
+ const crop=typeof pathogenFinder==="object"?pathogenFinder.crop:"";
+ return Boolean(crop)&&rotationContexts(m).length&&!filterCropScope(m)?crop:"";
+}
 function rotationContexts(m){return [...new Set(efficacyRows.filter(r=>r.pathogen===m.id).map(studyScope))].sort();}
 function scopedCandidates(m,scope){
  return ingredientCatalog().map(a=>{
@@ -68,7 +88,13 @@ function scopedCandidates(m,scope){
 }
 function initRotation(m){
  const scopes=rotationContexts(m);
- if(rotationState.pathogen!==m.id){rotationState.pathogen=m.id;rotationState.scope="";rotationState.first="";rotationState.second="";}
+ if(rotationState.pathogen!==m.id){rotationState.pathogen=m.id;rotationState.scope="";rotationState.first="";rotationState.second="";rotationState.syncedCrop=null;}
+ const crop=typeof pathogenFinder==="object"?pathogenFinder.crop:"";
+ if(rotationState.syncedCrop!==crop){
+  rotationState.syncedCrop=crop;
+  const wanted=filterCropScope(m);
+  if(wanted&&wanted!==rotationState.scope){rotationState.scope=wanted;rotationState.first="";rotationState.second="";}
+ }
  if(!scopes.includes(rotationState.scope)){
   // More documented choices first; alphabetic tie-break. Not an efficacy ranking.
   rotationState.scope=scopes.slice().sort((a,b)=>scopedCandidates(m,b).filter(x=>x.support&&!x.caution).length-scopedCandidates(m,a).filter(x=>x.support&&!x.caution).length||a.localeCompare(b))[0]||"";

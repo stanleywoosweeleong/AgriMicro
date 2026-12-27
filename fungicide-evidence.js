@@ -155,6 +155,24 @@ function pairState(m,a){
  if(m.type==="Fungus"&&scope==="Oomycete")return {kind:"offtarget",rows,positive:false};
  return {kind:"unknown",rows,positive:false};
 }
+/* What the badge should say for the crop and disease the reader has chosen. The pair's whole
+   record stays below, but a result from another crop never counts as support for this one, so
+   a context with no record of its own reads "not assessed" rather than borrowing a verdict. */
+function scopedEvidence(m,a,state){
+ const scope=typeof rotationState==="object"&&rotationState.pathogen===m.id?rotationState.scope:"";
+ if(!scope||!state.rows.length)return state;
+ const rows=state.rows.filter(r=>studyScope(r)===scope);
+ if(!rows.length)return {kind:"unknown",rows,positive:false,scope,empty:true};
+ const has=k=>rows.some(r=>r.kind===k);
+ const positive=["field","plant","lab","guidance"].some(has),caution=["limited","resistance"].some(has);
+ return {kind:positive&&caution?"mixed":has("resistance")?"resistance":has("limited")?"limited":has("field")?"field":has("plant")?"plant":has("lab")?"lab":"guidance",rows,positive,scope};
+}
+/* A warning recorded in another crop is never hidden by the scoped badge. */
+function cautionElsewhere(state,view){
+ if(view===state||["mixed","limited","resistance"].includes(view.kind))return "";
+ const row=state.rows.find(r=>["resistance","limited"].includes(r.kind));
+ return row?row.kind:"";
+}
 let efficacyIngredient="Dimethomorph", efficacyFilter="all";
 function evidenceBadge(kind){return '<span class="eff-badge '+evidenceKinds[kind][3]+'">'+esc(evidenceLabel(kind))+'</span>';}
 function setEvidenceIngredient(name){const a=ingredientEntry(name);if(a){efficacyIngredient=a.name;moaCode=a.group.code;}}
@@ -171,6 +189,7 @@ function selectEfficacyPathogen(id){
 }
 function evidenceSource(r){return '<a class="eff-source" href="'+esc(refs[r.source][1])+'" target="_blank" rel="noopener noreferrer">'+esc(refs[r.source][0])+' ↗</a>';}
 function pairExplanation(m,a,state){
+ if(state.empty)return t("No study for this exact ingredient is recorded in the crop and disease selected above. The observations below come from other crops, and a result in another crop does not establish control here.","Tiada kajian bagi perawis ini direkodkan dalam tanaman dan penyakit yang dipilih di atas. Pemerhatian di bawah datang daripada tanaman lain, dan keputusan tanaman lain tidak membuktikan kawalan di sini.","上方所选的作物与病害，本库没有该成分的研究记录。下方观察来自其他作物，其他作物的结果不能证明在此有效。");
  if(m.id==="phytophthora"&&a.group.code==="4"&&state.rows.length){
   return t("Biological target match — systemic phenylamides act on oomycete RNA synthesis. Control depends on isolate sensitivity. Metalaxyl-M (mefenoxam) is the enriched R-isomer of metalaxyl, not the same active-ingredient record. Both belong to FRAC 4, with cross-resistance; switching between them is not a rotation. Review crop-specific activity and resistance below.","Sasaran biologi sepadan — fenilamida sistemik bertindak pada sintesis RNA oomiset. Kawalan bergantung pada kepekaan isolat. Metalaxyl-M (mefenoxam) ialah isomer R diperkaya metalaxyl, bukan rekod perawis yang sama. Kedua-duanya FRAC 4 dengan rintangan silang; pertukaran antara keduanya bukan giliran. Semak aktiviti dan kerintangan mengikut tanaman di bawah.","生物靶点匹配——内吸性苯基酰胺作用于卵菌 RNA 合成。防效取决于分离株敏感性。精甲霜灵（metalaxyl-M / mefenoxam）是甲霜灵富集的 R 异构体，并非同一个有效成分记录。两者均属于 FRAC 4，存在交互抗性，互换不算轮换。请查看下方作物特定活性和抗药性。")+' '+evidenceSource({source:"fracphenylamide"});
  }
@@ -193,9 +212,15 @@ function pairExplanation(m,a,state){
  return t("Laboratory activity was observed. EC₅₀ is a measurement of sensitivity in that experiment, not a field rate, percent disease control or proof of orchard performance.","Aktiviti makmal diperhatikan. EC₅₀ ialah ukuran kerentanan eksperimen, bukan kadar ladang atau bukti kawalan di kebun.","已观察到实验室活性。EC₅₀ 是该试验的敏感性指标，不是田间用量、防效百分比或果园防效证明。");
 }
 function evidenceRowsHTML(rows){return rows.map(r=>'<div class="eff-observation">'+evidenceBadge(r.kind)+'<h3>'+esc(r.contextI18n?tr3(r.contextI18n):r.context)+'</h3><p>'+esc(r.findingI18n?tr3(r.findingI18n):r.finding)+'</p>'+evidenceSource(r)+'</div>').join('');}
-function evidencePickerHTML(m,a){
+/* The count belongs to the organism being assessed, so it is rebuilt with the rest of the
+   picker when a search changes that organism; otherwise it keeps the last one's number. */
+function evidenceCountText(m){
  const beneficial=isBeneficialTarget(m),records=ingredientCatalog().filter(x=>beneficial?protectionFor(m,x).length:evidenceFor(m.id,x.name).length);
- return '<section class="card eff-picker"><div class="eff-title"><div><h2>'+(beneficial?t("Check beneficial microbe compatibility","Semak keserasian mikrob bermanfaat","查询有益微生物相容性"):t("Find a fungicide by pathogen","Cari fungisid mengikut patogen","按病原查询杀菌剂"))+'</h2><p>'+(beneficial?t("Check possible non-target effects before choosing a fungicide.","Semak kemungkinan kesan bukan sasaran sebelum memilih fungisid.","选择杀菌剂前，查看潜在非靶标影响。"):t("Select an organism, then inspect evidence for the exact active ingredient.","Pilih organisma, kemudian semak bukti perawis aktif tertentu.","选择生物，再查看具体有效成分的证据。"))+'</p></div><span class="eff-count">'+records.length+' '+(beneficial?t("compatibility records (ingredients)","perawis dengan rekod keserasian","有相容性记录的成分"):t("documented ingredients","perawis dengan rekod","有记录的成分"))+'</span></div>'+finderControlsHTML(m)+'<div id="eff-picker-rest">'+evidencePickerRestHTML(m,a)+'</div></section>';
+ return records.length+' '+(beneficial?t("compatibility records (ingredients)","perawis dengan rekod keserasian","有相容性记录的成分"):t("documented ingredients","perawis dengan rekod","有记录的成分"));
+}
+function evidencePickerHTML(m,a){
+ const beneficial=isBeneficialTarget(m);
+ return '<section class="card eff-picker"><div class="eff-title"><div><h2>'+(beneficial?t("Check beneficial microbe compatibility","Semak keserasian mikrob bermanfaat","查询有益微生物相容性"):t("Find a fungicide by pathogen","Cari fungisid mengikut patogen","按病原查询杀菌剂"))+'</h2><p>'+(beneficial?t("Check possible non-target effects before choosing a fungicide.","Semak kemungkinan kesan bukan sasaran sebelum memilih fungisid.","选择杀菌剂前，查看潜在非靶标影响。"):t("Select an organism, then inspect evidence for the exact active ingredient.","Pilih organisma, kemudian semak bukti perawis aktif tertentu.","选择生物，再查看具体有效成分的证据。"))+'</p></div><span class="eff-count" id="eff-record-count">'+evidenceCountText(m)+'</span></div>'+finderControlsHTML(m)+'<div id="eff-picker-rest">'+evidencePickerRestHTML(m,a)+'</div></section>';
 }
 /* The selects, the target warning and the organism line all describe the assessed organism,
    so they are rebuilt whenever the search changes it, and withheld while it is unsettled. */
@@ -207,9 +232,10 @@ function evidencePickerRestHTML(m,a){
 }
 function evidenceDirectoryHTML(m){
  const available=ingredientCatalog().filter(a=>evidenceFor(m.id,a.name).length).map(a=>({a,s:pairState(m,a)}));
+ const scope=typeof rotationState==="object"&&rotationState.pathogen===m.id?rotationState.scope:"";
  const filters=[["all",t("All records","Semua rekod","全部记录")],["field",t("Field / plant","Ladang / tanaman","田间 / 植株")],["lab",t("Laboratory","Makmal","实验室")],["caution",t("Resistance / limits","Kerintangan / had","抗药性 / 局限")]];
  const matching=available.filter(({s})=>efficacyFilter==="all"||efficacyFilter==="field"&&s.rows.some(r=>["field","plant"].includes(r.kind))||efficacyFilter==="lab"&&s.rows.some(r=>r.kind==="lab")||efficacyFilter==="caution"&&s.rows.some(r=>["resistance","limited"].includes(r.kind)));
- return '<section class="card eff-directory"><h2>'+t("Documented ingredient matches","Rekod padanan perawis","有证据的成分匹配")+'</h2><p class="subtle">'+t("Alphabetical, not a ranking of efficacy. Select a row to inspect its findings.","Abjad, bukan kedudukan keberkesanan. Pilih baris untuk penemuan.","按字母排序，并非防效排名。选择条目查看结果。")+'</p>'+(available.length?'<div class="chips eff-filters">'+filters.map(([id,label])=>'<button data-eff-filter="'+id+'" class="chip '+(id===efficacyFilter?'active':'')+'" aria-pressed="'+(id===efficacyFilter)+'">'+label+'</button>').join('')+'</div><div class="eff-candidates">'+matching.map(({a,s})=>'<button class="eff-candidate '+(a.name===efficacyIngredient?'active':'')+'" data-eff-ingredient="'+esc(a.name)+'" aria-pressed="'+(a.name===efficacyIngredient)+'"><div><b>'+esc(a.name)+'</b><small>FRAC '+esc(a.group.code)+' · '+s.rows.length+' '+t("records","rekod","条记录")+'</small></div>'+evidenceBadge(s.kind)+'<span aria-hidden="true">›</span></button>').join('')+(matching.length?'':'<p class="empty">'+t("No records in this evidence category.","Tiada rekod dalam kategori ini.","此类别暂无记录。")+'</p>')+'</div>':'<div class="note">'+t("No exact ingredient records for this organism in the current register. Select any ingredient above to check whether the mechanism is mismatched or the pair is unassessed.","Tiada rekod perawis khusus. Pilih perawis untuk semak sasaran atau pasangan belum dinilai.","本库尚无该生物的具体成分记录。可选择成分查看靶点不匹配或尚未评估的状态。")+'</div>')+'</section>';
+ return '<section class="card eff-directory"><h2>'+t("Documented ingredient matches","Rekod padanan perawis","有证据的成分匹配")+'</h2><p class="subtle">'+t("Alphabetical, not a ranking of efficacy. Select a row to inspect its findings.","Abjad, bukan kedudukan keberkesanan. Pilih baris untuk penemuan.","按字母排序，并非防效排名。选择条目查看结果。")+'</p>'+(available.length?'<div class="chips eff-filters">'+filters.map(([id,label])=>'<button data-eff-filter="'+id+'" class="chip '+(id===efficacyFilter?'active':'')+'" aria-pressed="'+(id===efficacyFilter)+'">'+label+'</button>').join('')+'</div>'+(scope?'<p class="subtle eff-directory-scope">'+t("Each verdict below is for the crop and disease selected above: ","Setiap penilaian di bawah adalah untuk tanaman dan penyakit yang dipilih di atas: ","下列判定针对上方所选的作物与病害：")+esc(studyScopeDisplay(scope))+'</p>':'')+'<div class="eff-candidates">'+matching.map(({a,s})=>'<button class="eff-candidate '+(a.name===efficacyIngredient?'active':'')+'" data-eff-ingredient="'+esc(a.name)+'" aria-pressed="'+(a.name===efficacyIngredient)+'"><div><b>'+esc(a.name)+'</b><small>FRAC '+esc(a.group.code)+' · '+s.rows.length+' '+t("records","rekod","条记录")+'</small></div>'+evidenceBadge(scopedEvidence(m,a,s).kind)+'<span aria-hidden="true">›</span></button>').join('')+(matching.length?'':'<p class="empty">'+t("No records in this evidence category.","Tiada rekod dalam kategori ini.","此类别暂无记录。")+'</p>')+'</div>':'<div class="note">'+t("No exact ingredient records for this organism in the current register. Select any ingredient above to check whether the mechanism is mismatched or the pair is unassessed.","Tiada rekod perawis khusus. Pilih perawis untuk semak sasaran atau pasangan belum dinilai.","本库尚无该生物的具体成分记录。可选择成分查看靶点不匹配或尚未评估的状态。")+'</div>')+'</section>';
 }
 function durianMixtureNote(m,a){
  if(!a||m.id!=="phytophthora"||!["azoxystrobin","oxathiapiprolin"].includes(a.name.toLowerCase()))return "";
@@ -218,7 +244,10 @@ function durianMixtureNote(m,a){
 function efficacyPanel(m,a,state){
  let extra='';
  if(pathogenCautions[m.id])extra='<div class="eff-alert"><b>'+t("Important disease-level limitation","Had penting peringkat penyakit","重要的病害层面局限")+'</b><p>'+esc(pathogenCautions[m.id].text)+'</p>'+evidenceSource(pathogenCautions[m.id])+'</div>';
- return '<section class="card eff-summary" id="eff-summary"><div class="eff-title"><div><h2>'+esc(a.name)+' <span class="subtle">/ FRAC '+esc(a.group.code)+'</span></h2><p>'+organismHTML(m)+'</p></div>'+evidenceBadge(state.kind)+'</div>'+selectedStudyBanner(m,a,state)+'<p>'+pairExplanation(m,a,state)+'</p>'+durianMixtureNote(m,a)+extra+(state.rows.length?'<h3>'+t("Evidence observations","Pemerhatian bukti","证据观察")+'</h3><div class="eff-observations">'+evidenceRowsHTML(state.rows.slice().sort((x,y)=>Number(studyScope(y)===rotationState.scope)-Number(studyScope(x)===rotationState.scope)))+'</div>':'')+collateralImpactHTML(a)+rotationPanel(m,a,state)+bioBridgeHTML(m)+
+ /* The badge answers the crop and disease on screen, not the pair's whole file. */
+ const view=scopedEvidence(m,a,state),warn=cautionElsewhere(state,view);
+ const badges='<div class="eff-title-badges">'+evidenceBadge(view.kind)+(warn?evidenceBadge(warn)+'<span class="eff-badge-note">'+t("in another crop","dalam tanaman lain","来自其他作物")+'</span>':'')+'</div>';
+ return '<section class="card eff-summary" id="eff-summary"><div class="eff-title"><div><h2>'+esc(a.name)+' <span class="subtle">/ FRAC '+esc(a.group.code)+'</span></h2><p>'+organismHTML(m)+'</p></div>'+badges+'</div>'+selectedStudyBanner(m,a,state)+'<p>'+pairExplanation(m,a,view)+'</p>'+durianMixtureNote(m,a)+extra+(state.rows.length?'<h3>'+t("Evidence observations","Pemerhatian bukti","证据观察")+'</h3><div class="eff-observations">'+evidenceRowsHTML(state.rows.slice().sort((x,y)=>Number(studyScope(y)===rotationState.scope)-Number(studyScope(x)===rotationState.scope)))+'</div>':'')+collateralImpactHTML(a)+rotationPanel(m,a,state)+bioBridgeHTML(m)+
  '<div class="eff-reg"><b>'+t("Malaysia registration: not verified","Pendaftaran Malaysia: belum disahkan","马来西亚登记：未核实")+'</b><p>'+t("Check the exact product, crop, disease and current approved label in SISMARP before use. This register is not a spray prescription.","Semak produk, tanaman, penyakit dan label diluluskan dalam SISMARP sebelum guna. Ini bukan preskripsi semburan.","使用前在 SISMARP 核实具体产品、作物、病害和现行标签。本库不是用药处方。")+'</p><a href="'+esc(refs.sismarp[1])+'" target="_blank" rel="noopener noreferrer">'+t("Open Malaysia DOA SISMARP","Buka SISMARP Jabatan Pertanian","打开马来西亚农业局 SISMARP")+' ↗</a></div>'+
 
  (m.id==="phytophthora"&&["Metalaxyl","Mancozeb","Fosetyl-Al"].some(x=>x===a.name)?'<details class="eff-related"><summary>'+t("Related field evidence (not species-confirmed here)","Bukti ladang berkaitan (spesies belum disahkan)","相关田间证据（此处未确认物种）")+'</summary>'+relatedDurian.map(r=>'<p>'+esc(r.contextI18n?tr3(r.contextI18n):r.context)+': '+esc(r.findingI18n?tr3(r.findingI18n):r.finding)+'</p>'+evidenceSource(r)).join('')+'</details>':'')+'</section>';

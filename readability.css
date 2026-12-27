@@ -419,6 +419,14 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px
 .eff-scope-context select{width:100%;max-width:100%;min-width:0}
 .eff-scope-context p{margin:9px 0}
 .atlas-scope-badges{display:flex;gap:6px;flex-wrap:wrap}
+/* A context with no record of its own is marked, so the studies below it are read as another
+   crop's and not as support for the one chosen. */
+.eff-scope-context.warn{background:#fbf1ec;border-color:#ddb3a4}
+.eff-scope-filter{font-weight:650}
+.eff-scope-from{overflow-wrap:anywhere}
+.eff-directory-scope{margin:0 0 10px}
+.eff-title-badges{display:flex;align-items:center;gap:7px;flex-wrap:wrap;max-width:100%}
+.eff-badge-note{font-size:1rem;font-weight:650;color:#5a4a3a}
 @media(max-width:640px){.atlas-audit-grid{grid-template-columns:1fr}}
 
 /* Release hardening: keyboard entry point, focus destination and public information. */

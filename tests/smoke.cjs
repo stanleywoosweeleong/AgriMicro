@@ -554,3 +554,35 @@ console.log("PASS: scoped research records unfold inside the condition explorer.
  }
  console.log('PASS: no control outside the bar, its list and the side menu opens another screen; '+folds+' folds have contents in 3 languages.');
 }
+
+// v3.6.67: the crop a reader filters for decides what the verdict is about. A rice field trial
+// must never read as support for durian, and the badge must follow the crop, not the whole file.
+{
+ const titleBadges=()=>(el('#main').innerHTML.match(/<div class="eff-title-badges">(.*?)<\/div>/s)||[,''])[1];
+ run('lang="en";page="fungicides";fungicideMode="pathogen";pathogenFinder.query="";pathogenFinder.scope="pathogens";pathogenFinder.crop="durian";selectEfficacyPathogen("rhizoctonia");setEvidenceIngredient("Azoxystrobin");render()');
+ assert.equal(run('rotationState.scope'),'Durian · Rhizoctonia foliar blight','the crop filter opens the durian context');
+ assert.match(titleBadges(),/Not assessed/,'no durian record, so no verdict is borrowed from rice');
+ assert.doesNotMatch(titleBadges(),/Field trial support/);
+ assert.match(el('#main').innerHTML,/No study for this exact ingredient is recorded in the crop and disease selected above/);
+ assert.match(el('#main').innerHTML,/The observations below come from: Rice · sheath blight/);
+ assert.match(el('#main').innerHTML,/Rice sheath blight · Louisiana/,'the rice study itself stays on the page, named as rice');
+ // The same pair with no crop filter still reports the register's own verdict.
+ run('pathogenFinder.crop="";rotationState.scope="Rice · sheath blight";render()');
+ assert.match(titleBadges(),/Field trial support/);
+ // An ingredient that does have a durian record keeps its own verdict in the durian context.
+ run('pathogenFinder.crop="durian";rotationState.syncedCrop=null;setEvidenceIngredient("Carbendazim");render()');
+ assert.equal(run('rotationState.scope'),'Durian · Rhizoctonia foliar blight');
+ assert.match(titleBadges(),/Extension \/ use context/);
+ assert.match(el('#main').innerHTML,/Malaysia · historical DOA crop guide/);
+ // A warning recorded in another crop is still shown beside the scoped verdict.
+ run('setEvidenceIngredient("Validamycin A");render()');
+ assert.match(titleBadges(),/Resistance documented|Mixed evidence/);
+ assert.match(titleBadges(),/in another crop/);
+ // The ingredient count belongs to the organism on screen, not to the one assessed before it.
+ assert.equal(run('evidenceCountText(profileById("rhizoctonia"))'),'11 documented ingredients');
+ assert.equal(run('evidenceCountText(profileById("phytophthora"))'),'15 documented ingredients');
+ run('pathogenFinder.crop="";moaPathogen="phytophthora";render();moaPathogen="rhizoctonia";refreshFinderPicker(false)');
+ assert.equal(el('#eff-record-count').textContent,'11 documented ingredients','the count follows the search');
+ run('pathogenFinder.query="";pathogenFinder.crop="";rotationState.syncedCrop=null;selectEfficacyPathogen("rhizoctonia");render()');
+ console.log('PASS: the verdict follows the crop filter, other crops are named as other crops, and the ingredient count follows the organism.');
+}
