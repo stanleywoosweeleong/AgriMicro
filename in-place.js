@@ -110,8 +110,17 @@ function modelFoldHTML(id){
  slider("yaw",t("Orbit / yaw","Putaran / yaw","水平旋转"),-180,180,1,35)+slider("pitch",t("Tilt / pitch","Condong / pitch","垂直倾斜"),-80,80,1,-15)+slider("size",t("Model zoom","Zum model","模型缩放"),.65,1.5,.05,1);
 }
 const foldView=(box,key,fallback)=>{const n=box.querySelector('[data-fold-view="'+key+'"]');return n?+n.value:fallback};
+/* A picture is drawn at the size the screen gives it, so a wide phone gets a wide drawing
+   rather than a fixed 800x560 bitmap squeezed into whatever box is left. */
+function sizeFoldCanvas(cv){
+ const rect=cv.getBoundingClientRect?.();if(!rect||!rect.width||!rect.height)return;
+ const ratio=Math.min(2,(typeof window==="object"&&window.devicePixelRatio)||1);
+ const w=Math.max(200,Math.round(rect.width*ratio)),h=Math.max(200,Math.round(rect.height*ratio));
+ if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+}
 function drawFoldCanvas(cv){
  const box=cv.closest(".fold-body"),m=profileById(cv.dataset.organism);if(!box||!m)return;
+ sizeFoldCanvas(cv);
  if(cv.dataset.foldCanvas==="model")drawModel(cv,m,{yaw:foldView(box,"yaw",35),pitch:foldView(box,"pitch",-15),zoom:foldView(box,"size",1),labels:true});
  else {
   const z=foldView(box,"zoom",1);

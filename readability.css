@@ -152,7 +152,10 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px
   .compare-table th:first-child { width: 138px; }
 }
 @media (max-width: 650px) {
-  :root { --read-size: 1.0625rem; --small-size: .9375rem; }
+  /* A phone is where he reads, so the smaller print keeps the app's own 17px here too:
+     this line used to drop it to 15px, which made the badge and the scientific name on a
+     profile the smallest words in the app. */
+  :root { --read-size: 1.0625rem; --small-size: 1.0625rem; }
   main { padding: 20px 16px max(32px, env(safe-area-inset-bottom)); }
   .cards,.gloss-grid,.condition-grid,.moa-group-grid { grid-template-columns: minmax(0,1fr); gap: 14px; }
   .microcard canvas { height: 155px; }
@@ -479,3 +482,18 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px
 /* A picture the width of the screen must not trap a finger: a sideways drag turns the model,
    an up-and-down drag scrolls the page, and the sliders still tilt it. */
 #model-canvas,.fold-body canvas[data-fold-canvas="model"]{touch-action:pan-y}
+
+
+/* A picture box on a phone is one shade with the drawing inside it: the frame around the canvas
+   made a second rectangle and took width the drawing could have used. The words keep the inset. */
+@media(max-width:650px){
+ /* The picture at the head of a profile, and a virus profile's illustrations, reach both
+    edges like the pictures in the folds. These sit here, after the rules that give the
+    figure its own margin, so they are the ones that count. */
+ #detail .detailvisual,#detailbody .micro-thumbnail,#detailbody .virus-profile-visual .micro-thumbnail{margin:0 -12px 10px;border-radius:0;max-width:none;width:calc(100% + 24px)}
+ #detail .micro-thumbnail figcaption{padding-inline:12px}
+ .visual{padding:0;background:#142a22}
+ .visual .caption{padding:8px 12px 10px}
+ .micro-model-labels{padding:0 12px 10px}
+ .micro-view canvas,.scene-visual canvas{border-radius:9px 9px 0 0}
+}

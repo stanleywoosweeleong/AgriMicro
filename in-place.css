@@ -71,9 +71,28 @@
 .profile-actions { margin-top: 16px; }
 .detailname { min-width: 0; margin-right: auto; font-size: 1.0625rem; font-weight: 750; line-height: 1.25; color: #14382d; overflow-wrap: anywhere; }
 @media (max-width: 740px) {
-  /* A narrow phone gives the words nearly the whole width. */
-  #detail { width: calc(100vw - 12px); max-width: none; max-height: 94vh; max-height: 94dvh; padding: 0 14px 18px; }
-  .detailbar { margin: 0 -14px 10px; padding: 8px 10px 8px 14px; }
+  /* A profile takes the whole phone: no grey band around it, and the pictures inside run from
+     edge to edge instead of sitting inside the sheet, the fold and the picture box in turn.
+     The top and bottom insets keep the words clear of the status bar and the home indicator. */
+  #detail {
+    width: 100vw; max-width: none; height: 100vh; height: 100dvh; max-height: none; inset: 0; margin: 0;
+    border: 0; border-radius: 0;
+    padding: env(safe-area-inset-top, 0px) 12px calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+  /* The bar is shorter, but both of its buttons stay a 44px target for a finger. */
+  .detailbar { margin: 0 -12px 8px; padding: 4px 8px 4px 12px; min-height: 52px; }
+  .detailback { min-height: 44px; padding: 4px 10px 4px 8px; }
+  .detailbar .close { height: 44px; }
+  #detail .fold { margin-inline: -12px; border-left: 0; border-right: 0; border-radius: 0; }
+  #detail .fold > summary { padding-inline: 12px; border-radius: 0; }
+  #detail .fold-body { padding: 10px 12px; }
+  #detail .fold .fold > .fold-body { padding: 10px 12px; }
+  /* The picture itself goes to both edges of the screen; its words keep the body's margin. */
+  #detail .fold-body .visual { margin-inline: -12px; border-radius: 0; }
+  #detail .fold-body .visual .caption, #detail .fold-body .visual .micro-model-labels { padding-inline: 12px; }
+  #detail .fold-body canvas[data-fold-canvas] { aspect-ratio: 1 / 1; border-radius: 0; }
+  /* Jump to top rides at the lower right, so a row that reaches the corner leaves it free. */
+  #detail .fold-body .control { padding-right: 56px; }
 }
 
 /* ---- Jump to top, at the lower right. ---- */
