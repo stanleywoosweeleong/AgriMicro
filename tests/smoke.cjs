@@ -704,7 +704,9 @@ console.log("PASS: scoped research records unfold inside the condition explorer.
  assert.equal(run('otherContextWords("Tomato · grey mould",pairState(profileById("botrytis"),ingredientEntry("Boscalid")).rows.filter(r=>studyScope(r)!=="Tomato · grey mould"))'),'study');
  assert.match(el('#main').innerHTML,/<span class="eff-badge-note">in another study of this crop and disease<\/span>/);
  assert.match(el('#main').innerHTML,/The observations below are from another study of the same crop and disease/);
+ assert.match(el('#main').innerHTML,/The other records are from another study of the same crop and disease, under its own conditions/,'the study banner says it too');
  assert.doesNotMatch(el('#main').innerHTML,/in another disease on this crop/);
+ assert.doesNotMatch(el('#main').innerHTML,/Results from other crops do not establish effectiveness here/,'and never calls the same crop another crop');
  run('lang="zh";render()');
  assert.match(el('#main').innerHTML,/来自该作物该病害的其他研究/);
  run('lang="en";rotationState.scope="Tomato/strawberry · grey mould (mixed hosts)";render()');

@@ -197,6 +197,7 @@ run(`
   return {kind:view.kind,caution:view.caution||"",
    note:(card.match(/<span class="eff-badge-note">([^<]*)<\\/span>/)||[,""])[1],
    explanation:view.empty?pairExplanation(m,a,view):"",
+   banner:(selectedStudyBanner(m,a,s).match(/<p><b>([^<]*)<\\/b><\\/p>/)||[,""])[1],
    others:(view.others||[]).map(r=>studyScope(r))};
  };
  globalThis.__row=function(organism,crop,language){
@@ -221,7 +222,7 @@ for(const h of headings){
   faults.push({kind:"study-heading-names-another-crop",organism:h.pathogen,ingredient:h.ingredient,source:h.source,heading:h.heading,scope:h.scope,missing:crop});
 }
 
-const wording={study:["in another study of this crop and disease","another study of the same crop and disease"],disease:["in another disease on this crop","another disease on the same crop"],crop:["in another crop","come from other crops"]};
+const wording={study:["in another study of this crop and disease","another study of the same crop and disease"],disease:["in another disease on this crop","another disease on the same crop","another disease on this crop does not establish"],crop:["in another crop","come from other crops","Results from other crops do not establish"]};
 for(const organism of organisms){
  const contexts=JSON.parse(run(`JSON.stringify(rotationContexts(profileById(${JSON.stringify(organism)})))`));
  const ingredients=JSON.parse(run(`JSON.stringify(ingredientCatalog().filter(a=>evidenceFor(${JSON.stringify(organism)},a.name).length).map(a=>a.name))`));
@@ -234,7 +235,7 @@ for(const organism of organisms){
   const otherCrops=r.others.map(s=>JSON.parse(run(`JSON.stringify(scopeCropKeys(${JSON.stringify(s)}))`)));
   const otherDiseases=r.others.map(diseaseKey);
   const expect=!otherCrops.every(k=>k.some(x=>crops.includes(x)))?"crop":otherDiseases.every(d=>d===disease)?"study":"disease";
-  for(const text of [r.note,r.explanation]){
+  for(const text of [r.note,r.explanation,r.banner]){
    if(!text)continue;
    for(const [kind,phrases] of Object.entries(wording))
     if(kind!==expect&&phrases.some(p=>text.includes(p)))
