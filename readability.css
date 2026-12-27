@@ -52,7 +52,7 @@ nav button.active { font-weight: 700; }
 .topright { flex-shrink: 0; }
 header { min-height: 74px; height: auto; padding-top: 12px; padding-bottom: 12px; gap: 12px; }
 .shell { grid-template-columns: 266px minmax(0, 1fr); }
-aside { padding-left: 15px; padding-right: 15px; }
+#sidebar { padding-left: 15px; padding-right: 15px; }
 button,input,select,textarea { font-family: inherit; }
 button { font-weight: var(--medium-weight); }
 input,select,textarea { font-size: 1.0625rem; line-height: 1.4; min-width: 0; }

@@ -2,8 +2,9 @@
    Below 901px this replaces the side menu; above it nothing here shows. */
 .bnav, .phone-brand { display: none; }
 @media (max-width: 900px) {
-  /* One navigation per screen size. */
-  aside { display: none; }
+  /* One navigation per screen size. The sidebar is named, because three notes in the app are
+     written as <aside> too and have to stay on the screen. */
+  #sidebar { display: none; }
   html { scroll-padding-bottom: calc(var(--bnav-h, 70px) + 12px); }
   body { padding-bottom: var(--bnav-h, 70px); }
   /* The bar names the screen, so the header carries the app's name and scrolls away with the page. */

@@ -804,3 +804,31 @@ console.log("PASS: scoped research records unfold inside the condition explorer.
  assert.match(fold,/data-fold-view="zoom"/);
  console.log('PASS: the focus control is gone from every microscope view and the screen title stands alone.');
 }
+
+/* The sidebar is styled by its own id, never as the bare <aside> element. Three notes in the
+   app are written as <aside> — the beneficial-microbe warning, the crop field note and the
+   related mixture note — and the sidebar's rules gave the warning a full screen of height, a
+   squashed icon and the sidebar's z-index, while phone-nav.css hid the other two outright. */
+{
+ const path=require("path"),root=path.join(__dirname,"..");
+ const sheets=fs.readdirSync(root).filter(f=>f.endsWith(".css"));
+ assert.ok(sheets.length>=6,"the stylesheets are read");
+ const loose=[];
+ for(const sheet of sheets){
+  const css=fs.readFileSync(path.join(root,sheet),"utf8").replace(/\/\*[\s\S]*?\*\//g,"");
+  for(const block of css.split("}")){
+   const selector=block.split("{")[0];
+   if(!selector||block.indexOf("{")<0)continue;
+   for(const one of selector.split(",")){
+    /* aside.note or aside[data-x] is about one kind of box; a bare aside is about all of them. */
+    if(/(^|[\s>+~])aside(?![\w.#:[-])/.test(one.trim()))loose.push(sheet+": "+one.trim().slice(0,60));
+   }
+  }
+ }
+ assert.deepEqual(loose,[],"a stylesheet styles the bare <aside> element");
+ const sidebar=fs.readFileSync(path.join(root,"style.css"),"utf8");
+ assert.match(sidebar,/#sidebar\{background:var\(--side\)/,"the sidebar is styled by its id");
+ assert.match(fs.readFileSync(path.join(root,"phone-nav.css"),"utf8"),/#sidebar \{ display: none; \}/,"and hidden by its id on a phone");
+ assert.match(fs.readFileSync(path.join(root,"index.html"),"utf8"),/<aside id="sidebar"/,"the sidebar carries that id");
+ console.log("PASS: only the sidebar itself wears the sidebar's styling, so the notes written as <aside> keep their own shape.");
+}
