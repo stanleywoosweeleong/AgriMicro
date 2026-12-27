@@ -227,10 +227,14 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px
 }
 #infection-stage-count { font-weight: 700; color: #195d49; font-variant-numeric: tabular-nums; }
 @media (max-width: 600px) {
-  /* Two stages side by side only while a stage's name still fits in its half: at the largest
-     text size the Malay names were cut off. Below that they take a row each. */
-  .timeline-panel .phase-labels { display: grid; grid-template-columns: repeat(auto-fit,minmax(168px,1fr)); }
+  /* Two stages side by side only where a stage's name still fits in its half: at the largest
+     text size the Malay names were cut off on a narrow phone. The width where they split is
+     fixed rather than fitted, so a scrollbar appearing or going does not reflow the page. */
+  .timeline-panel .phase-labels { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
   .timeline-panel .phase-pill { width: 100%; padding: 9px 10px; border-radius: 16px; }
+}
+@media (max-width: 429px) {
+  .timeline-panel .phase-labels { grid-template-columns: minmax(0,1fr); }
 }
 @media (forced-colors: active) {
   .timeline-panel .phase-pill[aria-pressed="true"] { border: 3px solid Highlight; }
@@ -530,3 +534,4 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px
  .colour-mode-switch>.colour-mode-btn{flex:1 1 140px;min-width:min-content}
 }
 .to-top-away{opacity:0;pointer-events:none}
+
