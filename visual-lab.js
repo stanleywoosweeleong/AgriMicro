@@ -41,7 +41,9 @@ function projectPoint(p,w,h,yaw,pitch,z){
 let modelGeometry=[],modelLastId="";
 /* Draws the microscope screen's model, or the one unfolded inside a profile. */
 function drawModel(cv=$("#model-canvas"),m=profileById(selected)||microbes[0],view={yaw:modelYaw,pitch:modelPitch,zoom:modelZoom,labels:modelLabels}){
- if(!cv)return;const c=cv.getContext("2d"),w=cv.width,h=cv.height;
+ if(!cv)return;
+ if(typeof fitCanvasToBox==="function")fitCanvasToBox(cv);
+ const c=cv.getContext("2d"),w=cv.width,h=cv.height;
  if(modelLastId!==m.id){modelGeometry=makeGeometry(m);modelLastId=m.id}
  const g=c.createRadialGradient(w*.5,h*.35,15,w*.5,h*.5,w*.7);g.addColorStop(0,"#36564b");g.addColorStop(1,"#102820");c.fillStyle=g;c.fillRect(0,0,w,h);
  // Reference orbit, deliberately no unit scale.

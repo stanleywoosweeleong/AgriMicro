@@ -30,6 +30,27 @@ const openFold=`window.openProfileFold=function(n){
  const f=[...document.querySelectorAll('#detail details.fold')][n];
  if(f&&!f.open){f.open=true;f.dispatchEvent(new Event('toggle'))}
 }`;
+/* Jump to top floats at the lower right and the page bar sits at the foot of the screen.
+   Neither may come to rest on a slider or a button, so the page is read at its end too. */
+const readFoot=()=>{
+ const sheet=document.querySelector('#detail[open]');
+ const root=sheet||document;
+ const floats=[sheet?sheet.querySelector('.detailtop'):document.querySelector('.page-top'),document.querySelector('.phone-nav,.bottom-nav,nav[aria-label]')].filter(Boolean);
+ const covered=[];
+ for(const float of floats){
+  if(float.hidden)continue;
+  const f=float.getBoundingClientRect();
+  if(!f.width||!f.height)continue;
+  for(const control of root.querySelectorAll('input[type="range"],button,select,a[href]')){
+   if(float===control||float.contains(control))continue;
+   const r=control.getBoundingClientRect();
+   if(!r.width||!r.height||r.bottom<0||r.top>window.innerHeight)continue;
+   if(!(r.right<=f.left+1||r.left>=f.right-1||r.bottom<=f.top+1||r.top>=f.bottom-1))
+    covered.push((control.getAttribute('aria-label')||control.className||control.tagName).slice(0,30));
+  }
+ }
+ return [...new Set(covered)];
+};
 const read=()=>{
  const out=[],seen=new Set();
  /* While a profile is open it covers the page, so only its own pictures are read. */
@@ -53,7 +74,7 @@ const read=()=>{
   out.push({id,width:box.width,holder:room.getBoundingClientRect().width,touch:getComputedStyle(canvas).touchAction,words});
  }
  const bar=sheet?sheet.querySelector('.detailbar'):null;
- const jump=sheet?sheet.querySelector('.detailtop'):null;
+ const jump=sheet?sheet.querySelector('.detailtop'):document.querySelector('.page-top');
  const covered=[];
  if(jump&&!jump.hidden){
   const j=jump.getBoundingClientRect();
@@ -83,6 +104,7 @@ const read=()=>{
     await tab.goto(BASE+'/index.html#microscope',{waitUntil:'load'});
     await tab.waitForTimeout(700);
     await tab.evaluate(openFold);
+    await tab.evaluate(`window.readFoot=${readFoot.toString()}`);
     for(const [name,setup] of screens){
      const where=`${name} · ${width}px · ${language} · ${textSize}`;
      checked++;
@@ -112,6 +134,16 @@ const read=()=>{
       if(state.sheet.bar>58)faults.push(where+': the profile title bar is '+Math.round(state.sheet.bar)+'px tall');
      }
      for(const control of state.covered)faults.push(where+': jump to top covers '+control);
+     /* The same screen read again at its foot, where the floating button and the page bar are.
+        A profile is left out here: it covers the page, so what lies behind it reads as hidden
+        under the sheet, and tests/in-place.html?profile already checks its own button. */
+     let foot=[];
+     if(!name.startsWith('profile'))try{
+      await tab.evaluate(()=>{const sheet=document.querySelector('#detail[open]');(sheet||window).scrollTo?.(0,(sheet||document.documentElement).scrollHeight);if(sheet)sheet.scrollTop=sheet.scrollHeight});
+      await tab.waitForTimeout(220);foot=await tab.evaluate(()=>window.readFoot());
+      await tab.evaluate(()=>{const sheet=document.querySelector('#detail[open]');if(sheet)sheet.scrollTop=0;else window.scrollTo(0,0)});
+     }catch(err){faults.push(where+': the foot of the screen would not read — '+String(err.message||err).split('\n')[0])}
+     for(const control of foot)faults.push(where+': something floating covers '+control+' at the foot');
      if(errors.length)faults.push(where+': page error '+errors[0]);
     }
     await context.close();
@@ -121,7 +153,7 @@ const read=()=>{
  await browser.close();
  console.log('Looked at '+checked+' screen states at phone width.');
  if(faults.length){
-  const kind=f=>f.includes('lies over')?'words over a drawing':f.includes('px under')?'text under 17px':f.includes('is cut off')?'a label cut off':f.includes('mode button')?'a mode button under 17px':f.includes('swallows')?'a picture that swallows a scroll':f.includes('only')?'a picture given half the width':f.includes('would not draw')?'a screen that would not draw':f.includes('of the screen')?'a picture or sheet short of the screen':f.includes('title bar is')?'a tall title bar':f.includes('jump to top covers')?'jump to top over a control':f.includes('sideways')?'the page scrolling sideways':'other';
+  const kind=f=>f.includes('lies over')?'words over a drawing':f.includes('px under')?'text under 17px':f.includes('is cut off')?'a label cut off':f.includes('mode button')?'a mode button under 17px':f.includes('swallows')?'a picture that swallows a scroll':f.includes('only')?'a picture given half the width':f.includes('would not draw')?'a screen that would not draw':f.includes('of the screen')?'a picture or sheet short of the screen':f.includes('title bar is')?'a tall title bar':f.includes('jump to top covers')?'jump to top over a control':f.includes('at the foot')?'something floating over a control':f.includes('would not read')?'a screen that would not read':f.includes('sideways')?'the page scrolling sideways':'other';
   const counts={};faults.forEach(f=>{const k=kind(f);counts[k]=(counts[k]||0)+1});
   console.log('Faults: '+faults.length+' — '+JSON.stringify(counts));
   faults.slice(0,12).forEach(f=>console.log(' - '+f));

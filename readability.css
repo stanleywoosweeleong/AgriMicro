@@ -497,3 +497,31 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px
  .micro-model-labels{padding:0 12px 10px}
  .micro-view canvas,.scene-visual canvas{border-radius:9px 9px 0 0}
 }
+
+/* The microscope screen gives its pictures the whole width, the way a profile does. The
+   drawing is what this screen is for, so the words above it are kept tight and the picture
+   starts higher up the page. */
+@media(max-width:650px){
+ .intro{margin-bottom:16px}
+ .microscopy-toolbar{padding:10px;margin-bottom:12px}
+ .micro-selector label{margin-bottom:4px}
+ .micro-mode-switch{margin-top:8px}
+ .microscopy-workspace .visual{margin-inline:-16px;border-radius:0}
+ .microscopy-workspace .visual .caption,.microscopy-workspace .micro-model-labels{padding-inline:16px}
+ /* One picture at a time can be as wide as it is tall, so the circle and the model have the
+    screen's whole width. Side by side keeps the wider shape, because a square picture there
+    would take a screen each and the two could no longer be compared. */
+ .micro-single .micro-view canvas{aspect-ratio:1/1}
+ /* The mode buttons name the view and the caption under the picture says what it is, so the
+    pane's own heading only pushed the picture down. It stays for a screen reader. */
+ .micro-single .micro-pane>h2{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+
+/* Jump to top rides at the lower right of a phone, so a row of controls keeps that corner
+   free: a slider or a button under the floating button cannot be used. */
+@media(max-width:650px){
+ .control,.micro-model-actions,.steps{padding-right:56px}
+ .micro-model-actions{flex-wrap:wrap}
+ /* A reference link is a row for a thumb as well, so it ends before that corner. */
+ .refline a,.reference a,.sources a,.eff-source,.rotation-registration a,.eff-reg a,.bio-reg a{margin-right:56px}
+}
