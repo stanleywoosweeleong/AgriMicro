@@ -39,6 +39,9 @@ const readFoot=()=>{
  const covered=[];
  for(const float of floats){
   if(float.hidden)continue;
+  /* Jump to top steps aside, and waits out of sight where a screen is all controls. */
+  const shown=getComputedStyle(float);
+  if(shown.opacity==='0'||shown.pointerEvents==='none'||shown.visibility==='hidden')continue;
   const f=float.getBoundingClientRect();
   if(!f.width||!f.height)continue;
   for(const control of root.querySelectorAll('input[type="range"],button,select,a[href]')){
@@ -86,7 +89,29 @@ const read=()=>{
     covered.push((control.getAttribute('aria-label')||control.className||control.tagName).slice(0,30));
   }
  }
- return {canvases:out,overflow:document.documentElement.scrollWidth>window.innerWidth,
+ /* A button's word must not break in the middle, and no button may be cut off. */
+ const buttons=[];
+ for(const button of root.querySelectorAll('button,.btn,.step')){
+  const r=button.getBoundingClientRect();
+  if(!r.width||!r.height)continue;
+  const label=button.textContent.trim().slice(0,24);
+  if(button.scrollWidth>button.clientWidth+1)buttons.push({label,fault:'is cut off'});
+  for(const holder of [...button.querySelectorAll('*'),button]){
+   for(const node of holder.childNodes){
+    if(node.nodeType!==3||!node.textContent.trim())continue;
+    let from=0;
+    /* A line may break at a hyphen, a dash or a slash, so each piece between them is what
+       has to stay whole. Chinese breaks between characters and is left alone. */
+    for(const word of node.textContent.split(/[\s\u2010-\u2015/\u2044-]+/)){
+     if(word.length<2||/[\u4e00-\u9fff\u3000-\u303f]/.test(word))continue;
+     const at=node.textContent.indexOf(word,from);if(at<0)continue;from=at+word.length;
+     const range=document.createRange();range.setStart(node,at);range.setEnd(node,at+word.length);
+     if(range.getClientRects().length>1)buttons.push({label,fault:'breaks the word "'+word+'"'});
+    }
+   }
+  }
+ }
+ return {canvases:out,buttons,overflow:document.documentElement.scrollWidth>window.innerWidth,
   sheet:sheet?{width:sheet.getBoundingClientRect().width,left:Math.round(sheet.getBoundingClientRect().left),bar:bar?bar.getBoundingClientRect().height:0}:null,
   screen:window.innerWidth,covered,
   modes:[...document.querySelectorAll('.micro-mode-btn')].map(b=>({size:parseFloat(getComputedStyle(b).fontSize),clipped:b.scrollWidth>b.clientWidth+1,label:b.textContent.trim().slice(0,20)}))};
@@ -134,6 +159,7 @@ const read=()=>{
       if(state.sheet.bar>58)faults.push(where+': the profile title bar is '+Math.round(state.sheet.bar)+'px tall');
      }
      for(const control of state.covered)faults.push(where+': jump to top covers '+control);
+     for(const button of state.buttons||[])faults.push(where+': the button "'+button.label+'" '+button.fault);
      /* The same screen read again at its foot, where the floating button and the page bar are.
         A profile is left out here: it covers the page, so what lies behind it reads as hidden
         under the sheet, and tests/in-place.html?profile already checks its own button. */
@@ -153,7 +179,7 @@ const read=()=>{
  await browser.close();
  console.log('Looked at '+checked+' screen states at phone width.');
  if(faults.length){
-  const kind=f=>f.includes('lies over')?'words over a drawing':f.includes('px under')?'text under 17px':f.includes('is cut off')?'a label cut off':f.includes('mode button')?'a mode button under 17px':f.includes('swallows')?'a picture that swallows a scroll':f.includes('only')?'a picture given half the width':f.includes('would not draw')?'a screen that would not draw':f.includes('of the screen')?'a picture or sheet short of the screen':f.includes('title bar is')?'a tall title bar':f.includes('jump to top covers')?'jump to top over a control':f.includes('at the foot')?'something floating over a control':f.includes('would not read')?'a screen that would not read':f.includes('sideways')?'the page scrolling sideways':'other';
+  const kind=f=>f.includes('lies over')?'words over a drawing':f.includes('px under')?'text under 17px':f.includes('breaks the word')?'a word broken in a button':f.includes('is cut off')?'a label cut off':f.includes('mode button')?'a mode button under 17px':f.includes('swallows')?'a picture that swallows a scroll':f.includes('only')?'a picture given half the width':f.includes('would not draw')?'a screen that would not draw':f.includes('of the screen')?'a picture or sheet short of the screen':f.includes('title bar is')?'a tall title bar':f.includes('jump to top covers')?'jump to top over a control':f.includes('at the foot')?'something floating over a control':f.includes('would not read')?'a screen that would not read':f.includes('sideways')?'the page scrolling sideways':'other';
   const counts={};faults.forEach(f=>{const k=kind(f);counts[k]=(counts[k]||0)+1});
   console.log('Faults: '+faults.length+' — '+JSON.stringify(counts));
   faults.slice(0,12).forEach(f=>console.log(' - '+f));

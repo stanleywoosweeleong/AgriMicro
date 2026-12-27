@@ -230,7 +230,7 @@ assert.equal(run('resolveAppRoute("bad-route")'),null);
 run('lang="en";selected="rhizoctonia";go("microscope")');
 assert.match(el('#main').innerHTML,/value="rhizoctonia" selected/);
 assert.match(el('#main').innerHTML,/id="scope"/);assert.doesNotMatch(el('#main').innerHTML,/id="model-canvas"/);
-run('zoom=2.1;focus=72;stain="gram";switchMicroscopyMode("3d")');
+run('zoom=2.1;stain="gram";switchMicroscopyMode("3d")');
 assert.equal(run('selected'),'rhizoctonia');assert.equal(run('page'),'microscope');
 assert.match(el('#main').innerHTML,/id="model-canvas"/);assert.doesNotMatch(el('#main').innerHTML,/id="scope"/);
 assert.equal(run('modelLastId'),'rhizoctonia');
@@ -238,10 +238,10 @@ run('modelYaw=45;modelPitch=18;modelZoom=1.25;modelSpin=false;switchMicroscopyMo
 assert.match(el('#main').innerHTML,/id="scope"/);assert.match(el('#main').innerHTML,/id="model-canvas"/);
 assert.equal((el('#main').innerHTML.match(/id="organism"/g)||[]).length,1);
 assert.equal((el('#main').innerHTML.match(/data-microscopy-mode="[^"]+" aria-pressed="true"/g)||[]).length,1);
-assert.equal(run('zoom'),2.1);assert.equal(run('focus'),72);assert.equal(run('stain'),'gram');assert.equal(run('modelYaw'),45);
+assert.equal(run('zoom'),2.1);assert.equal(run('stain'),'gram');assert.equal(run('modelYaw'),45);
 assert.match(el('#main').innerHTML,/data-colour-mode="gram" aria-pressed="true"/);
 assert.match(el('#main').innerHTML,/data-colour-mode="natural" aria-pressed="false"/);
-run('setColourMode("natural")');assert.equal(run('stain'),'natural');assert.equal(run('zoom'),2.1);assert.equal(run('focus'),72);assert.equal(run('modelYaw'),45);
+run('setColourMode("natural")');assert.equal(run('stain'),'natural');assert.equal(run('zoom'),2.1);assert.equal(run('modelYaw'),45);
 run('setColourMode("invalid")');assert.equal(run('stain'),'natural');
 run('selected="bbtv";render()');assert.match(el('#main').innerHTML,/not visible in a conventional light microscope/);assert.match(el('#main').innerHTML,/id="scope"/);assert.match(el('#main').innerHTML,/id="model-canvas"/);assert.doesNotMatch(el('#main').innerHTML,/id="zoom"|id="stain"|id="focus"|data-colour-mode/);
 assert.match(run('modelFoldHTML("phytophthora")'),/data-fold-canvas="model" data-organism="phytophthora"/);run('drawModel(document.querySelector("#fold-test"),profileById("phytophthora"),{yaw:10,pitch:5,zoom:1,labels:true})');assert.equal(run('modelLastId'),'phytophthora');run('selected="phytophthora";go("microscope/3d")');
@@ -767,4 +767,25 @@ console.log("PASS: scoped research records unfold inside the condition explorer.
  run('zoom=1;microscopyMode="optical";lang="en";render()');
  assert.match(el('#main').innerHTML,/<span class="micro-zoom" data-scope-zoom>1\.0× relative zoom<\/span>/);
  console.log('PASS: no words are painted on the microscope field, the 3D model or the mechanism cell, and each picture carries them underneath.');
+}
+
+/* The field is always sharp, so nothing on the microscope screen or in a profile's fold
+   offers a focus control, and no line stands under the screen's title. */
+{
+ run('lang="en";page="microscope";selected="bacillus";microscopyMode="optical";render()');
+ const screen=el('#main').innerHTML;
+ assert.doesNotMatch(screen,/id="focus"/,'no focus slider on the microscope screen');
+ assert.doesNotMatch(screen,/>Focus</,'and no focus label');
+ assert.doesNotMatch(screen,/Choose one microorganism and switch/,'no sentence under the title');
+ assert.match(screen,/<div class="intro"><h1>[^<]*<\/h1><\/div>/,'the title stands on its own');
+ assert.match(screen,/id="zoom"/,'the zoom slider stays');
+ run('microscopyMode="compare";render()');
+ assert.doesNotMatch(el('#main').innerHTML,/id="focus"/,'nor in the side by side controls');
+ run('selected="bbtv";render()');
+ assert.doesNotMatch(el('#main').innerHTML,/Optical zoom, focus and staining/,'the virus note no longer names a focus control');
+ assert.match(el('#main').innerHTML,/Optical zoom and staining controls are intentionally unavailable/);
+ const fold=run('microFoldHTML("bacillus")');
+ assert.doesNotMatch(fold,/data-fold-view="focus"/,'nor in the fold inside a profile');
+ assert.match(fold,/data-fold-view="zoom"/);
+ console.log('PASS: the focus control is gone from every microscope view and the screen title stands alone.');
 }

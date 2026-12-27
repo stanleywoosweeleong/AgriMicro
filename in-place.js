@@ -100,7 +100,7 @@ function microFoldHTML(id){
  const virus=m.type==="Virus",warning=L("Virus particle illustration — not visible in a conventional light microscope.");
  const slider=(key,label,min,max,step,value)=>'<div class="control"><label for="fold-'+key+'">'+label+'</label><input id="fold-'+key+'" data-fold-view="'+key+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"></div>';
  return '<div class="visual micro-view"><canvas data-fold-canvas="micro" data-organism="'+esc(id)+'" width="800" height="560" role="img" aria-label="'+esc((virus?warning:t("Simulated optical view","Pandangan optik simulasi","模拟光学视图"))+" · "+m.name)+'"></canvas><div class="caption micro-caption">'+(virus?L("Conceptual virion, not an optical specimen"):scopeCaptionHTML(1))+'</div></div>'+
- (virus?"":slider("zoom",t("Relative zoom","Zum relatif","相对放大"),1,3,.1,1)+slider("focus",t("Focus","Fokus","焦距"),0,100,1,100)+
+ (virus?"":slider("zoom",t("Relative zoom","Zum relatif","相对放大"),1,3,.1,1)+
  '<div class="choiceset fold-colours" role="group" aria-label="'+t("Colour mode","Mod warna","色彩模式")+'">'+[["natural",t("Brightfield","Medan cerah","明场示意")],["gram",t("Teaching contrast","Kontras pengajaran","教学配色")]].map(([k,label],i)=>'<button type="button" class="choice" data-fold-stain="'+k+'" aria-pressed="'+(i===0)+'">'+label+'</button>').join("")+'</div>');
 }
 function modelFoldHTML(id){
@@ -117,7 +117,8 @@ function drawFoldCanvas(cv){
  if(cv.dataset.foldCanvas==="model")drawModel(cv,m,{yaw:foldView(box,"yaw",35),pitch:foldView(box,"pitch",-15),zoom:foldView(box,"size",1),labels:true});
  else {
   const z=foldView(box,"zoom",1);
-  paintMicro(cv,m,z,foldView(box,"focus",100),box.querySelector('[data-fold-stain][aria-pressed="true"]')?.dataset.foldStain||"natural",true);
+  /* Always in focus: the field's focus slider is gone, so 100 is what it paints. */
+  paintMicro(cv,m,z,100,box.querySelector('[data-fold-stain][aria-pressed="true"]')?.dataset.foldStain||"natural",true);
   const note=cv.parentNode.querySelector("[data-scope-zoom]");if(note)note.textContent=scopeZoomText(z);
  }
 }
@@ -291,6 +292,42 @@ function wireProfile(){
 function updateTopButtons(){
  const far=(window.scrollY||0)>Math.max(240,(window.innerHeight||0)*.5),b=$("#page-top");
  if(b&&b.hidden===far)b.hidden=!far;
+ placeTopButton();
+}
+/* Jump to top floats over the page, so where it would come to rest on a slider or a button
+   it steps up above that row instead. Reserving a lane down the right of every row of
+   controls cost the screen's width, which is what the pictures needed. */
+function placeTopButton(){
+ const b=$("#page-top");
+ /* Nothing to place where there is no layout, as in the tests' own small page. */
+ if(!b||b.hidden||!b.style||!b.classList||typeof b.getBoundingClientRect!=="function")return;
+ b.style.bottom="";b.classList.remove("to-top-away");
+ const taps='input[type="range"],button,select,a[href],summary,[role="button"]';
+ const blocking=()=>{
+  const rest=b.getBoundingClientRect();
+  if(!rest.width||!rest.height)return 0;
+  let highest=0;
+  for(const control of document.querySelectorAll(taps)){
+   if(control===b||b.contains(control)||control.closest(".phone-nav,#detail"))continue;
+   const r=control.getBoundingClientRect();
+   if(!r.width||!r.height)continue;
+   if(r.right<=rest.left+1||r.left>=rest.right-1||r.bottom<=rest.top+1||r.top>=rest.bottom-1)continue;
+   highest=highest?Math.min(highest,r.top):r.top;
+  }
+  return highest;
+ };
+ const height=b.getBoundingClientRect().height,room=(window.innerHeight||0)-height-8;
+ /* Each step clears the row it found; the row above may be a control as well, so it looks
+    again. Where a whole screen of controls leaves nowhere to stand, it waits out of the
+    way and comes back as the reader scrolls on. */
+ for(let step=0;step<4;step++){
+  const highest=blocking();
+  if(!highest)return;
+  const lift=Math.round((window.innerHeight||0)-highest+8);
+  if(lift>room)break;
+  b.style.bottom=lift+"px";
+ }
+ if(blocking()){b.style.bottom="";b.classList.add("to-top-away")}
 }
 function labelTopButtons(){
  const label=t("Jump to top","Ke atas halaman","回到顶部");
@@ -299,5 +336,9 @@ function labelTopButtons(){
 }
 function wireTop(){
  $("#page-top").addEventListener("click",()=>{window.scrollTo(0,0);updateTopButtons();$("#main").focus({preventScroll:true})});
- window.addEventListener("scroll",updateTopButtons,{passive:true});window.addEventListener("resize",updateTopButtons);
+ /* The button settles once the reader stops scrolling, so it does not hop about on the way. */
+ let settle=0;
+ const later=()=>{clearTimeout(settle);settle=setTimeout(updateTopButtons,130)};
+ window.addEventListener("scroll",()=>{updateTopButtons();later()},{passive:true});
+ window.addEventListener("resize",()=>{updateTopButtons();later()});
 }

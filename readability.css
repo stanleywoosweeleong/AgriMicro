@@ -227,11 +227,10 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px
 }
 #infection-stage-count { font-weight: 700; color: #195d49; font-variant-numeric: tabular-nums; }
 @media (max-width: 600px) {
-  .timeline-panel .phase-labels { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  /* Two stages side by side only while a stage's name still fits in its half: at the largest
+     text size the Malay names were cut off. Below that they take a row each. */
+  .timeline-panel .phase-labels { display: grid; grid-template-columns: repeat(auto-fit,minmax(168px,1fr)); }
   .timeline-panel .phase-pill { width: 100%; padding: 9px 10px; border-radius: 16px; }
-}
-@media (max-width: 360px) {
-  .timeline-panel .phase-labels { grid-template-columns: minmax(0,1fr); }
 }
 @media (forced-colors: active) {
   .timeline-panel .phase-pill[aria-pressed="true"] { border: 3px solid Highlight; }
@@ -517,11 +516,17 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px
  .micro-single .micro-pane>h2{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 
-/* Jump to top rides at the lower right of a phone, so a row of controls keeps that corner
-   free: a slider or a button under the floating button cannot be used. */
+/* Rows of controls keep the screen's whole width: jump to top steps above a row it would
+   rest on (placeTopButton in in-place.js), rather than a lane being kept free for it. */
 @media(max-width:650px){
- .control,.micro-model-actions,.steps{padding-right:56px}
  .micro-model-actions{flex-wrap:wrap}
- /* A reference link is a row for a thumb as well, so it ends before that corner. */
- .refline a,.reference a,.sources a,.eff-source,.rotation-registration a,.eff-reg a,.bio-reg a{margin-right:56px}
+ /* A word in a button is never broken in the middle: "Brightfield" read "Brightfie ld" on
+    his phone. Where two buttons no longer fit side by side they stack instead. Chinese still
+    wraps between characters, which is how that language breaks a line. */
+ .colour-mode-btn,.colour-mode-btn>span:last-child,.micro-mode-btn,.btn,.step,.timeline-panel .phase-pill{overflow-wrap:normal;hyphens:none}
+ /* Two colour buttons share a row while both their words fit; where a word would be cut,
+    the button takes a row of its own instead. */
+ .colour-mode-switch{display:flex;flex-wrap:wrap;gap:8px}
+ .colour-mode-switch>.colour-mode-btn{flex:1 1 140px;min-width:min-content}
 }
+.to-top-away{opacity:0;pointer-events:none}
