@@ -35,7 +35,7 @@ function makeGeometry(m){
  return G;
 }
 function projectPoint(p,w,h,yaw,pitch,z){
- const a=yaw*Math.PI/180,b=pitch*Math.PI/180,x=p.x*Math.cos(a)+p.z*Math.sin(a),z1=-p.x*Math.sin(a)+p.z*Math.cos(a),y=p.y*Math.cos(b)-z1*Math.sin(b),d=p.y*Math.sin(b)+z1*Math.cos(b),pers=8/(8-d),scale=Math.min(w,h)/6.9*z*pers;
+ const a=yaw*Math.PI/180,b=pitch*Math.PI/180,x=p.x*Math.cos(a)+p.z*Math.sin(a),z1=-p.x*Math.sin(a)+p.z*Math.cos(a),y=p.y*Math.cos(b)-z1*Math.sin(b),d=p.y*Math.sin(b)+z1*Math.cos(b),pers=8/(8-d),scale=Math.min(w,h)/5.2*z*pers;
  return {x:w/2+x*scale,y:h/2+y*scale,z:d,s:scale};
 }
 let modelGeometry=[],modelLastId="";
@@ -52,20 +52,21 @@ function drawModel(cv=$("#model-canvas"),m=profileById(selected)||microbes[0],vi
  }).sort((a,b)=>a.depth-b.depth);
  for(const o of items){if(o.kind==="sphere"){const r=Math.max(1,o.r*o.p.s),light=c.createRadialGradient(o.p.x-r*.35,o.p.y-r*.4,r*.04,o.p.x,o.p.y,r);light.addColorStop(0,"#eef7dd");light.addColorStop(.38,o.color);light.addColorStop(1,"#385c50");c.fillStyle=light;c.beginPath();c.arc(o.p.x,o.p.y,r,0,Math.PI*2);c.fill();c.strokeStyle="#081e2444";c.lineWidth=1;c.stroke()}
  else{const r=o.r*(o.a.s+o.b.s)/2;c.lineCap="round";c.strokeStyle="#183d34";c.lineWidth=r*2.22;c.beginPath();c.moveTo(o.a.x,o.a.y);c.lineTo(o.b.x,o.b.y);c.stroke();c.strokeStyle=o.color;c.lineWidth=r*2;c.stroke();c.strokeStyle="#efffed44";c.lineWidth=Math.max(1,r*.34);c.beginPath();c.moveTo(o.a.x-r*.2,o.a.y-r*.25);c.lineTo(o.b.x-r*.2,o.b.y-r*.25);c.stroke()}}
- if(view.labels){
-  /* Both lines follow the reader's text size, so each is broken to the width it has. */
-  const titleF=canvasUnits(cv,17),noteF=canvasUnits(cv,17);
-  c.textAlign="left";c.fillStyle="#e7f1e6";c.font="600 "+titleF+"px sans-serif";
-  canvasLines(c,L("Representative geometry • not to scale"),w-36).forEach((line,i)=>c.fillText(line,18,Math.round(titleF*1.35)+i*Math.round(titleF*1.25),w-36));
-  c.fillStyle="#b0d6bd";c.font="500 "+noteF+"px sans-serif";
-  const noteLines=canvasLines(c,m.type==="Virus"?L("Conceptual virion, not an optical specimen"):(P(m,"trait")||L(shapeTraits[m.shape]||"Schematic morphology")).slice(0,84),w-36);
-  noteLines.forEach((line,i)=>c.fillText(line,18,h-Math.round(noteF*.7)-(noteLines.length-1-i)*Math.round(noteF*1.25),w-36));
- }
+ /* The model's own words are page text under the picture now (modelLabelsHTML), so they
+    never lie across the model and a screen reader can read them. */
+}
+/* Only the line that says what kind of picture this is. The organism's own morphology is a
+   field on the card beside the model, so repeating it here says nothing new. */
+function modelLabelLines(m){
+ return [m.type==="Virus"?L("Conceptual virion, not an optical specimen"):L("Representative geometry \u2022 not to scale")];
+}
+function modelLabelsHTML(m,shown){
+ return '<p class="micro-model-labels" data-model-labels'+(shown?'':' hidden')+'>'+modelLabelLines(m).map(line=>'<span>'+esc(line)+'</span>').join('')+'</p>';
 }
 function modelPane(m,part="all"){
  const title=t("Interactive 3D model","Model 3D interaktif","交互式三维模型");
  const shortTitle=t("3D model","Model 3D","三维模型"),controlTitle=t("3D controls","Kawalan 3D","三维控制");
- const view='<h2><span class="micro-title-wide">'+title+'</span><span class="micro-title-compact">'+shortTitle+'</span></h2><div class="visual micro-view scene-visual"><canvas id="model-canvas" width="800" height="560" tabindex="0" aria-label="'+esc(title+" · "+m.name)+'"></canvas><div class="caption">'+t("Drag to orbit. Arrow keys or sliders rotate the model. Teaching geometry, not to scale.","Seret untuk putar. Kekunci anak panah atau peluncur memutar model. Geometri pengajaran, bukan berskala.","拖动旋转。也可用方向键或滑块旋转。教学几何模型，非比例图。")+ '</div></div>';
+ const view='<h2><span class="micro-title-wide">'+title+'</span><span class="micro-title-compact">'+shortTitle+'</span></h2><div class="visual micro-view scene-visual"><canvas id="model-canvas" width="800" height="560" tabindex="0" aria-label="'+esc(title+" · "+m.name)+'"></canvas><div class="caption">'+t("Drag to orbit. Arrow keys or sliders rotate the model.","Seret untuk putar. Kekunci anak panah atau peluncur memutar model.","拖动旋转。也可用方向键或滑块旋转。")+ '</div>'+modelLabelsHTML(m,modelLabels)+'</div>';
  const controls='<div class="control"><label for="model-yaw">'+t("Orbit / yaw","Putaran / yaw","水平旋转")+' <span id="model-yaw-value">'+Math.round(modelYaw)+'°</span></label><input id="model-yaw" type="range" min="-180" max="180" value="'+modelYaw+'"></div><div class="control"><label for="model-pitch">'+t("Tilt / pitch","Condong / pitch","垂直倾斜")+' <span id="model-pitch-value">'+Math.round(modelPitch)+'°</span></label><input id="model-pitch" type="range" min="-80" max="80" value="'+modelPitch+'"></div><div class="control"><label for="model-zoom">'+t("Model zoom","Zum model","模型缩放")+' <span id="model-zoom-value">'+Math.round(modelZoom*100)+'%</span></label><input id="model-zoom" type="range" min=".65" max="1.5" step=".05" value="'+modelZoom+'"></div><div class="micro-model-actions"><button class="btn secondary" id="model-spin-button" data-action="model-spin" aria-pressed="'+modelSpin+'">'+modelSpinLabel()+'</button><button class="btn ghost" id="model-reset-button" data-action="model-reset">'+t("Reset view","Tetap semula","重置视图")+'</button><button class="btn ghost" id="model-labels-button" data-action="model-labels" aria-pressed="'+modelLabels+'">'+modelLabelsLabel()+ '</button></div>';
  if(part==="view")return '<section class="micro-compare-view model-pane">'+view+'</section>';
  if(part==="controls")return comparisonControls(controlTitle,controls,"model");
@@ -84,7 +85,7 @@ function syncModelControls(){
  if(spin){const label=modelSpinLabel();if(spin.textContent!==label)spin.textContent=label;spin.setAttribute("aria-pressed",String(modelSpin))}
  if(labels){const label=modelLabelsLabel();if(labels.textContent!==label)labels.textContent=label;labels.setAttribute("aria-pressed",String(modelLabels))}
 }
-function updateModelView(){syncModelControls();drawModel()}
+function updateModelView(){syncModelControls();const labels=$("[data-model-labels]");if(labels)labels.hidden=!modelLabels;drawModel()}
 function bindModelPane(){
  const elem=$("#model-canvas");if(!elem)return;let drag=null;
  $("#model-yaw").addEventListener("input",e=>{modelYaw=+e.target.value;modelSpin=false;updateModelView()});
@@ -221,7 +222,7 @@ function moaDependentHTML(){
  const anim=state.positive&&g.targetType!=="host"&&!["guidance"].includes(state.kind)&&state.rows.some(r=>["field","plant","lab"].includes(r.kind));
  return echo+(isBeneficialTarget(m)?protectionPanel(m,a):efficacyPanel(m,a,state)+
  evidenceDirectoryHTML(m)+
- '<section class="eff-mechanism"><h2>'+t("How the ingredient acts","Bagaimana perawis bertindak","有效成分如何作用")+'</h2><div class="labgrid">'+(anim?'<div class="visual scene-visual"><canvas id="moa-canvas" width="800" height="520" aria-label="'+esc(t("Conceptual animation of molecular target in a susceptible cell","Animasi konsep sasaran molekul dalam sel yang rentan","敏感细胞中分子靶点的概念动画"))+'"></canvas><div class="caption">'+t("Illustration of a susceptible target cell only. The animation does not predict efficacy, resistance, dose or field response.","Ilustrasi sel sasaran rentan sahaja; bukan ramalan keberkesanan atau dos.","仅为敏感靶细胞概念图；不预测防效、抗药性、剂量或田间反应。")+'</div></div>':'<div class="card eff-no-animation"><span class="eff-icon" aria-hidden="true">◎</span><h3>'+t("No pathogen-response animation for this match","Tiada animasi tindak balas untuk padanan ini","不显示该匹配的病原反应动画")+'</h3><p>'+t("A generic target illustration would imply a response that is not established here, or a mechanism that involves the host rather than a single cell target.","Ilustrasi umum boleh memberi gambaran tindak balas yang belum dibuktikan, atau mekanisme hos.","通用靶点图可能暗示未经证实的反应，或忽略涉及宿主的机制。")+'</p></div>')+
+ '<section class="eff-mechanism"><h2>'+t("How the ingredient acts","Bagaimana perawis bertindak","有效成分如何作用")+'</h2><div class="labgrid">'+(anim?'<div class="visual scene-visual"><canvas id="moa-canvas" width="800" height="520" aria-label="'+esc(t("Conceptual animation of molecular target in a susceptible cell","Animasi konsep sasaran molekul dalam sel yang rentan","敏感细胞中分子靶点的概念动画"))+'"></canvas><div class="caption micro-caption"><span>'+t("Cell schematic with the target marked \u2014 not to scale.","Skema sel dengan sasaran ditandakan \u2014 bukan skala sebenar.","细胞示意图，已标出靶点 \u2014 非比例图。")+'</span><span>'+t("Illustration of a susceptible target cell only. The animation does not predict efficacy, resistance, dose or field response.","Ilustrasi sel sasaran rentan sahaja; bukan ramalan keberkesanan atau dos.","仅为敏感靶细胞概念图；不预测防效、抗药性、剂量或田间反应。")+'</span>'+'</div></div>':'<div class="card eff-no-animation"><span class="eff-icon" aria-hidden="true">◎</span><h3>'+t("No pathogen-response animation for this match","Tiada animasi tindak balas untuk padanan ini","不显示该匹配的病原反应动画")+'</h3><p>'+t("A generic target illustration would imply a response that is not established here, or a mechanism that involves the host rather than a single cell target.","Ilustrasi umum boleh memberi gambaran tindak balas yang belum dibuktikan, atau mekanisme hos.","通用靶点图可能暗示未经证实的反应，或忽略涉及宿主的机制。")+'</p></div>')+
  '<article class="card sim-controls"><span class="badge">FRAC '+esc(g.code)+'</span><h2>'+esc(a.name)+'</h2>'+field(t("Mode of action","Mekanisme tindakan","作用机制"),esc(L(g.name)))+field(t("Biochemical target","Sasaran biokimia","生化靶点"),esc(L(g.target)))+field(t("Conceptual response in susceptible targets","Tindak balas dalam sasaran rentan","敏感靶标的概念反应"),tr3(g.effect))+field(t("Target limitations","Had sasaran","靶标局限"),esc(L(g.limit)))+(anim?'<button class="btn secondary" data-action="moa-play">'+(moaPlay?t("Pause animation","Jeda animasi","暂停动画"):t("Play animation","Main animasi","播放动画"))+'</button>':'')+refList(["frac2026","fraclist24",...(g.refs||[])])+'</article></div></section>'+
  '<div class="card moa-list"><h2>'+t("Mode-of-action directory","Direktori mekanisme tindakan","作用机制目录")+'</h2><p class="subtle">'+t("Select a group to inspect one ingredient in that group. This does not imply suitability.","Pilih kumpulan untuk melihat satu perawis. Ini tidak membuktikan kesesuaian.","选择分组以查看其中一个成分，不表示适用。")+'</p><input id="moa-query" type="search" placeholder="Search FRAC code, active ingredient, target..." value="'+esc(moaQuery)+'"><div id="moa-results"></div></div>'+
  '<section class="card evidence-ladder"><h2>'+t("How do we know a fungicide works?","Bagaimana mengetahui fungisid berkesan?","如何知道杀菌剂有效？")+'</h2><div class="evidence-steps">'+[
@@ -243,16 +244,9 @@ function moaResults(){
 function drawMoa(now=0){
  const cv=$("#moa-canvas");if(!cv)return;const c=cv.getContext("2d"),w=cv.width,h=cv.height,g=fungicideGroups.find(x=>x.code===moaCode)||fungicideGroups[0],p=motionReduced()?0:Math.sin(now/500)*.5+.5;
  const grad=c.createRadialGradient(w*.45,h*.4,20,w*.5,h*.5,w*.6);grad.addColorStop(0,"#355b4c");grad.addColorStop(1,"#142a27");c.fillStyle=grad;c.fillRect(0,0,w,h);
- /* The cell is drawn between its two pieces of wording, which are as tall as the reader
-    asked for and may each run to two lines. */
- const moaTitleF=canvasUnits(cv,17),moaNoteF=canvasUnits(cv,17);
- c.font="600 "+moaTitleF+"px sans-serif";
- const moaTitle=canvasLines(c,"FRAC "+g.code+" · "+L(g.target),w-28);
- c.font="500 "+moaNoteF+"px sans-serif";
- const moaNote=canvasLines(c,t("Cell schematic  •  highlighted target  •  not to scale","Skema sel  •  sasaran ditandakan  •  bukan skala","细胞示意图  •  已标出靶点  •  非比例图"),w-24);
- const topBand=moaTitle.length*Math.round(moaTitleF*1.25)+Math.round(moaTitleF*.5),
-       footBand=moaNote.length*Math.round(moaNoteF*1.25)+Math.round(moaNoteF*.5);
- const cx=w*.5,cy=topBand+(h-topBand-footBand)/2,rx=w*.29,ry=Math.min(h*.32,(h-topBand-footBand)/2-6);
+ /* The FRAC code, the target and "not to scale" are page text under this picture and on the
+    card beside it, so the cell has the whole canvas. */
+ const cx=w*.5,cy=h*.5,rx=w*.29,ry=Math.min(h*.36,h/2-10);
  c.fillStyle="#9fb887";c.strokeStyle="#cadfa9";c.lineWidth=7;c.beginPath();c.ellipse(cx,cy,rx,ry,0,0,7);c.fill();c.stroke();c.strokeStyle="#506c50";c.lineWidth=8;c.beginPath();c.ellipse(cx,cy,rx-13,ry-13,0,0,7);c.stroke();c.fillStyle="#c4d6a7";c.beginPath();c.ellipse(cx,cy,rx-22,ry-22,0,0,7);c.fill();
  // Generic eukaryotic cell cutaway, not the selected organism's measured anatomy.
  c.fillStyle="#839cc2";c.strokeStyle="#4b6e9b";c.lineWidth=3;c.beginPath();c.ellipse(cx-61,cy-19,56,44,0,0,7);c.fill();c.stroke();
@@ -262,10 +256,6 @@ function drawMoa(now=0){
  let targets=[];
  switch(g.targetType){case"wall":targets=[V(cx+rx-3,cy,0),V(cx,cy-ry+3,0)];break;case"membrane":targets=[V(cx-rx+15,cy,0),V(cx,cy+ry-15,0)];break;case"rna":targets=[V(cx-61,cy-19,0)];break;case"respiration":targets=[V(mx,my,0)];break;case"division":targets=[V(cx-12,cy-9,0)];break;case"entry":targets=[V(cx,cy+ry,0)];break;case"signal":targets=[V(cx+rx*.47,cy-ry*.46,0),V(cx-80,cy+65,0)];break;case"multi":targets=[V(cx-61,cy-19,0),V(mx,my,0),V(cx-rx+15,cy,0),V(cx+rx*.4,cy-ry*.55,0)];break;default:targets=[V(cx+15,cy-45,0),V(cx-45,cy+73,0)]}
  for(let i=0;i<targets.length;i++){const {x,y}=targets[i];c.strokeStyle="#e74e41";c.lineWidth=4;c.beginPath();c.arc(x,y,23+p*11,0,7);c.stroke();c.globalAlpha=.38*(1-p);c.fillStyle="#ed5c45";c.beginPath();c.arc(x,y,36,0,7);c.fill();c.globalAlpha=1;c.strokeStyle="#ce4a3e";c.lineWidth=3;c.beginPath();c.moveTo(x-8,y-8);c.lineTo(x+8,y+8);c.moveTo(x+8,y-8);c.lineTo(x-8,y+8);c.stroke()}
- c.fillStyle="#f1f6e5";c.font="600 "+moaTitleF+"px sans-serif";c.textAlign="center";
- moaTitle.forEach((line,i)=>c.fillText(line,cx,Math.round(moaTitleF*1.25)+i*Math.round(moaTitleF*1.25),w-28));
- c.fillStyle="#d0e3ce";c.font="500 "+moaNoteF+"px sans-serif";
- moaNote.forEach((line,i)=>c.fillText(line,cx,h-Math.round(moaNoteF*.6)-(moaNote.length-1-i)*Math.round(moaNoteF*1.25),w-24));
 }
 function visualClick(d){
  if(reverseClick(d))return true;

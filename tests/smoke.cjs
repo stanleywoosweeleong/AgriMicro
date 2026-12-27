@@ -728,3 +728,43 @@ console.log("PASS: scoped research records unfold inside the condition explorer.
  run('lang="en";pathogenFinder.crop="";pathogenFinder.query="";rotationState.pathogen="";rotationState.syncedCrop=null;selectEfficacyPathogen("rhizoctonia");render()');
  console.log('PASS: one heading for the 2015 Greek survey, "another study" where the disease is the same, and result rows in the reader\'s language.');
 }
+
+/* No words are painted inside the three pictures a reader studies: the microscope field, the
+   3D model and the mechanism cell. Words on a canvas cover the drawing, ignore the Aa setting
+   and are invisible to a screen reader, so each picture's words are page text under it. */
+{
+ const painted=[];
+ const recorder=new Proxy({measureText:()=>({width:60}),createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}}),fillText(text){painted.push(String(text))},strokeText(text){painted.push(String(text))}},{get:(o,k)=>k in o?o[k]:(typeof o[k]==="function"?o[k]:()=>{})});
+ const fakeCanvas=(w,h)=>({width:w,height:h,dataset:{},getContext:()=>recorder,getBoundingClientRect:()=>({width:w,height:h}),closest:()=>null,parentNode:{querySelector:()=>null},setAttribute(){},style:{}});
+ run('lang="zh"');
+ for(const id of ['bacillus','rhizoctonia','botrytis','prsv']){
+  painted.length=0;
+  run(`globalThis.__cv=${JSON.stringify(null)}`);
+  c.__canvas=fakeCanvas(800,560);
+  vm.runInContext(`paintMicro(globalThis.__canvas,profileById(${JSON.stringify(id)}),2.1,80,"natural",true)`,c);
+  assert.deepEqual(painted,[],'the microscope field paints no words for '+id);
+  painted.length=0;
+  vm.runInContext(`drawModel(globalThis.__canvas,profileById(${JSON.stringify(id)}),{yaw:35,pitch:-15,zoom:1,labels:true})`,c);
+  assert.deepEqual(painted,[],'the 3D model paints no words for '+id);
+ }
+ run('lang="en";page="microscope";selected="prsv";microscopyMode="compare";render()');
+ assert.match(el('#main').innerHTML,/Conceptual virion, not an optical specimen/,'a virus picture says what it is under it');
+ const visible=el('#main').innerHTML.replace(/aria-label="[^"]*"/g,'');
+ assert.equal((visible.match(/not visible in a conventional light microscope/gi)||[]).length,1,'and the warning stands once on the screen');
+ painted.length=0;
+ c.__canvas=fakeCanvas(800,520);
+ run('moaCode="11"');
+ vm.runInContext('(function(){const real=$;try{globalThis.$=sel=>sel==="#moa-canvas"?globalThis.__canvas:real(sel);drawMoa(0)}finally{globalThis.$=real}})()',c);
+ assert.deepEqual(painted,[],'the mechanism cell paints no words');
+
+ /* The same words are still on the page, under the picture. */
+ run('lang="zh";page="microscope";selected="bacillus";microscopyMode="compare";zoom=2.1;render()');
+ const screen=el('#main').innerHTML;
+ assert.match(screen,/<span class="micro-zoom" data-scope-zoom>2\.1× 相对缩放<\/span>/,'the zoom is read out under the field');
+ assert.match(screen,/光学视野示意 — 非真实显微照片或鉴定工具。/);
+ assert.match(screen,/<p class="micro-model-labels" data-model-labels><span>代表性结构示意 · 非比例图<\/span><\/p>/,'and the model says what kind of picture it is');
+ assert.doesNotMatch(screen,/模拟光学视图与三维教学模型/,'the shared caption no longer repeats it');
+ run('zoom=1;microscopyMode="optical";lang="en";render()');
+ assert.match(el('#main').innerHTML,/<span class="micro-zoom" data-scope-zoom>1\.0× relative zoom<\/span>/);
+ console.log('PASS: no words are painted on the microscope field, the 3D model or the mechanism cell, and each picture carries them underneath.');
+}

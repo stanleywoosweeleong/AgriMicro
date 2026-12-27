@@ -99,21 +99,25 @@ function microFoldHTML(id){
  const m=profileById(id);if(!m)return "";
  const virus=m.type==="Virus",warning=L("Virus particle illustration — not visible in a conventional light microscope.");
  const slider=(key,label,min,max,step,value)=>'<div class="control"><label for="fold-'+key+'">'+label+'</label><input id="fold-'+key+'" data-fold-view="'+key+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"></div>';
- return '<div class="visual micro-view"><canvas data-fold-canvas="micro" data-organism="'+esc(id)+'" width="800" height="560" role="img" aria-label="'+esc((virus?warning:t("Simulated optical view","Pandangan optik simulasi","模拟光学视图"))+" · "+m.name)+'"></canvas><div class="caption">'+(virus?warning:t("Schematic optical field — not a real micrograph or identification tool.","Medan optik skematik — bukan mikrograf sebenar atau alat pengenalan.","光学视野示意 — 非真实显微照片或鉴定工具。"))+'</div></div>'+
+ return '<div class="visual micro-view"><canvas data-fold-canvas="micro" data-organism="'+esc(id)+'" width="800" height="560" role="img" aria-label="'+esc((virus?warning:t("Simulated optical view","Pandangan optik simulasi","模拟光学视图"))+" · "+m.name)+'"></canvas><div class="caption micro-caption">'+(virus?L("Conceptual virion, not an optical specimen"):scopeCaptionHTML(1))+'</div></div>'+
  (virus?"":slider("zoom",t("Relative zoom","Zum relatif","相对放大"),1,3,.1,1)+slider("focus",t("Focus","Fokus","焦距"),0,100,1,100)+
  '<div class="choiceset fold-colours" role="group" aria-label="'+t("Colour mode","Mod warna","色彩模式")+'">'+[["natural",t("Brightfield","Medan cerah","明场示意")],["gram",t("Teaching contrast","Kontras pengajaran","教学配色")]].map(([k,label],i)=>'<button type="button" class="choice" data-fold-stain="'+k+'" aria-pressed="'+(i===0)+'">'+label+'</button>').join("")+'</div>');
 }
 function modelFoldHTML(id){
  const m=profileById(id);if(!m)return "";
  const slider=(key,label,min,max,step,value)=>'<div class="control"><label for="fold-'+key+'">'+label+'</label><input id="fold-'+key+'" data-fold-view="'+key+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"></div>';
- return '<div class="visual micro-view scene-visual"><canvas data-fold-canvas="model" data-organism="'+esc(id)+'" width="800" height="560" tabindex="0" aria-label="'+esc(t("Interactive 3D model","Model 3D interaktif","交互式三维模型")+" · "+m.name)+'"></canvas><div class="caption">'+t("Drag to orbit. Arrow keys or sliders rotate the model. Teaching geometry, not to scale.","Seret untuk putar. Kekunci anak panah atau peluncur memutar model. Geometri pengajaran, bukan berskala.","拖动旋转。也可用方向键或滑块旋转。教学几何模型，非比例图。")+'</div></div>'+
+ return '<div class="visual micro-view scene-visual"><canvas data-fold-canvas="model" data-organism="'+esc(id)+'" width="800" height="560" tabindex="0" aria-label="'+esc(t("Interactive 3D model","Model 3D interaktif","交互式三维模型")+" · "+m.name)+'"></canvas><div class="caption">'+t("Drag to orbit. Arrow keys or sliders rotate the model.","Seret untuk putar. Kekunci anak panah atau peluncur memutar model.","拖动旋转。也可用方向键或滑块旋转。")+'</div>'+modelLabelsHTML(m,true)+'</div>'+
  slider("yaw",t("Orbit / yaw","Putaran / yaw","水平旋转"),-180,180,1,35)+slider("pitch",t("Tilt / pitch","Condong / pitch","垂直倾斜"),-80,80,1,-15)+slider("size",t("Model zoom","Zum model","模型缩放"),.65,1.5,.05,1);
 }
 const foldView=(box,key,fallback)=>{const n=box.querySelector('[data-fold-view="'+key+'"]');return n?+n.value:fallback};
 function drawFoldCanvas(cv){
  const box=cv.closest(".fold-body"),m=profileById(cv.dataset.organism);if(!box||!m)return;
  if(cv.dataset.foldCanvas==="model")drawModel(cv,m,{yaw:foldView(box,"yaw",35),pitch:foldView(box,"pitch",-15),zoom:foldView(box,"size",1),labels:true});
- else paintMicro(cv,m,foldView(box,"zoom",1),foldView(box,"focus",100),box.querySelector('[data-fold-stain][aria-pressed="true"]')?.dataset.foldStain||"natural",true);
+ else {
+  const z=foldView(box,"zoom",1);
+  paintMicro(cv,m,z,foldView(box,"focus",100),box.querySelector('[data-fold-stain][aria-pressed="true"]')?.dataset.foldStain||"natural",true);
+  const note=cv.parentNode.querySelector("[data-scope-zoom]");if(note)note.textContent=scopeZoomText(z);
+ }
 }
 function drawFoldCanvases(){document.querySelectorAll("details[open]>.fold-body [data-fold-canvas]").forEach(drawFoldCanvas)}
 

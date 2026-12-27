@@ -24,9 +24,17 @@ const base=process.env.APP_TEST_URL||'http://127.0.0.1:4179/';
      return {width:innerWidth,scroll:document.documentElement.scrollWidth,a:{x:a.x,y:a.y,w:a.width,h:a.height,bottom:a.bottom},b:{x:b.x,y:b.y,w:b.width,h:b.height,bottom:b.bottom},controls:controls.map(d=>({open:d.open,y:d.getBoundingClientRect().y})),buttons:modes.map(el=>({scroll:el.scrollWidth,width:el.clientWidth,height:el.getBoundingClientRect().height,pressed:el.getAttribute('aria-pressed')})),selected:document.querySelector('#organism').value};
     });
     assert.ok(state.scroll<=width+1,`Horizontal overflow: ${width} ${lang}: ${JSON.stringify(state)}`);
-    assert.ok(Math.abs(state.a.y-state.b.y)<=1,`Canvas vertical alignment: ${width} ${lang} ${JSON.stringify(state)}`);
+    /* On a phone the two pictures stand one above the other, each the width of the screen:
+       side by side left each drawing about 150px wide, which is what made them cramped. */
+    if(mobile){
+     assert.ok(Math.abs(state.a.x-state.b.x)<=1,`Stacked canvases share a left edge: ${width} ${lang} ${JSON.stringify(state)}`);
+     assert.ok(state.a.bottom<=state.b.y+1,`The field sits above the model: ${width} ${lang}`);
+     assert.ok(state.a.w>=state.width*.85,`Each picture has the width of the screen: ${width} ${lang} ${JSON.stringify(state.a)}`);
+    }else{
+     assert.ok(Math.abs(state.a.y-state.b.y)<=1,`Canvas vertical alignment: ${width} ${lang} ${JSON.stringify(state)}`);
+     assert.ok(state.a.x+state.a.w<=state.b.x+1,`Canvas overlap ${width} ${lang}`);
+    }
     assert.ok(Math.abs(state.a.w-state.b.w)<=1&&Math.abs(state.a.h-state.b.h)<=1,`Matched canvas sizes ${width} ${lang}`);
-    assert.ok(state.a.x+state.a.w<=state.b.x+1,`Canvas overlap ${width} ${lang}`);
     assert.ok(state.controls.every(c=>c.y>=Math.max(state.a.bottom,state.b.bottom)&&c.open===!mobile),`Controls below both canvases, responsive disclosure ${width} ${lang}`);
     assert.ok(state.buttons.every(b=>b.height>=44&&b.scroll<=b.width+1),`Tap target / label overflow ${width} ${lang} ${JSON.stringify(state.buttons)}`);
     assert.equal(state.buttons.filter(b=>b.pressed==='true').length,1);assert.equal(state.selected,'bacillus');
@@ -56,14 +64,14 @@ const base=process.env.APP_TEST_URL||'http://127.0.0.1:4179/';
    await tab.evaluate(()=>setLanguage('en'));
    if(mobile){await tab.locator('[data-compare-controls="optical"] summary').click();await tab.locator('[data-compare-controls="model"] summary').click();}
    await tab.locator('#zoom').fill('2');
-   assert.equal(await tab.locator('#zoomval').textContent(),'200');
+   assert.equal(await tab.locator('#zoomval').textContent(),'200%');
    await tab.locator('#model-yaw').fill('50');
    assert.equal(await tab.locator('#model-yaw-value').textContent(),'50°');
    await tab.locator('#model-canvas').focus();await tab.keyboard.press('ArrowRight');
    assert.equal(await tab.locator('#model-yaw-value').textContent(),'58°');
    await tab.locator('[data-microscopy-mode="3d"]').click();assert.equal(await tab.locator('#scope').count(),0);
    assert.equal(await tab.locator('#model-yaw-value').textContent(),'58°');
-   await tab.locator('[data-microscopy-mode="compare"]').click();assert.equal(await tab.locator('#zoomval').textContent(),'200');
+   await tab.locator('[data-microscopy-mode="compare"]').click();assert.equal(await tab.locator('#zoomval').textContent(),'200%');
    assert.equal(await tab.locator('[data-colour-mode="gram"]').getAttribute('aria-pressed'),'true');
    await pick(tab,'#organism','prsv');
    assert.equal(await tab.locator('#zoom').count(),0);assert.equal(await tab.locator('[data-colour-mode]').count(),0);
