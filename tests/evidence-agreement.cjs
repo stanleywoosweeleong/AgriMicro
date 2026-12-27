@@ -14,6 +14,9 @@ const run=s=>vm.runInContext(s,c);
 const G=name=>run(name);
 /* scopeCropKeys is the shared answer once it exists; before it, fall back to the single key. */
 const cropKeys=scope=>JSON.parse(run(`JSON.stringify(typeof scopeCropKeys==="function"?scopeCropKeys(${JSON.stringify(scope)}):[scopeCropKey(${JSON.stringify(scope)})])`));
+/* The disease half of a context, with any qualifier in brackets dropped. The app's own is used
+   once it exists, so the walk can also be run against an older build to count what it misses. */
+const diseaseKey=scope=>run(`typeof scopeDiseaseKey==="function"?scopeDiseaseKey(${JSON.stringify(scope)}):""`)||String(scope).split(" · ").slice(1).join(" · ").replace(/\s*\([^)]*\)\s*$/,"").trim().toLowerCase();
 
 const faults=[],seen={combinations:0,rows:0};
 const list=(fn,...args)=>run(`JSON.stringify((${fn})(${args.map(a=>JSON.stringify(a)).join(",")}))`);
@@ -165,6 +168,93 @@ for(const pathogen of bioPathogens){
   }
  }
 }
+
+/* Three things the walk above cannot see, because the parts of the screen agree with each
+   other while being wrong together: a study heading that names a different crop from its own
+   context, "another disease" wording where the disease is the same, and English left in a
+   search result row. */
+run(`
+ globalThis.__cropWords=function(){
+  /* Every crop the reader can filter by, plus the words the study headings use for them. */
+  const words=new Set();
+  for(const scope of ["pathogens","all"]){pathogenFinder.scope=scope;for(const k of finderCropChoices())words.add(k);}
+  for(const c of cropAtlas)words.add(finderCropKey(c.key));
+  for(const k of Object.keys(cropContextWords))words.add(finderCropKey(k));
+  pathogenFinder.scope="pathogens";
+  return [...words].filter(Boolean);
+ };
+ globalThis.__headings=function(){
+  return efficacyRows.map(r=>({pathogen:r.pathogen,ingredient:r.ingredient,source:r.source,
+   heading:String(r.contextI18n?r.contextI18n[0]:r.context).split(" · ")[0],
+   scope:studyScope(r),scopeCrops:scopeCropKeys(studyScope(r))}));
+ };
+ globalThis.__note=function(organism,scope,ingredient){
+  const m=profileById(organism),a=ingredientEntry(ingredient);
+  pathogenFinder.crop="";pathogenFinder.query="";moaPathogen=organism;efficacyIngredient=ingredient;
+  rotationState.pathogen="";rotationState.syncedCrop=null;initRotation(m);rotationState.scope=scope;
+  const s=pairState(m,a),view=cropView(m,a,s);
+  const card=efficacyPanel(m,a,s);
+  return {kind:view.kind,caution:view.caution||"",
+   note:(card.match(/<span class="eff-badge-note">([^<]*)<\\/span>/)||[,""])[1],
+   explanation:view.empty?pairExplanation(m,a,view):"",
+   others:(view.others||[]).map(r=>studyScope(r))};
+ };
+ globalThis.__row=function(organism,crop,language){
+  lang=language;pathogenFinder.query="";pathogenFinder.crop=crop;pathogenFinder.scope="pathogens";
+  const m=profileById(organism),matches=finderMatches();
+  const html=finderResultsHTML(m,matches);
+  const part=html.split('<button type="button" class="finder-result').find(x=>x.includes('data-finder-profile="'+organism+'"'));
+  /* Only the context half of the row: the organism type after the dot is translated anyway, and
+     a half-translated row would hide an English disease name. */
+  return part?((part.match(/<small>([^<]*)<\\/small>/)||[,""])[1].split(" · ")[0]||""):"";
+ };
+`);
+
+const cropWords=JSON.parse(run('JSON.stringify(__cropWords())'));
+const headings=JSON.parse(run('JSON.stringify(__headings())'));
+for(const h of headings){
+ seen.rows++;
+ const words=run(`finderNormalize(${JSON.stringify(h.heading)})`).split(" ");
+ const inHeading=cropWords.filter(w=>{const parts=w.split(" ");return parts.every((part,i)=>words.some((x,j)=>j===words.indexOf(parts[0])+i&&(x===part||x===part+"s"||part===x+"s")))||words.includes(w)||words.includes(w+"s");});
+ if(!inHeading.length)continue;
+ for(const crop of h.scopeCrops)if(!inHeading.includes(crop))
+  faults.push({kind:"study-heading-names-another-crop",organism:h.pathogen,ingredient:h.ingredient,source:h.source,heading:h.heading,scope:h.scope,missing:crop});
+}
+
+const wording={study:["in another study of this crop and disease","another study of the same crop and disease"],disease:["in another disease on this crop","another disease on the same crop"],crop:["in another crop","come from other crops"]};
+for(const organism of organisms){
+ const contexts=JSON.parse(run(`JSON.stringify(rotationContexts(profileById(${JSON.stringify(organism)})))`));
+ const ingredients=JSON.parse(run(`JSON.stringify(ingredientCatalog().filter(a=>evidenceFor(${JSON.stringify(organism)},a.name).length).map(a=>a.name))`));
+ for(const scope of contexts)for(const ingredient of ingredients){
+  const r=JSON.parse(run(`JSON.stringify(__note(${JSON.stringify(organism)},${JSON.stringify(scope)},${JSON.stringify(ingredient)}))`));
+  seen.combinations++;
+  if(!r.others.length)continue;
+  const crops=JSON.parse(run(`JSON.stringify(scopeCropKeys(${JSON.stringify(scope)}))`));
+  const disease=diseaseKey(scope);
+  const otherCrops=r.others.map(s=>JSON.parse(run(`JSON.stringify(scopeCropKeys(${JSON.stringify(s)}))`)));
+  const otherDiseases=r.others.map(diseaseKey);
+  const expect=!otherCrops.every(k=>k.some(x=>crops.includes(x)))?"crop":otherDiseases.every(d=>d===disease)?"study":"disease";
+  for(const text of [r.note,r.explanation]){
+   if(!text)continue;
+   for(const [kind,phrases] of Object.entries(wording))
+    if(kind!==expect&&phrases.some(p=>text.includes(p)))
+     faults.push({kind:"wrong-words-for-another-context",organism,scope,ingredient,expected:expect,said:kind});
+  }
+ }
+}
+
+for(const organism of organisms){
+ const crops=JSON.parse(run(`JSON.stringify(finderProfileCrops(profileById(${JSON.stringify(organism)})))`));
+ for(const crop of ["",...crops]){
+  const label={};
+  for(const language of ["en","ms","zh"])label[language]=run(`__row(${JSON.stringify(organism)},${JSON.stringify(crop)},${JSON.stringify(language)})`);
+  seen.combinations++;
+  if(!label.en)continue;
+  for(const language of ["ms","zh"])if(label[language]===label.en&&/[A-Za-z]{4}/.test(label.en))
+   faults.push({kind:"result-row-left-in-english",organism,crop,language,label:label.en});
+ }
+}
+run('lang="en";pathogenFinder.crop="";pathogenFinder.query=""');
 
 const counts={};
 for(const f of faults)counts[f.kind]=(counts[f.kind]||0)+1;

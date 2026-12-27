@@ -686,3 +686,40 @@ console.log("PASS: scoped research records unfold inside the condition explorer.
  run('lang="en";pathogenFinder.crop="";efficacyFilter="all";rotationState.pathogen="";rotationState.syncedCrop=null;selectEfficacyPathogen("rhizoctonia");render()');
  console.log('PASS: an unstudied crop takes no verdict, the filters follow the chosen crop, a two-crop study is reachable from both, and a warning never drops out of the list.');
 }
+// v3.6.71: the three things found on the Botrytis screen.
+{
+ // 1. All four records of the 2015 Greek survey name the hosts their study context names.
+ run('lang="en";page="fungicides";fungicideMode="pathogen";pathogenFinder.query="";pathogenFinder.crop="";rotationState.pathogen="";rotationState.syncedCrop=null;selectEfficacyPathogen("botrytis")');
+ const greek=run('JSON.stringify([...new Set(efficacyRows.filter(r=>r.source==="botrytis15").map(r=>r.context))])');
+ assert.equal(greek,'["Tomato and strawberry · Greece · isolate survey"]','one heading for the whole survey');
+ assert.equal(run('efficacyRows.filter(r=>r.source==="botrytis15").length'),4);
+ run('lang="zh"');
+ assert.equal(run('trText("Tomato and strawberry · Greece · isolate survey")'),'番茄与草莓 · 希腊 · 菌株调查');
+ run('lang="ms"');
+ assert.equal(run('trText("Tomato and strawberry · Greece · isolate survey")'),'Tomato dan strawberi · Greece · tinjauan pencilan');
+
+ // 2. Same crop and same disease, another study: not "another disease".
+ run('lang="en";setEvidenceIngredient("Boscalid");rotationState.pathogen="";rotationState.syncedCrop=null;initRotation(profileById("botrytis"));rotationState.scope="Tomato · grey mould";render()');
+ assert.equal(run('scopeDiseaseKey("Tomato · grey mould (detached leaves)")'),'grey mould','a bracketed qualifier is not a different disease');
+ assert.equal(run('otherContextWords("Tomato · grey mould",pairState(profileById("botrytis"),ingredientEntry("Boscalid")).rows.filter(r=>studyScope(r)!=="Tomato · grey mould"))'),'study');
+ assert.match(el('#main').innerHTML,/<span class="eff-badge-note">in another study of this crop and disease<\/span>/);
+ assert.match(el('#main').innerHTML,/The observations below are from another study of the same crop and disease/);
+ assert.doesNotMatch(el('#main').innerHTML,/in another disease on this crop/);
+ run('lang="zh";render()');
+ assert.match(el('#main').innerHTML,/来自该作物该病害的其他研究/);
+ run('lang="en";rotationState.scope="Tomato/strawberry · grey mould (mixed hosts)";render()');
+ assert.match(el('#main').innerHTML,/This study covered Tomato and Strawberry together/,'the two-crop note still stands');
+
+ // 3. A search result row is in the reader's language, crop filter or not.
+ const rowLabel=(id,crop,language)=>{run(`lang="${language}";pathogenFinder.query="";pathogenFinder.crop="${crop}";pathogenFinder.scope="pathogens"`);
+  const html=run(`finderResultsHTML(profileById("${id}"),finderMatches())`);
+  const part=html.split('<button type="button" class="finder-result').find(x=>x.includes('data-finder-profile="'+id+'"'));
+  return part?(part.match(/<small>([^<]*)<\/small>/)||[,''])[1].split(' · ')[0]:'';};
+ assert.equal(rowLabel('botrytis','strawberry','en'),'Gray mold');
+ assert.equal(rowLabel('botrytis','strawberry','zh'),'灰霉病','the fallback label follows the language');
+ assert.equal(rowLabel('botrytis','strawberry','ms'),'Kulapuk kelabu');
+ assert.equal(rowLabel('botrytis','tomato','zh'),'灰霉病','and the condition title still wins where there is one');
+ assert.equal(rowLabel('rhizoctonia','vegetables','zh'),'纹枯病／榴莲叶枯病／猝倒病','and a crop with no condition of its own too');
+ run('lang="en";pathogenFinder.crop="";pathogenFinder.query="";rotationState.pathogen="";rotationState.syncedCrop=null;selectEfficacyPathogen("rhizoctonia");render()');
+ console.log('PASS: one heading for the 2015 Greek survey, "another study" where the disease is the same, and result rows in the reader\'s language.');
+}

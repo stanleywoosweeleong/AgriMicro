@@ -103,7 +103,9 @@ for(const [p,crop] of [["pinfest","Tomato late blight"],["pseudoper","Cucumber d
 E("podos","Elemental sulfur","guidance","powderyuc","Cucurbit powdery mildew · California extension (includes P. xanthii)","Sulfur is listed for management; sensitive varieties and hot conditions can lead to crop injury.");
 for(const ai of ["Azoxystrobin","Pyraclostrobin","Trifloxystrobin"])E("podos",ai,"limited","powderyuc","Cucurbit powdery mildew · California extension","Group 11 resistance is reported in the regional disease complex. This is a group-level warning, not an ingredient-specific assay.");
 for(const ai of ["Triflumizole","Penthiopyrad"])E("podos",ai,"guidance","powderyuc","Cucurbit powdery mildew · California extension (includes P. xanthii)","Listed in the regional disease guide; species, crop and resistance must be verified.");
-for(const ai of ["Carbendazim","Cyprodinil","Boscalid"])E("botrytis",ai,"resistance","botrytis15","Greenhouse tomato · Greece · isolate survey","Resistant phenotypes were found; regional frequencies differed. Laboratory resistance can undermine field control.");
+/* Konstantinou et al. (2015) surveyed isolates from strawberry and greenhouse-grown tomato,
+   so all four of its records name both hosts, as the study context does. */
+for(const ai of ["Carbendazim","Cyprodinil","Boscalid"])E("botrytis",ai,"resistance","botrytis15","Tomato and strawberry · Greece · isolate survey","Resistant phenotypes were found; regional frequencies differed. Laboratory resistance can undermine field control.");
 E("botrytis","Fludioxonil","lab","botrytis15","Tomato and strawberry · Greece · isolate survey","No fludioxonil-resistant isolates were found among the tested populations in that survey.");
 E("botrytis","Fludioxonil","resistance","botrytis22","Greenhouse tomato · Liaoning, China · 206 isolates","The authors identified 29 isolates with low, medium or high fludioxonil resistance.");
 for(const ai of ["Boscalid","Cyprodinil","Fludioxonil"])E("botrytis",ai,"plant","botrytis16","Detached tomato leaves · Germany","Sensitive strains showed much stronger suppression than multiresistant strains; the assay demonstrates strain dependence rather than a field guarantee.");
@@ -186,12 +188,22 @@ function directoryKeeps(view,filter=efficacyFilter){
 /* "Another crop" is only true when the crop really differs. A study context is a crop and a
    disease, so two contexts can name the same crop: a durian fruit rot study is not another crop
    to a durian root rot reader, and saying so sends them to look for a durian record they have. */
+/* A context names a crop and a disease, so records from elsewhere differ in one of three ways:
+   another crop, another disease on this crop, or another study of this same crop and disease,
+   such as a detached-leaf test or a survey that pooled hosts. Naming the wrong one sends the
+   reader looking for a record they already have in front of them. */
+function scopeDiseaseKey(scope){return String(scope).split(" · ").slice(1).join(" · ").replace(/\s*\([^)]*\)\s*$/,"").trim().toLowerCase();}
 function otherContextWords(scope,rows){
- const crops=scopeCropKeys(scope);
- return rows.length&&rows.every(r=>scopeCropKeys(studyScope(r)).some(k=>crops.includes(k)))?"disease":"crop";
+ if(!rows.length)return "crop";
+ const crops=scopeCropKeys(scope),disease=scopeDiseaseKey(scope);
+ if(!rows.every(r=>scopeCropKeys(studyScope(r)).some(k=>crops.includes(k))))return "crop";
+ return rows.every(r=>scopeDiseaseKey(studyScope(r))===disease)?"study":"disease";
 }
 function elsewhereNote(scope,rows){
- return otherContextWords(scope,rows)==="disease"?t("in another disease on this crop","dalam penyakit lain pada tanaman ini","来自该作物的其他病害"):t("in another crop","dalam tanaman lain","来自其他作物");
+ const kind=otherContextWords(scope,rows);
+ return kind==="study"?t("in another study of this crop and disease","dalam kajian lain bagi tanaman dan penyakit ini","来自该作物该病害的其他研究")
+  :kind==="disease"?t("in another disease on this crop","dalam penyakit lain pada tanaman ini","来自该作物的其他病害")
+  :t("in another crop","dalam tanaman lain","来自其他作物");
 }
 let efficacyIngredient="Dimethomorph", efficacyFilter="all";
 function evidenceBadge(kind){return '<span class="eff-badge '+evidenceKinds[kind][3]+'">'+esc(evidenceLabel(kind))+'</span>';}
@@ -210,9 +222,13 @@ function selectEfficacyPathogen(id){
 function evidenceSource(r){return '<a class="eff-source" href="'+esc(refs[r.source][1])+'" target="_blank" rel="noopener noreferrer">'+esc(refs[r.source][0])+' ↗</a>';}
 function pairExplanation(m,a,state){
  if(state.empty&&state.unstudied)return t("You filtered for "+finderCropLabel(state.unstudied)+", and no study of this ingredient against this organism is recorded for that crop. The observations below come from other crops, and a result in another crop does not establish control here.","Anda menapis untuk "+finderCropLabel(state.unstudied)+", dan tiada kajian perawis ini terhadap organisma ini direkodkan bagi tanaman itu. Pemerhatian di bawah datang daripada tanaman lain, dan keputusan tanaman lain tidak membuktikan kawalan di sini.","你筛选的是"+finderCropLabel(state.unstudied)+"，本库没有该成分对这个生物在该作物上的研究记录。下方观察来自其他作物，其他作物的结果不能证明在此有效。");
- if(state.empty)return otherContextWords(state.scope,state.others||[])==="disease"
+ if(state.empty){
+  const kind=otherContextWords(state.scope,state.others||[]);
+  return kind==="study"?t("No study for this exact ingredient is recorded in the study context selected above. The observations below are from another study of the same crop and disease, such as a laboratory test or a survey that pooled hosts, and their result belongs to those conditions.","Tiada kajian bagi perawis ini direkodkan dalam konteks kajian yang dipilih di atas. Pemerhatian di bawah datang daripada kajian lain bagi tanaman dan penyakit yang sama, seperti ujian makmal atau tinjauan yang menggabungkan perumah, dan keputusannya milik keadaan tersebut.","上方所选的研究情境，本库没有该成分的研究记录。下方观察来自同一作物同一病害的其他研究，例如实验室试验或合并寄主的调查，其结果属于那些条件。")
+  :kind==="disease"
   ?t("No study for this exact ingredient is recorded in the crop and disease selected above. The observations below are from another disease on the same crop, and a result against one disease does not establish control of this one.","Tiada kajian bagi perawis ini direkodkan dalam tanaman dan penyakit yang dipilih di atas. Pemerhatian di bawah adalah bagi penyakit lain pada tanaman yang sama, dan keputusan terhadap satu penyakit tidak membuktikan kawalan penyakit ini.","上方所选的作物与病害，本库没有该成分的研究记录。下方观察来自同一作物的其他病害，对一种病害有效不能证明对这一种有效。")
   :t("No study for this exact ingredient is recorded in the crop and disease selected above. The observations below come from other crops, and a result in another crop does not establish control here.","Tiada kajian bagi perawis ini direkodkan dalam tanaman dan penyakit yang dipilih di atas. Pemerhatian di bawah datang daripada tanaman lain, dan keputusan tanaman lain tidak membuktikan kawalan di sini.","上方所选的作物与病害，本库没有该成分的研究记录。下方观察来自其他作物，其他作物的结果不能证明在此有效。");
+ }
  if(m.id==="phytophthora"&&a.group.code==="4"&&state.rows.length){
   return t("Biological target match — systemic phenylamides act on oomycete RNA synthesis. Control depends on isolate sensitivity. Metalaxyl-M (mefenoxam) is the enriched R-isomer of metalaxyl, not the same active-ingredient record. Both belong to FRAC 4, with cross-resistance; switching between them is not a rotation. Review crop-specific activity and resistance below.","Sasaran biologi sepadan — fenilamida sistemik bertindak pada sintesis RNA oomiset. Kawalan bergantung pada kepekaan isolat. Metalaxyl-M (mefenoxam) ialah isomer R diperkaya metalaxyl, bukan rekod perawis yang sama. Kedua-duanya FRAC 4 dengan rintangan silang; pertukaran antara keduanya bukan giliran. Semak aktiviti dan kerintangan mengikut tanaman di bawah.","生物靶点匹配——内吸性苯基酰胺作用于卵菌 RNA 合成。防效取决于分离株敏感性。精甲霜灵（metalaxyl-M / mefenoxam）是甲霜灵富集的 R 异构体，并非同一个有效成分记录。两者均属于 FRAC 4，存在交互抗性，互换不算轮换。请查看下方作物特定活性和抗药性。")+' '+evidenceSource({source:"fracphenylamide"});
  }

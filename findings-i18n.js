@@ -605,8 +605,6 @@ const FINDING_I18N={
   ["Kulapuk berdebu kukurbit · panduan pengembangan California (termasuk P. xanthii)","瓜类白粉病 · 加州推广资料（含 P. xanthii）"],
  "Cucurbit powdery mildew · California extension":
   ["Kulapuk berdebu kukurbit · panduan pengembangan California","瓜类白粉病 · 加州推广资料"],
- "Greenhouse tomato · Greece · isolate survey":
-  ["Tomato rumah hijau · Greece · tinjauan pencilan","温室番茄 · 希腊 · 菌株调查"],
  "Tomato and strawberry · Greece · isolate survey":
   ["Tomato dan strawberi · Greece · tinjauan pencilan","番茄与草莓 · 希腊 · 菌株调查"],
  "Greenhouse tomato · Liaoning, China · 206 isolates":

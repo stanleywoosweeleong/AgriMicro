@@ -124,7 +124,9 @@ function finderResultsHTML(m,matches){
  if(!matches.length)return '<div class="finder-empty">'+t("No matching organisms. Try a shorter name, another crop, all encyclopedia organisms, or clear the filters.","Tiada organisma sepadan. Cuba nama lebih pendek, tanaman lain, semua organisma, atau kosongkan penapis.","未找到匹配生物。尝试较短名称、其他作物、百科全部生物或清除筛选。")+'</div>';
  const list=matches.slice(0,8).map(x=>{
   const n=finderRecordCount(x), disease=conditions.find(c=>conditionOrganisms(c).includes(x.id)&&(!pathogenFinder.crop||finderCropKey(c.crop)===pathogenFinder.crop));
-  const context=disease?tr3(disease.title):(x.function||L(x.type));
+  /* With no condition for the chosen crop the row falls back to the organism's function, which
+     has to be the reader's language like everything else on the row. */
+  const context=disease?tr3(disease.title):(P(x,"function")||L(x.type));
   return '<button type="button" class="finder-result'+(x.id===m.id?' active':'')+'" data-finder-profile="'+esc(x.id)+'" aria-pressed="'+(x.id===m.id)+'"><span class="finder-result-main"><b>'+organismHTML(x)+'</b><small>'+esc(context)+' · '+esc(L(x.type))+'</small></span><span class="finder-evidence">'+n+' '+(isBeneficialTarget(x)?t("compatibility records","rekod keserasian","相容性记录"):t("recorded ingredients","perawis direkodkan","有记录的成分"))+'</span><span aria-hidden="true" class="finder-chevron">›</span></button>';
  }).join("");
  return '<div class="finder-results">'+list+'</div>'+(matches.length>8?'<p class="finder-more">'+t("First 8 results shown. The alphabetical dropdown includes every match.","8 hasil pertama. Senarai abjad mengandungi semua padanan.","显示前 8 项；下拉列表包含所有匹配项。")+'</p>':'');
