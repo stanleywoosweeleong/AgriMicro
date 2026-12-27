@@ -648,3 +648,41 @@ console.log("PASS: scoped research records unfold inside the condition explorer.
  run('render()');
  console.log('PASS: the other context is named by crop or disease, the Thai counts are right in 3 languages, one crop is one entry, and a failed search keeps the name over the evidence.');
 }
+// v3.6.70: the four examples from the third outside review, read off the screen itself.
+{
+ const listRow=name=>{const html=run('evidenceDirectoryHTML(profileById(moaPathogen))');
+  const part=html.split('<button class="eff-candidate').find(x=>x.includes('data-eff-ingredient="'+name+'"'));
+  return part?[...part.matchAll(/<span class="eff-badge [^"]*">([^<]*)<\/span>/g)].map(x=>x[1]):null;};
+ // 1. A crop the reader filtered for that has no study of its own takes no verdict from another crop.
+ run('lang="en";page="fungicides";fungicideMode="pathogen";pathogenFinder.query="";pathogenFinder.scope="pathogens";pathogenFinder.crop="vegetables";rotationState.pathogen="";rotationState.syncedCrop=null;selectEfficacyPathogen("rhizoctonia");setEvidenceIngredient("Azoxystrobin");render()');
+ assert.equal(run('filterCropUnstudied(profileById("rhizoctonia"))'),'vegetables','this organism is listed on vegetables but has no vegetable study');
+ assert.match(el('#main').innerHTML,/Not assessed/,'so the verdict is not assessed');
+ assert.match(el('#main').innerHTML,/no study of this ingredient against this organism is recorded for that crop/);
+ assert.deepEqual(listRow('Azoxystrobin'),['Not assessed'],'and the list says the same');
+ assert.match(el('#main').innerHTML,/The observations below come from: Rice · sheath blight/,'the other crops are named');
+
+ // 2. The field / plant filter keeps only what the chosen crop and disease actually hold.
+ run('pathogenFinder.crop="durian";rotationState.pathogen="";rotationState.syncedCrop=null;selectEfficacyPathogen("rhizoctonia");efficacyFilter="field";render()');
+ assert.equal(run('rotationState.scope'),'Durian · Rhizoctonia foliar blight');
+ assert.equal(listRow('Azoxystrobin'),null,'a rice field trial is not durian field evidence');
+ assert.match(el('#main').innerHTML,/No record in this evidence category for Durian · Rhizoctonia foliar blight/);
+ assert.match(el('#main').innerHTML,/Show every record for this organism/,'with a way back to every record');
+ run('efficacyFilter="all";render()');
+ assert.deepEqual(listRow('Carbendazim'),['Extension / use context'],'guidance for durian still stands');
+
+ // 3. A study on two crops at once is reachable from either crop, and says it covered both.
+ assert.deepEqual(run('JSON.stringify(scopeCropKeys("Tomato/strawberry · grey mould (mixed hosts)"))'),'["tomato","strawberry"]');
+ run('pathogenFinder.crop="strawberry";rotationState.pathogen="";rotationState.syncedCrop=null;selectEfficacyPathogen("botrytis");efficacyFilter="all";render()');
+ assert.equal(run('rotationState.scope'),'Tomato/strawberry · grey mould (mixed hosts)','the strawberry filter finds the shared study');
+ assert.equal(run('filterCropUnstudied(profileById("botrytis"))'),'','so nothing reads as unstudied');
+ assert.match(el('#main').innerHTML,/This study covered Tomato and Strawberry together. A combined result does not establish control in either crop on its own./);
+
+ // 4. A positive verdict in the list carries the warning the card carries.
+ run('lang="en";pathogenFinder.crop="";rotationState.pathogen="";rotationState.syncedCrop=null;selectEfficacyPathogen("phytophthora");rotationState.scope="Durian · root rot";setEvidenceIngredient("Metalaxyl");efficacyFilter="all";render()');
+ assert.deepEqual(listRow('Metalaxyl'),['Field trial support','Resistance documented'],'the list keeps the resistance warning');
+ assert.match(el('#main').innerHTML,/<span class="eff-badge-note">in another disease on this crop<\/span>/,'and says where it comes from');
+ run('lang="zh";render()');
+ assert.deepEqual(listRow('Metalaxyl'),['田间试验支持','已报道抗药性'],'in 中文 too');
+ run('lang="en";pathogenFinder.crop="";efficacyFilter="all";rotationState.pathogen="";rotationState.syncedCrop=null;selectEfficacyPathogen("rhizoctonia");render()');
+ console.log('PASS: an unstudied crop takes no verdict, the filters follow the chosen crop, a two-crop study is reachable from both, and a warning never drops out of the list.');
+}

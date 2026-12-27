@@ -279,6 +279,9 @@ function visualClick(d){
  if(d.action==="moa-play"){moaPlay=!moaPlay;render();return true}
  if(d.effIngredient){setEvidenceIngredient(d.effIngredient);render();document.querySelector("#eff-summary")?.scrollIntoView?.({block:"start"});return true}
  if(d.effFilter){efficacyFilter=d.effFilter;render();return true}
+ /* Back to every record: the category and the crop filter both go, since either can be what
+    emptied the list. */
+ if(d.effShowAll){efficacyFilter="all";if(typeof pathogenFinder==="object")pathogenFinder.crop="";render();return true}
  if(d.moa){const matches=ingredientCatalog().filter(a=>a.group.code===d.moa),specific=matches.find(a=>evidenceFor(moaPathogen,a.name).length);setEvidenceIngredient((specific||matches[0])?.name);render();document.querySelector("#eff-summary")?.scrollIntoView?.({block:"start"});return true}
  return false;
 }

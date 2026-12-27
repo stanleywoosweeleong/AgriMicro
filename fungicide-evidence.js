@@ -155,33 +155,43 @@ function pairState(m,a){
  if(m.type==="Fungus"&&scope==="Oomycete")return {kind:"offtarget",rows,positive:false};
  return {kind:"unknown",rows,positive:false};
 }
-/* What the badge should say for the crop and disease the reader has chosen. The pair's whole
-   record stays below, but a result from another crop never counts as support for this one, so
-   a context with no record of its own reads "not assessed" rather than borrowing a verdict. */
-function scopedEvidence(m,a,state){
+/* One answer about the crop and disease on screen, read by the badge on the card, the badge
+   and the filters in the ingredient list, the explanation and the study banner, so that no two
+   parts of the screen can tell the reader different things about one crop. A result from
+   another crop never counts as support for this one: a context with no record of its own, and
+   a crop the reader filtered for that has no study at all, both read "not assessed", with the
+   other crops' records kept below and any warning from them carried along. */
+function cropView(m,a,state){
  const scope=typeof rotationState==="object"&&rotationState.pathogen===m.id?rotationState.scope:"";
- if(!scope||!state.rows.length)return state;
- const rows=state.rows.filter(r=>studyScope(r)===scope);
- if(!rows.length)return {kind:"unknown",rows,positive:false,scope,empty:true,allRows:state.rows};
+ const unstudied=typeof filterCropUnstudied==="function"?filterCropUnstudied(m):"";
+ if(!state.rows.length||!scope&&!unstudied)return {...state,scope:"",others:[],caution:"",unstudied:"",scoped:false};
+ const rows=unstudied?[]:state.rows.filter(r=>studyScope(r)===scope);
+ const others=state.rows.filter(r=>!rows.includes(r));
  const has=k=>rows.some(r=>r.kind===k);
  const positive=["field","plant","lab","guidance"].some(has),caution=["limited","resistance"].some(has);
- return {kind:positive&&caution?"mixed":has("resistance")?"resistance":has("limited")?"limited":has("field")?"field":has("plant")?"plant":has("lab")?"lab":"guidance",rows,positive,scope};
+ const kind=!rows.length?"unknown":positive&&caution?"mixed":has("resistance")?"resistance":has("limited")?"limited":has("field")?"field":has("plant")?"plant":has("lab")?"lab":"guidance";
+ /* A warning recorded in another context is never hidden by the scoped verdict. */
+ const warn=["mixed","limited","resistance"].includes(kind)?"":others.some(r=>r.kind==="resistance")?"resistance":others.some(r=>r.kind==="limited")?"limited":"";
+ return {kind,rows,others,positive,scope:unstudied?"":scope,unstudied,scoped:true,empty:!rows.length,caution:warn,allRows:state.rows};
+}
+function viewCaution(view){return view.caution||"";}
+/* Which rows the evidence filter keeps: the same scoped view the badges answer, so a filter
+   can never offer field evidence that the badge beside it calls not assessed. */
+function directoryKeeps(view,filter=efficacyFilter){
+ if(filter==="all")return true;
+ if(filter==="field")return view.rows.some(r=>["field","plant"].includes(r.kind));
+ if(filter==="lab")return view.rows.some(r=>r.kind==="lab");
+ return view.rows.some(r=>["resistance","limited"].includes(r.kind))||Boolean(view.caution);
 }
 /* "Another crop" is only true when the crop really differs. A study context is a crop and a
    disease, so two contexts can name the same crop: a durian fruit rot study is not another crop
    to a durian root rot reader, and saying so sends them to look for a durian record they have. */
 function otherContextWords(scope,rows){
- const crop=scopeCropKey(scope),others=rows.filter(r=>studyScope(r)!==scope);
- return others.length&&others.every(r=>scopeCropKey(studyScope(r))===crop)?"disease":"crop";
+ const crops=scopeCropKeys(scope);
+ return rows.length&&rows.every(r=>scopeCropKeys(studyScope(r)).some(k=>crops.includes(k)))?"disease":"crop";
 }
 function elsewhereNote(scope,rows){
  return otherContextWords(scope,rows)==="disease"?t("in another disease on this crop","dalam penyakit lain pada tanaman ini","来自该作物的其他病害"):t("in another crop","dalam tanaman lain","来自其他作物");
-}
-/* A warning recorded in another context is never hidden by the scoped badge. */
-function cautionElsewhere(state,view){
- if(view===state||["mixed","limited","resistance"].includes(view.kind))return "";
- const row=state.rows.find(r=>["resistance","limited"].includes(r.kind));
- return row?row.kind:"";
 }
 let efficacyIngredient="Dimethomorph", efficacyFilter="all";
 function evidenceBadge(kind){return '<span class="eff-badge '+evidenceKinds[kind][3]+'">'+esc(evidenceLabel(kind))+'</span>';}
@@ -199,7 +209,8 @@ function selectEfficacyPathogen(id){
 }
 function evidenceSource(r){return '<a class="eff-source" href="'+esc(refs[r.source][1])+'" target="_blank" rel="noopener noreferrer">'+esc(refs[r.source][0])+' ↗</a>';}
 function pairExplanation(m,a,state){
- if(state.empty)return otherContextWords(state.scope,state.allRows||[])==="disease"
+ if(state.empty&&state.unstudied)return t("You filtered for "+finderCropLabel(state.unstudied)+", and no study of this ingredient against this organism is recorded for that crop. The observations below come from other crops, and a result in another crop does not establish control here.","Anda menapis untuk "+finderCropLabel(state.unstudied)+", dan tiada kajian perawis ini terhadap organisma ini direkodkan bagi tanaman itu. Pemerhatian di bawah datang daripada tanaman lain, dan keputusan tanaman lain tidak membuktikan kawalan di sini.","你筛选的是"+finderCropLabel(state.unstudied)+"，本库没有该成分对这个生物在该作物上的研究记录。下方观察来自其他作物，其他作物的结果不能证明在此有效。");
+ if(state.empty)return otherContextWords(state.scope,state.others||[])==="disease"
   ?t("No study for this exact ingredient is recorded in the crop and disease selected above. The observations below are from another disease on the same crop, and a result against one disease does not establish control of this one.","Tiada kajian bagi perawis ini direkodkan dalam tanaman dan penyakit yang dipilih di atas. Pemerhatian di bawah adalah bagi penyakit lain pada tanaman yang sama, dan keputusan terhadap satu penyakit tidak membuktikan kawalan penyakit ini.","上方所选的作物与病害，本库没有该成分的研究记录。下方观察来自同一作物的其他病害，对一种病害有效不能证明对这一种有效。")
   :t("No study for this exact ingredient is recorded in the crop and disease selected above. The observations below come from other crops, and a result in another crop does not establish control here.","Tiada kajian bagi perawis ini direkodkan dalam tanaman dan penyakit yang dipilih di atas. Pemerhatian di bawah datang daripada tanaman lain, dan keputusan tanaman lain tidak membuktikan kawalan di sini.","上方所选的作物与病害，本库没有该成分的研究记录。下方观察来自其他作物，其他作物的结果不能证明在此有效。");
  if(m.id==="phytophthora"&&a.group.code==="4"&&state.rows.length){
@@ -242,12 +253,20 @@ function evidencePickerRestHTML(m,a){
  if(finderPendingChoice())return '<div class="simulation-select eff-select"><div class="control"><label for="moa-profile">'+t("Pathogen / organism (A–Z)","Patogen / organisma (A–Z)","病原 / 生物（A–Z）")+'</label><select id="moa-profile">'+finderOptionList(m,finderCurrentMatches())+'</select></div></div>';
  return '<div class="simulation-select eff-select"><div class="control"><label for="moa-profile">'+t("Pathogen / organism (A–Z)","Patogen / organisma (A–Z)","病原 / 生物（A–Z）")+'</label><select id="moa-profile">'+finderOptionList(m,finderCurrentMatches())+'</select></div><div class="control"><label for="eff-ingredient">'+t("Exact active ingredient","Perawis aktif tertentu","具体有效成分")+'</label><select id="eff-ingredient">'+ingredientCatalog().map(x=>'<option value="'+esc(x.name)+'" '+(x.name===a.name?'selected':'')+'>'+esc(x.name+' · FRAC '+x.group.code)+((beneficial?protectionFor(m,x).length:evidenceFor(m.id,x.name).length)?' ✓':'')+'</option>').join('')+'</select><small>'+t("✓ = evidence record; not an endorsement","✓ = rekod bukti; bukan pengesyoran","✓ = 有证据记录；不代表推荐")+'</small></div></div>'+protectionWarningHTML(m)+'<div class="eff-crop"><b>'+organismHTML(m)+'</b> · '+L(m.type)+' · '+esc(P(m,'crops'))+' <button class="btn secondary eff-profile-link" data-detail="'+esc(m.id)+'">'+t("View organism profile","Lihat profil organisma","查看生物档案")+'</button></div>';
 }
+/* An empty list is a finding, not a dead end: it says which crop and category have no record
+   and offers the way back to every record this organism has. */
+function directoryEmptyHTML(m,context){
+ const where=context?t(" for "," bagi ","：")+context:"";
+ return '<p class="empty">'+esc(t("No record in this evidence category"+where+".","Tiada rekod dalam kategori bukti ini"+where+".","此类别暂无记录"+where+"。"))+'</p><button class="btn secondary eff-show-all" data-eff-show-all="1">'+t("Show every record for this organism","Tunjuk semua rekod bagi organisma ini","显示该生物的全部记录")+'</button>';
+}
 function evidenceDirectoryHTML(m){
- const available=ingredientCatalog().filter(a=>evidenceFor(m.id,a.name).length).map(a=>({a,s:pairState(m,a)}));
+ const available=ingredientCatalog().filter(a=>evidenceFor(m.id,a.name).length).map(a=>{const st=pairState(m,a);return {a,s:st,view:cropView(m,a,st)};});
  const scope=typeof rotationState==="object"&&rotationState.pathogen===m.id?rotationState.scope:"";
+ const unstudied=typeof filterCropUnstudied==="function"?filterCropUnstudied(m):"";
+ const context=unstudied?finderCropLabel(unstudied):scope?studyScopeDisplay(scope):"";
  const filters=[["all",t("All records","Semua rekod","全部记录")],["field",t("Field / plant","Ladang / tanaman","田间 / 植株")],["lab",t("Laboratory","Makmal","实验室")],["caution",t("Resistance / limits","Kerintangan / had","抗药性 / 局限")]];
- const matching=available.filter(({s})=>efficacyFilter==="all"||efficacyFilter==="field"&&s.rows.some(r=>["field","plant"].includes(r.kind))||efficacyFilter==="lab"&&s.rows.some(r=>r.kind==="lab")||efficacyFilter==="caution"&&s.rows.some(r=>["resistance","limited"].includes(r.kind)));
- return '<section class="card eff-directory"><h2>'+t("Documented ingredient matches","Rekod padanan perawis","有证据的成分匹配")+'</h2><p class="subtle">'+t("Alphabetical, not a ranking of efficacy. Select a row to inspect its findings.","Abjad, bukan kedudukan keberkesanan. Pilih baris untuk penemuan.","按字母排序，并非防效排名。选择条目查看结果。")+'</p>'+(available.length?'<div class="chips eff-filters">'+filters.map(([id,label])=>'<button data-eff-filter="'+id+'" class="chip '+(id===efficacyFilter?'active':'')+'" aria-pressed="'+(id===efficacyFilter)+'">'+label+'</button>').join('')+'</div>'+(scope?'<p class="subtle eff-directory-scope">'+t("Each verdict below is for the crop and disease selected above: ","Setiap penilaian di bawah adalah untuk tanaman dan penyakit yang dipilih di atas: ","下列判定针对上方所选的作物与病害：")+esc(studyScopeDisplay(scope))+'</p>':'')+'<div class="eff-candidates">'+matching.map(({a,s})=>'<button class="eff-candidate '+(a.name===efficacyIngredient?'active':'')+'" data-eff-ingredient="'+esc(a.name)+'" aria-pressed="'+(a.name===efficacyIngredient)+'"><div><b>'+esc(a.name)+'</b><small>FRAC '+esc(a.group.code)+' · '+s.rows.length+' '+t("records","rekod","条记录")+'</small></div>'+evidenceBadge(scopedEvidence(m,a,s).kind)+'<span aria-hidden="true">›</span></button>').join('')+(matching.length?'':'<p class="empty">'+t("No records in this evidence category.","Tiada rekod dalam kategori ini.","此类别暂无记录。")+'</p>')+'</div>':'<div class="note">'+t("No exact ingredient records for this organism in the current register. Select any ingredient above to check whether the mechanism is mismatched or the pair is unassessed.","Tiada rekod perawis khusus. Pilih perawis untuk semak sasaran atau pasangan belum dinilai.","本库尚无该生物的具体成分记录。可选择成分查看靶点不匹配或尚未评估的状态。")+'</div>')+'</section>';
+ const matching=available.filter(({view})=>directoryKeeps(view));
+ return '<section class="card eff-directory"><h2>'+t("Documented ingredient matches","Rekod padanan perawis","有证据的成分匹配")+'</h2><p class="subtle">'+t("Alphabetical, not a ranking of efficacy. Select a row to inspect its findings.","Abjad, bukan kedudukan keberkesanan. Pilih baris untuk penemuan.","按字母排序，并非防效排名。选择条目查看结果。")+'</p>'+(available.length?'<div class="chips eff-filters">'+filters.map(([id,label])=>'<button data-eff-filter="'+id+'" class="chip '+(id===efficacyFilter?'active':'')+'" aria-pressed="'+(id===efficacyFilter)+'">'+label+'</button>').join('')+'</div>'+(context?'<p class="subtle eff-directory-scope">'+t("Each verdict below is for the crop and disease selected above: ","Setiap penilaian di bawah adalah untuk tanaman dan penyakit yang dipilih di atas: ","下列判定针对上方所选的作物与病害：")+esc(context)+'</p>':'')+'<div class="eff-candidates">'+matching.map(({a,s,view})=>'<button class="eff-candidate '+(a.name===efficacyIngredient?'active':'')+'" data-eff-ingredient="'+esc(a.name)+'" aria-pressed="'+(a.name===efficacyIngredient)+'"><div><b>'+esc(a.name)+'</b><small>FRAC '+esc(a.group.code)+' · '+s.rows.length+' '+t("records","rekod","条记录")+'</small></div><span class="eff-candidate-badges">'+evidenceBadge(view.kind)+(viewCaution(view)?evidenceBadge(viewCaution(view)):'')+'</span><span aria-hidden="true">›</span></button>').join('')+(matching.length?'':directoryEmptyHTML(m,context))+'</div>':'<div class="note">'+t("No exact ingredient records for this organism in the current register. Select any ingredient above to check whether the mechanism is mismatched or the pair is unassessed.","Tiada rekod perawis khusus. Pilih perawis untuk semak sasaran atau pasangan belum dinilai.","本库尚无该生物的具体成分记录。可选择成分查看靶点不匹配或尚未评估的状态。")+'</div>')+'</section>';
 }
 function durianMixtureNote(m,a){
  if(!a||m.id!=="phytophthora"||!["azoxystrobin","oxathiapiprolin"].includes(a.name.toLowerCase()))return "";
@@ -257,8 +276,8 @@ function efficacyPanel(m,a,state){
  let extra='';
  if(pathogenCautions[m.id])extra='<div class="eff-alert"><b>'+t("Important disease-level limitation","Had penting peringkat penyakit","重要的病害层面局限")+'</b><p>'+esc(pathogenCautions[m.id].text)+'</p>'+evidenceSource(pathogenCautions[m.id])+'</div>';
  /* The badge answers the crop and disease on screen, not the pair's whole file. */
- const view=scopedEvidence(m,a,state),warn=cautionElsewhere(state,view);
- const badges='<div class="eff-title-badges">'+evidenceBadge(view.kind)+(warn?evidenceBadge(warn)+'<span class="eff-badge-note">'+elsewhereNote(view.scope,state.rows)+'</span>':'')+'</div>';
+ const view=cropView(m,a,state),warn=viewCaution(view);
+ const badges='<div class="eff-title-badges">'+evidenceBadge(view.kind)+(warn?evidenceBadge(warn)+'<span class="eff-badge-note">'+(view.unstudied?t("in another crop","dalam tanaman lain","来自其他作物"):elsewhereNote(view.scope,view.others))+'</span>':'')+'</div>';
  return '<section class="card eff-summary" id="eff-summary"><div class="eff-title"><div><h2>'+esc(a.name)+' <span class="subtle">/ FRAC '+esc(a.group.code)+'</span></h2><p>'+organismHTML(m)+'</p></div>'+badges+'</div>'+selectedStudyBanner(m,a,state)+'<p>'+pairExplanation(m,a,view)+'</p>'+durianMixtureNote(m,a)+extra+(state.rows.length?'<h3>'+t("Evidence observations","Pemerhatian bukti","证据观察")+'</h3><div class="eff-observations">'+evidenceRowsHTML(state.rows.slice().sort((x,y)=>Number(studyScope(y)===rotationState.scope)-Number(studyScope(x)===rotationState.scope)))+'</div>':'')+collateralImpactHTML(a)+rotationPanel(m,a,state)+bioBridgeHTML(m)+
  '<div class="eff-reg"><b>'+t("Malaysia registration: not verified","Pendaftaran Malaysia: belum disahkan","马来西亚登记：未核实")+'</b><p>'+t("Check the exact product, crop, disease and current approved label in SISMARP before use. This register is not a spray prescription.","Semak produk, tanaman, penyakit dan label diluluskan dalam SISMARP sebelum guna. Ini bukan preskripsi semburan.","使用前在 SISMARP 核实具体产品、作物、病害和现行标签。本库不是用药处方。")+'</p><a href="'+esc(refs.sismarp[1])+'" target="_blank" rel="noopener noreferrer">'+t("Open Malaysia DOA SISMARP","Buka SISMARP Jabatan Pertanian","打开马来西亚农业局 SISMARP")+' ↗</a></div>'+
 
@@ -281,8 +300,14 @@ function reverseRows(name,scope="",filter="all"){
  const matched=reverseMatches(name);
  return matched.map(x=>{
   const rows=x.state.rows.filter(r=>!scope||studyScope(r)===scope);
+  const others=x.state.rows.filter(r=>!rows.includes(r));
   const has=k=>rows.some(r=>r.kind===k),flag=x.state.rows.some(r=>["limited","resistance"].includes(r.kind));
-  return {...x,rows,flag,field:has("field"),plantLab:has("plant")||has("lab"),guidance:has("guidance")};
+  /* With one crop and disease chosen, the headline badge answers that one, as it does in the
+     other direction, and a warning from any other context is kept beside it. */
+  const positive=["field","plant","lab","guidance"].some(has),caution=["limited","resistance"].some(has);
+  const kind=!scope?x.state.kind:!rows.length?"unknown":positive&&caution?"mixed":has("resistance")?"resistance":has("limited")?"limited":has("field")?"field":has("plant")?"plant":has("lab")?"lab":"guidance";
+  const warn=["mixed","limited","resistance"].includes(kind)?"":others.some(r=>r.kind==="resistance")?"resistance":others.some(r=>r.kind==="limited")?"limited":"";
+  return {...x,rows,others,flag,kind,warn,field:has("field"),plantLab:has("plant")||has("lab"),guidance:has("guidance")};
  }).filter(x=>x.rows.length&&(filter==="all"||filter==="field"&&x.field||filter==="research"&&x.plantLab||filter==="guidance"&&x.guidance||filter==="caution"&&x.flag));
 }
 function fungicideModeHTML(){
@@ -297,7 +322,7 @@ function reversePathogenCard(x,a){
  const outside=x.state.rows.filter(r=>["limited","resistance"].includes(r.kind)&&!x.rows.includes(r));
  const warnings=x.flag?'<div class="reverse-warning">'+evidenceBadge(x.state.kind==="mixed"?"mixed":x.state.kind)+'<p>'+t("Resistance or reduced activity is documented for this ingredient and pathogen. Review all warnings before interpreting the positive research.","Kerintangan atau aktiviti berkurang direkodkan. Semak semua amaran sebelum mentafsir kajian positif.","该成分与病原已有抗药性或活性降低记录；解读正面研究前请查看所有警示。")+'</p>'+(outside.length?'<details><summary>'+t("Warnings from other study contexts","Amaran daripada konteks kajian lain","其他研究情境中的警示")+'</summary>'+evidenceRowsHTML(outside)+'</details>':'')+'</div>':'';
  const related=groups.includes("Durian · root rot")?durianMixtureNote(x.m,a):"";
- return '<article class="reverse-pathogen" data-reverse-pathogen="'+esc(x.m.id)+'"><div class="eff-title"><div><h3>'+organismHTML(x.m)+'</h3><p class="subtle">'+esc(L(x.m.type))+'</p></div>'+evidenceBadge(x.state.kind)+'</div>'+related+warnings+groups.map(scope=>{
+ return '<article class="reverse-pathogen" data-reverse-pathogen="'+esc(x.m.id)+'"><div class="eff-title"><div><h3>'+organismHTML(x.m)+'</h3><p class="subtle">'+esc(L(x.m.type))+'</p></div>'+'<div class="eff-title-badges">'+evidenceBadge(x.kind)+(x.warn?evidenceBadge(x.warn)+'<span class="eff-badge-note">'+elsewhereNote(reverseScope,x.others)+'</span>':'')+'</div></div>'+related+warnings+groups.map(scope=>{
   const rows=x.rows.filter(r=>studyScope(r)===scope);
   const kinds=[...new Set(rows.map(r=>r.kind))];
   return '<section class="reverse-context"><h4>'+esc(studyScopeDisplay(scope))+'</h4><div class="reverse-badges">'+kinds.map(evidenceBadge).join("")+'</div><details class="reverse-findings"><summary>'+rows.length+' '+t("study observations · view findings and sources","pemerhatian kajian · lihat penemuan dan sumber","条研究观察 · 查看结果及来源")+'</summary>'+evidenceRowsHTML(rows)+'</details><button class="btn secondary reverse-inspect" data-reverse-pair="'+esc(x.m.id)+'" data-reverse-scope="'+esc(scope)+'">'+t("Inspect match & rotation","Semak padanan dan putaran","查看匹配与轮换")+' →</button></section>';

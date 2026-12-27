@@ -55,8 +55,11 @@ const studyScopes={
 };
 const studyScope=r=>studyScopes[r.pathogen]?.[r.source]||"Unclassified study context";
 const rotationState={pathogen:"",scope:"",first:"",second:"",syncedCrop:null};
-/* A study context is written "Crop · disease", so its crop is the part before the dot. */
-function scopeCropKey(scope){return finderCropKey(String(scope).split(" · ")[0]);}
+/* A study context is written "Crop · disease", so its crop is the part before the dot. One
+   study can cover more than one crop, written "Tomato/strawberry": each crop named there can
+   be filtered for, and the card says the study covered them together. */
+function scopeCropKeys(scope){return [...new Set(String(scope).split(" · ")[0].split("/").map(part=>finderCropKey(part.trim())).filter(Boolean))];}
+function scopeCropKey(scope){return scopeCropKeys(scope)[0]||"";}
 /* The crop filter above and the study context inside the card ask the same question, so the
    filter opens the matching context where the organism has one. Where it has none, the context
    is left alone and the card says plainly that the chosen crop has no record. A context the
@@ -64,7 +67,7 @@ function scopeCropKey(scope){return finderCropKey(String(scope).split(" · ")[0]
 function filterCropScope(m){
  const crop=typeof pathogenFinder==="object"?pathogenFinder.crop:"";
  if(!crop)return "";
- const matches=rotationContexts(m).filter(s=>scopeCropKey(s)===crop);
+ const matches=rotationContexts(m).filter(s=>scopeCropKeys(s).includes(crop));
  if(matches.length<2)return matches[0]||"";
  /* Where one crop has several diseases on record, open the one that holds a record for the
     ingredient being read, so the reader lands on something rather than on an empty context. */
